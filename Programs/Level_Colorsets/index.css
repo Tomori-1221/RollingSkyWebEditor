@@ -1,0 +1,135 @@
+* {
+    scroll-behavior: smooth;
+    box-sizing: border-box;
+}
+
+body {
+    font-size: 14px;
+    font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+    background-color: #ffffff;
+    color: #000000;
+    margin: 0;
+    padding: 40px 20px;
+    line-height: 1.6;
+}
+
+.pagetitle {
+    font-size: 28px;
+    font-weight: 700;
+    color: #000000;
+    margin: 0 0 30px 0;
+    padding: 24px 0;
+    border-bottom: 2px solid #000000;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.pagetitle img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+}
+
+table {
+    border-spacing: 0;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border: 1px solid #000000;
+    width: max-content;
+    max-width: 100%;
+}
+
+thead {
+    position: sticky;
+    top: 0;
+    background-color: #ffffff;
+    z-index: 10;
+}
+
+table th {
+    border: 1px solid #000000;
+    color: #000000;
+    border-style: solid;
+    border-width: 1px;
+    font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    overflow: hidden;
+    padding: 12px 16px;
+    word-break: normal;
+    background-color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+table td {
+    border: 1px solid #000000;
+    border-style: solid;
+    border-width: 1px;
+    font-family: "Microsoft YaHei", "微软雅黑", monospace;
+    font-size: 12px;
+    overflow: hidden;
+    padding: 8px 12px;
+    word-break: normal;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    cursor: default;
+    color: #000000;
+}
+
+table td:not(:first-child) {
+    color: #000000;
+}
+
+td:nth-last-child(-n+4) {
+    color: #000000;
+    font-family: "Microsoft YaHei", "微软雅黑", monospace;
+}
+
+tr {
+    background-color: #ffffff;
+    transition: background-color 0.2s ease;
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+table td:hover:not(:first-of-type):nth-last-child(n+5) {
+    outline: 2px solid #000000;
+    outline-offset: -2px;
+    transition: all 0.2s ease;
+    background-color: #f0f0f0 !important;
+}
+
+table td:active:not(:first-of-type):nth-last-child(n+5) {
+    outline: 2px solid #000000;
+    outline-offset: -2px;
+    background-color: #e0e0e0 !important;
+}
+
+tbody {
+    user-select: none;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    body {
+        padding: 20px 10px;
+        font-size: 12px;
+    }
+
+    table th,
+    table td {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+
+    .creatornote {
+        font-size: 12px;
+        padding: 15px 0;
+    }
+}
