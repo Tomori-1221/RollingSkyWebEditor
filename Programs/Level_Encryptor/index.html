@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>LevelEncryptor</title>
+  <link rel="icon" href="icon.png">
+  <meta charset="utf-8">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --window-radius: 12px;
+      --titlebar-height: 52px;
+      --window-shadow: 0 22px 70px 4px rgba(0, 0, 0, 0.28), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+      --bg-primary: rgba(246, 246, 246, 0.85);
+      --bg-secondary: rgba(255, 255, 255, 0.7);
+      --bg-tertiary: rgba(235, 235, 235, 0.6);
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --accent-blue: #007aff;
+      --accent-blue-hover: #005ecb;
+      --border-color: rgba(0, 0, 0, 0.08);
+      --green-dot: #34c759;
+      --yellow-dot: #ff9f0a;
+      --red-dot: #ff3b30;
+      --body-bg: #e8e8ed;
+      --titlebar-bg: linear-gradient(180deg, rgba(245, 245, 245, 0.95) 0%, rgba(235, 235, 235, 0.9) 100%);
+      --traffic-light-icon: rgba(0, 0, 0, 0.5);
+    }
+
+    body.dark-mode {
+      --window-shadow: 0 22px 70px 4px rgba(0, 0, 0, 0.56), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+      --bg-primary: rgba(40, 40, 40, 0.85);
+      --bg-secondary: rgba(50, 50, 50, 0.7);
+      --bg-tertiary: rgba(60, 60, 60, 0.6);
+      --text-primary: #f5f5f7;
+      --text-secondary: #98989d;
+      --accent-blue: #0a84ff;
+      --accent-blue-hover: #409cff;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --green-dot: #30d158;
+      --yellow-dot: #ffd60a;
+      --red-dot: #ff453a;
+      --body-bg: #1e1e1e;
+      --titlebar-bg: linear-gradient(180deg, rgba(55, 55, 55, 0.95) 0%, rgba(45, 45, 45, 0.9) 100%);
+      --traffic-light-icon: rgba(255, 255, 255, 0.6);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background: var(--body-bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      transition: background 0.4s ease;
+    }
+
+    /* macOS Window */
+    .macos-window {
+      width: 100%;
+      max-width: 780px;
+      background: var(--bg-primary);
+      backdrop-filter: blur(40px) saturate(180%);
+      -webkit-backdrop-filter: blur(40px) saturate(180%);
+      border-radius: var(--window-radius);
+      box-shadow: var(--window-shadow);
+      overflow: hidden;
+      animation: windowAppear 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    @keyframes windowAppear {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* Title Bar */
+    .titlebar {
+      height: var(--titlebar-height);
+      background: var(--titlebar-bg);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      position: relative;
+      user-select: none;
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 8px;
+      z-index: 1;
+    }
+
+    .traffic-light {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .traffic-light:hover {
+      transform: scale(1.15);
+    }
+
+    .traffic-light:active {
+      transform: scale(1.05);
+    }
+
+    .traffic-light::before {
+      content: '';
+      position: absolute;
+      font-size: 8px;
+      font-weight: 700;
+      line-height: 1;
+      opacity: 0;
+      transition: opacity 0.15s;
+      color: var(--traffic-light-icon);
+    }
+
+    .traffic-lights:hover .traffic-light::before {
+      opacity: 1;
+    }
+
+    .traffic-light.close::before {
+      content: '×';
+    }
+
+    .traffic-light.minimize::before {
+      content: '−';
+      font-size: 12px;
+    }
+
+    .traffic-light.maximize::before {
+      content: '+';
+      font-size: 10px;
+    }
+
+    .traffic-light.close {
+      background: var(--red-dot);
+      box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+    }
+
+    .traffic-light.minimize {
+      background: var(--yellow-dot);
+      box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+    }
+
+    .traffic-light.maximize {
+      background: var(--green-dot);
+      box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+    }
+
+    .titlebar-title {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      transition: color 0.4s ease;
+    }
+
+    /* Content Area */
+    .content {
+      padding: 24px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      transition: color 0.4s ease;
+    }
+
+    .header .subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      transition: color 0.4s ease;
+    }
+
+    /* Input/Output Sections */
+    .io-section {
+      margin-bottom: 20px;
+    }
+
+    .io-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      transition: color 0.4s ease;
+    }
+
+    textarea {
+      width: 100%;
+      height: 160px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      font-family: "SF Mono", "Monaco", "Menlo", monospace;
+      font-size: 13px;
+      color: var(--text-primary);
+      resize: none;
+      outline: none;
+      transition: all 0.3s ease;
+      line-height: 1.5;
+    }
+
+    textarea:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+    }
+
+    body.dark-mode textarea:focus {
+      background: rgba(60, 60, 60, 0.9);
+    }
+
+    textarea[readonly] {
+      background: var(--bg-tertiary);
+      cursor: default;
+    }
+
+    /* Buttons */
+    .button-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      letter-spacing: -0.01em;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-blue-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(230, 230, 230, 0.8);
+    }
+
+    body.dark-mode .btn-secondary:hover {
+      background: rgba(70, 70, 70, 0.8);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      color: var(--text-secondary);
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .theme-toggle svg {
+      width: 18px;
+      height: 18px;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+    }
+
+    .theme-toggle .icon-moon {
+      display: none;
+    }
+
+    body.dark-mode .theme-toggle .icon-sun {
+      display: none;
+    }
+
+    body.dark-mode .theme-toggle .icon-moon {
+      display: block;
+    }
+
+    /* Download Link */
+    .download-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .download-link {
+      display: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent-blue);
+      text-decoration: none;
+      padding: 6px 16px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.4s ease;
+    }
+
+    .download-link:hover {
+      background: rgba(0, 122, 255, 0.08);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 16px;
+      border-top: 1px solid var(--border-color);
+      transition: border-color 0.4s ease;
+    }
+
+    .footer p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      transition: color 0.4s ease;
+    }
+
+    .footer a {
+      color: var(--accent-blue);
+      text-decoration: none;
+      transition: color 0.4s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="macos-window">
+    <!-- Title Bar -->
+    <div class="titlebar">
+      <div class="traffic-lights">
+        <div class="traffic-light close"></div>
+        <div class="traffic-light minimize"></div>
+        <div class="traffic-light maximize"></div>
+      </div>
+      <div class="titlebar-title">Level Encryptor</div>
+      <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/>
+          <line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <div class="header">
+        <h1>Level Encryptor</h1>
+        <p class="subtitle">Rolling Sky 关卡数据加密/解密工具</p>
+      </div>
+
+      <div class="io-section">
+        <label class="io-label" for="input">输入文本</label>
+        <textarea id="input" placeholder="在此输入要加密或解密的文本..."></textarea>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-primary" onclick="encrypt()">加密 Encrypt</button>
+        <button class="btn-secondary" onclick="decrypt()">解密 Decrypt</button>
+      </div>
+
+      <div class="io-section">
+        <label class="io-label" for="output-text">输出结果</label>
+        <textarea id="output-text" readonly placeholder="结果将显示在这里..."></textarea>
+      </div>
+
+      <div class="download-container">
+        <a href="#" download="Encrypt_Descrypt.txt" id="downloadLink" class="download-link">
+          ↓ 下载结果文件
+        </a>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>By <a href="#">Cyanoty</a></p>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.0.0/crypto-js.min.js"></script>
+  <script>
+    // 主题切换
+    function toggleTheme() {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      localStorage.setItem('levelEncryptorTheme', isDark ? 'dark' : 'light');
+      
+      // 添加旋转动画
+      const icon = document.querySelector('.theme-toggle svg');
+      icon.style.transform = 'rotate(180deg)';
+      setTimeout(() => { icon.style.transform = ''; }, 500);
+    }
+
+    // 初始化主题
+    (function() {
+      const savedTheme = localStorage.getItem('levelEncryptorTheme');
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+      }
+    })();
+
+    // DES-CBC加密函数
+    function encrypt() {
+      var key = CryptoJS.enc.Utf8.parse("20150528"); // 密钥
+      var iv = CryptoJS.enc.Utf8.parse("12345678"); // 向量
+      var plaintext = document.getElementById("input").value; // 获取输入文本
+
+      if (!plaintext.trim()) {
+        showNotification("请输入要加密的文本", "warning");
+        return;
+      }
+
+      var ciphertext = CryptoJS.DES.encrypt(plaintext, key, {
+        iv: iv,
+        mode: CryptoJS.mode.CBC,
+        padding: CryptoJS.pad.Pkcs7
+      });
+
+      var outputEl = document.getElementById("output-text");
+      outputEl.value = ciphertext;
+      document.getElementById("downloadLink").href = "data:text/plain;charset=utf-8," + encodeURIComponent(ciphertext);
+      document.getElementById("downloadLink").style.display = "inline-block";
+      showNotification("加密成功", "success");
+    }
+
+    // DES-CBC解密函数
+    function decrypt() {
+      var key = CryptoJS.enc.Utf8.parse("20150528"); // 密钥
+      var iv = CryptoJS.enc.Utf8.parse("12345678"); // 向量
+      var ciphertext = document.getElementById("input").value; // 获取输入文本
+
+      if (!ciphertext.trim()) {
+        showNotification("请输入要解密的文本", "warning");
+        return;
+      }
+
+      try {
+        var bytes = CryptoJS.DES.decrypt({
+          ciphertext: CryptoJS.enc.Base64.parse(ciphertext)
+        }, key, {
+          iv: iv,
+          mode: CryptoJS.mode.CBC,
+          padding: CryptoJS.pad.Pkcs7
+        });
+
+        var plaintext = bytes.toString(CryptoJS.enc.Utf8);
+
+        if (!plaintext) {
+          showNotification("解密失败：无效的密文或密钥", "error");
+          return;
+        }
+
+        var outputEl = document.getElementById("output-text");
+        outputEl.value = plaintext;
+        document.getElementById("downloadLink").href = "data:text/plain;charset=utf-8," + encodeURIComponent(plaintext);
+        document.getElementById("downloadLink").style.display = "inline-block";
+        showNotification("解密成功", "success");
+      } catch (e) {
+        showNotification("解密失败：请检查输入格式", "error");
+      }
+    }
+
+    // 通知提示
+    function showNotification(message, type = "info") {
+      // 移除已存在的通知
+      const existing = document.querySelector('.notification');
+      if (existing) existing.remove();
+
+      const notification = document.createElement('div');
+      notification.className = `notification notification-${type}`;
+      notification.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+          ${type === 'success' ? '<path d="M8 1a7 7 0 100 14A7 7 0 008 1zm3.2 4.3a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 01-1.06 0l-1.5-1.5a.75.75 0 111.06-1.06l.97.97 2.97-2.97a.75.75 0 011.06 0z"/>' : 
+            type === 'error' ? '<path d="M8 1a7 7 0 100 14A7 7 0 008 1zm2.85 3.15a.75.75 0 010 1.06L9.06 7l1.79 1.79a.75.75 0 11-1.06 1.06L8 8.06l-1.79 1.79a.75.75 0 01-1.06-1.06L6.94 7 5.15 5.21a.75.75 0 011.06-1.06L8 5.94l1.79-1.79a.75.75 0 011.06 0z"/>' :
+            '<path d="M8 1a7 7 0 100 14A7 7 0 008 1zm.75 3.5a.75.75 0 00-1.5 0v3.5a.75.75 0 001.5 0v-3.5zM8 10a1 1 0 100 2 1 1 0 000-2z"/>'}
+        </svg>
+        <span>${message}</span>
+      `;
+      document.body.appendChild(notification);
+
+      // 动画进入
+      requestAnimationFrame(() => {
+        notification.classList.add('show');
+      });
+
+      // 自动移除
+      setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+      }, 2500);
+    }
+  </script>
+
+  <style>
+    /* 通知样式 */
+    .notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 10px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 1000;
+    }
+
+    .notification.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .notification-success {
+      background: rgba(52, 199, 89, 0.95);
+      color: white;
+    }
+
+    .notification-error {
+      background: rgba(255, 59, 48, 0.95);
+      color: white;
+    }
+
+    .notification-warning {
+      background: rgba(255, 159, 10, 0.95);
+      color: white;
+    }
+
+    .notification svg {
+      flex-shrink: 0;
+    }
+  </style>
+</body>
+</html>
