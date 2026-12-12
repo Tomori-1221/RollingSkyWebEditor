@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="Assets/icon/Block1.png">
     <meta name="description" content="Rolling Sky 关卡编辑与开发工具集：关卡编辑器、CMR 图像查看器、颜色对照表、加密器、主题生成器、封面生成器与 Tile 查询。">
     <link rel="stylesheet" href="Programs/flat.css">
+    <script src="Programs/theme.js"></script>
     <style>
         /* ---------- 主页专属 ---------- */
         .hero {
@@ -232,10 +233,12 @@
                 Rolling Sky / Toolbox
             </a>
             <div class="topbar-spacer"></div>
+            <button class="icon-btn" type="button" data-theme-toggle></button>
             <nav class="topbar-links" aria-label="站点导航">
         <a class="is-current" href="index.html" aria-current="page">全部工具</a>
         <a href="Programs/Level_Editor/index.html">关卡编辑器</a>
         <a href="Programs/Level_Tile_LookUP/index.html">Tile 查询</a>
+        <a href="Programs/Game_IconTemplateMaker/index.html">图标编辑器</a>
         <a href="Programs/Level_Editor/instructional-manual/index.html">使用手册</a>
       </nav>
         </div>
@@ -245,18 +248,18 @@
         <section class="hero">
             <div>
                 <div class="eyebrow">Web Editor / 2024</div>
-                <h1>Rolling Sky 工具箱</h1>
-                <p>一套运行在浏览器里的关卡编辑与开发工具。无需安装，打开即用；所有数据都在本地处理，不会上传。</p>
+                <h1>Rolling Sky Toolbox</h1>
+                <p>滚动的天空关卡编辑器工具箱</p>
             </div>
             <div class="hero-side">
                 <img src="Assets/MassifIcon.png" alt="Rolling Sky" class="hero-logo">
-                <div class="hero-meta">7 tools · local-first</div>
+                <div class="hero-meta">8 tools · local-first</div>
             </div>
         </section>
 
         <div class="section-label">
             <h2>工具</h2>
-            <span>01 — 07</span>
+            <span>01 — 08</span>
         </div>
 
         <nav class="tool-grid" aria-label="工具列表">
@@ -319,6 +322,15 @@
                 <span>
                     <span class="tool-title">Tile 查询器 <span class="tool-index">07</span></span>
                     <span class="tool-desc">查询 Tile ID 对应的名称、GeoBuffers 与预览图。</span>
+                </span>
+                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
+            </a>
+
+            <a href="Programs/Game_IconTemplateMaker/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                <span class="tool-icon"><img src="Programs/Game_IconTemplateMaker/Icon.png" alt=""></span>
+                <span>
+                    <span class="tool-title">图标编辑器 <span class="tool-index">08</span></span>
+                    <span class="tool-desc">创建属于你自己的Rolling Sky游戏图标</span>
                 </span>
                 <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
             </a>

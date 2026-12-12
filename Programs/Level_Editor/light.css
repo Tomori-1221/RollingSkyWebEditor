@@ -24,16 +24,45 @@
     --buttonbg-def: #f0f2f4;
     --buttonbg-hov: #e4e7eb;
 
-    /* 平面设计补充变量 */
+    /* 平面设计补充变量（低亮度浅灰，避免纯白刺眼） */
+    --flat-bg: #23272e;
+    --flat-surface: #2a2f37;
+    --flat-surface-alt: #313843;
+    --flat-canvas: #2d333b;
+    --flat-grid: #3d4551;
+    --flat-ink: #e7ebf1;
+    --flat-ink-2: #a7b0be;
+    --flat-ink-3: #97a1b0;
+    --flat-line: #3a414c;
+    --flat-line-2: #4b5462;
+    --flat-accent: #7aa2ff;
+    --flat-accent-fill: #3f6fe0;
+    --flat-accent-fill-hov: #3562c9;
+    --flat-accent-soft: #2c3a58;
+    --flat-radius: 4px;
+}
+
+/* ---------- 浅色主题（html[data-theme="light"]） ----------
+   默认是柔和深色；这里只需要把 --flat-* 换成原来的浅色值，
+   index.css 里的 --mainbg 等基础变量本来就是浅色，不用动。 */
+html[data-theme="light"] {
+    color-scheme: light;
+
     --flat-bg: #f5f6f7;
     --flat-surface: #ffffff;
     --flat-surface-alt: #f0f2f4;
+    --flat-canvas: #fbfbfc;
+    --flat-grid: #d5dae1;
+
     --flat-ink: #14171c;
     --flat-ink-2: #5b6472;
-    --flat-ink-3: #8a93a0;
+    --flat-ink-3: #656b75;
+
     --flat-line: #e4e7eb;
     --flat-line-2: #ccd2d9;
+
     --flat-accent: #2458d6;
+    --flat-accent-fill: #2458d6;
+    --flat-accent-fill-hov: #1c46ad;
     --flat-accent-soft: #eef2fc;
-    --flat-radius: 4px;
 }

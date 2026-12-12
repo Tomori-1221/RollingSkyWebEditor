@@ -188,12 +188,12 @@
 }
 
 /* C# 语法高亮配色（浅色、低饱和） */
-.code-body .tok-kw { color: #2458d6; }
-.code-body .tok-type { color: #0f766e; }
-.code-body .tok-num { color: #b45309; }
-.code-body .tok-str { color: #15803d; }
-.code-body .tok-com { color: #8a929c; font-style: italic; }
-.code-body .tok-punc { color: #5b6472; }
+.code-body .tok-kw { color: #8fb0ff; }
+.code-body .tok-type { color: #6fd3c2; }
+.code-body .tok-num { color: #e6bd7c; }
+.code-body .tok-str { color: #9ad8a3; }
+.code-body .tok-com { color: #7d8797; font-style: italic; }
+.code-body .tok-punc { color: #a2acba; }
 
 .code-body {
   padding: 16px 18px;

@@ -355,7 +355,7 @@ html.dark-mode .icon-moon {
   max-width: 100%;
   image-rendering: pixelated;
   border: 1px solid var(--line-2);
-  background: #fff;
+  background: var(--surface);
 }
 
 /* ---------- 状态提示 ---------- */

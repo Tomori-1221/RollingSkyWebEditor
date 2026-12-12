@@ -128,3 +128,16 @@ body.dark-mode .theme-toggle .icon-moon {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* 加解密提示 */
+.io-actions .hint.is-error {
+  color: #d9534f;
+}
+
+html[data-theme="dark"] .io-actions .hint.is-error {
+  color: #ff8d85;
+}
+
+#downloadLink[style*="display: none"] {
+  display: none !important;
+}

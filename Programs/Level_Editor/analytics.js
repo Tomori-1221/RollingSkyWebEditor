@@ -30,6 +30,44 @@ var maxtile = RollingSky.maxtile,
   );
 })();
 
+// 地编栏位置：底部（默认）/ 右侧 / 左侧。选择写入 localStorage: editorPalettePos
+(function setupPalettePosition() {
+  var KEY = "editorPalettePos";
+  var buttons = [].slice.call(document.querySelectorAll(".palfrom .palpos"));
+  if (!buttons.length) return;
+
+  function mark(pos) {
+    buttons.forEach(function (b) {
+      var on = b.getAttribute("data-pos") === pos;
+      if (on) b.classList.add("on");
+      else b.classList.remove("on");
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function apply(pos, persist) {
+    if (["bottom", "right", "left"].indexOf(pos) < 0) pos = "bottom";
+    document.body.setAttribute("data-palette", pos);
+    mark(pos);
+    if (!persist) return;
+    try {
+      localStorage.setItem(KEY, pos);
+    } catch (e) {}
+  }
+
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      apply(b.getAttribute("data-pos"), true);
+    });
+  });
+
+  var saved = "bottom";
+  try {
+    saved = localStorage.getItem(KEY) || "bottom";
+  } catch (e) {}
+  apply(saved, false);
+})();
+
 function autostart() {
   askToLoadOverwrite() &&
     (loadnumber(parseInt(levellengthinput.value) + 1),
@@ -86,7 +124,10 @@ function detectRightButton(e) {
     : 1 == (e.which || e.button);
 }
 (document.onmousemove = function (e) {
-  (e = e || window.event), draw((evt = e));
+  (e = e || window.event),
+    // 只在按住左键时绘制；滚动页面时的 mousemove 不再触发 draw() 与随之而来的样式重算
+    (evt = e),
+    1 == (e.buttons !== undefined ? e.buttons : e.which || e.button) && draw(e);
 }),
   (document.onmousedown = function (e) {
     (e = e || window.event), draw((evt = e));
@@ -122,31 +163,26 @@ var touchHasMoved = !1;
 
 // 统一的 Tile 动画触发函数
 function triggerTileAnimation(tile, oldId, newId) {
-  if (oldId !== newId) {
-    requestAnimationFrame(function () {
-      if (newId !== "0") {
-        // 放置动画
-        tile.classList.remove("pop-out");
-        void tile.offsetWidth; // 强制重排
-        tile.classList.add("pop-in");
-        var handleAnimationEnd = function() {
-          tile.classList.remove("pop-in");
-          tile.removeEventListener("animationend", handleAnimationEnd);
-        };
-        tile.addEventListener("animationend", handleAnimationEnd);
-      } else {
-        // 擦除动画
-        tile.classList.remove("pop-in");
-        void tile.offsetWidth;
-        tile.classList.add("pop-out");
-        var handleAnimationEnd = function() {
-          tile.classList.remove("pop-out");
-          tile.removeEventListener("animationend", handleAnimationEnd);
-        };
-        tile.addEventListener("animationend", handleAnimationEnd);
-      }
-    });
-  }
+  if (oldId === newId) return;
+
+  // 原来用 `void tile.offsetWidth` 强制同步重排来重启动画：
+  // 在 6000 格的画布里，每画一格都要让 Safari 重算一遍整页样式，
+  // 拖动笔刷时就是「越画越卡」。改成 rAF + classList 切换，
+  // 并且只有当前没有在播放同一动画时才重新触发。
+  requestAnimationFrame(function () {
+    var nextClass = newId === "0" ? "pop-out" : "pop-in";
+    var prevClass = newId === "0" ? "pop-in" : "pop-out";
+
+    if (tile.classList.contains(prevClass)) tile.classList.remove(prevClass);
+    if (tile.classList.contains(nextClass)) return; // 正在播，别打断
+
+    tile.classList.add(nextClass);
+    var handleAnimationEnd = function () {
+      tile.classList.remove(nextClass);
+      tile.removeEventListener("animationend", handleAnimationEnd);
+    };
+    tile.addEventListener("animationend", handleAnimationEnd);
+  });
 }
 
 // 橡皮擦动画触发函数
@@ -564,9 +600,111 @@ function scrollToTile(e) {
     t.classList.add("focused"),
     delay(750).then(() => t.classList.remove("focused")));
 }
-document.getElementById("rnd").addEventListener("click", function () {
-  document.getElementById("askrandom").style.display = "block";
-});
+// 「输入地编值」笔刷：点按钮 → 输入 ID → 之后在画布上点击/拖动就是摆这个地编
+(function setupTypedTileBrush() {
+  var dialog = document.getElementById("asktile"),
+    input = document.getElementById("asktilein"),
+    okBtn = document.getElementById("asktileok"),
+    cancelBtn = document.getElementById("asktilecancel"),
+    rnd = document.getElementById("rnd"),
+    err = document.getElementById("asktileerr");
+  if (!dialog || !input || !rnd) return;
+
+  rnd.title = "输入地编值";
+
+  function close() {
+    dialog.style.display = "none";
+  }
+
+  function open() {
+    dialog.style.display = "flex";
+    input.value = 0 < tileselectval ? String(tileselectval) : "";
+    input.classList.remove("invalid");
+    if (err) err.hidden = true;
+    setTimeout(function () {
+      input.focus();
+      input.select();
+    }, 0);
+  }
+
+  function apply() {
+    var v = parseInt(input.value, 10),
+      max = 1109,
+      min = 1;
+    if (isNaN(v) || v < min || v > max) {
+      input.classList.add("invalid");
+      if (err) err.hidden = false;
+      input.focus();
+      return;
+    }
+    input.classList.remove("invalid");
+    tileselectval = v;
+    var tp = document.getElementById("tprev");
+    if (tp) tp.className = String(v);
+    var all = document.querySelectorAll(".brushcontainer c-sel");
+    for (var i = 0; i < all.length; i++) all[i].classList.remove("selected");
+    rnd.classList.add("selected");
+    close();
+  }
+
+  rnd.addEventListener("click", open);
+  okBtn.addEventListener("click", apply);
+  cancelBtn.addEventListener("click", close);
+  input.addEventListener("keydown", function (e) {
+    if ("Enter" === e.key) {
+      e.preventDefault();
+      apply();
+    } else if ("Escape" === e.key) {
+      e.preventDefault();
+      close();
+    }
+  });
+  dialog.addEventListener("click", function (e) {
+    if (e.target === dialog) close();
+  });
+
+  // 笔刷只能单选：任何一个笔刷获得 .selected 时，自动摘掉其余的。
+  // 用 MutationObserver 而不是拦截点击 —— 原来是 mousedown 时选中的，
+  // 在 click 阶段清理会把刚选中的那个也清掉（START 点了却不高亮）。
+  var tray = document.querySelector(".brushcontainer");
+  if (tray && window.MutationObserver) {
+    var brushCells = tray.querySelectorAll("c-sel"),
+      mo = new MutationObserver(function (muts) {
+        var on = null;
+        for (var i = 0; i < muts.length; i++) {
+          var m = muts[i];
+          if (
+            m.type === "attributes" &&
+            m.target.classList &&
+            m.target.classList.contains("selected")
+          )
+            on = m.target;
+        }
+        if (!on) return;
+        for (var j = 0; j < brushCells.length; j++)
+          if (brushCells[j] !== on) brushCells[j].classList.remove("selected");
+      });
+    for (var bi = 0; bi < brushCells.length; bi++)
+      mo.observe(brushCells[bi], { attributes: !0, attributeFilter: ["class"] });
+
+    // 橡皮擦原本没有高亮逻辑，这里补上（其余笔刷由原代码加 .selected）
+    tray.addEventListener("click", function (e) {
+      var t = e.target;
+      while (t && t !== tray && "C-SEL" !== t.tagName) t = t.parentElement;
+      if (t && "C-SEL" === t.tagName && "0" === t.getAttribute("class"))
+        t.classList.add("selected");
+    });
+  }
+
+  // 从调色板里重新挑一个地编时，取消这里的选中态
+  var pal = document.getElementById("selmenuContent");
+  if (pal)
+    pal.addEventListener("click", function (e) {
+      if ("C-SEL" === e.target.tagName)
+        for (var i = 0, a = document.querySelectorAll(".brushcontainer c-sel"); i < a.length; i++)
+          a[i].classList.remove("selected");
+    });
+})();
 const body = document.body;
 let scrollPosition = 0;
 var check = document.getElementById("check"),
@@ -1007,16 +1145,24 @@ setInterval(function () {
         isNumberBetween(e, 828, 835) ||
         isNumberBetween(e, 791, 795)) &&
         (showStencilWarning(), (isShownStencilsWarning = !0))),
-    (tprev.style.opacity = allowdraw ? "1" : "0.5"),
-    (tprev.className = iscolorpicking
-      ? "colorpicker"
-      : isGeoStartBrush
-      ? "startGeo"
-      : isGeoEndBrush
-      ? "endGeo"
-      : 0 == tileselectval
-      ? "erase"
-      : tileselectval);
+    (function () {
+      // 只在值变化时写 DOM：原来每 100ms 无条件写 opacity/className，
+      // 会让 Safari 周期性地做样式重算 + 重绘（滚动时的「时不时卡一下」）
+      var nextOpacity = allowdraw ? "1" : "0.5";
+      if (tprev.style.opacity !== nextOpacity) tprev.style.opacity = nextOpacity;
+
+      var nextClass = iscolorpicking
+        ? "colorpicker"
+        : isGeoStartBrush
+        ? "startGeo"
+        : isGeoEndBrush
+        ? "endGeo"
+        : 0 == tileselectval
+        ? "erase"
+        : tileselectval;
+
+      if (tprev.className !== String(nextClass)) tprev.className = nextClass;
+    })();
 }, 100),
   PopupManager.setupPopup();
 var isAlwaysHideStencilWarning =
@@ -1525,12 +1671,24 @@ if (
   !window.matchMedia("(any-pointer: coarse)").matches)
 ) {
   document.body.classList.add("desktop");
+  let tprevX = 0,
+    tprevY = 0,
+    tprevScheduled = !1;
   const Cd = (e) => {
-    (tprev.style.left = e.pageX + "px"),
-      (tprev.style.top = e.pageY - document.documentElement.scrollTop + "px");
+    // 每帧最多写一次，并且用 transform 而不是 left/top：合成阶段即可完成，不触发布局
+    (tprevX = e.clientX), (tprevY = e.clientY);
+    if (tprevScheduled) return;
+    tprevScheduled = !0;
+    requestAnimationFrame(function () {
+      tprevScheduled = !1;
+      tprev.style.transform =
+        "translate3d(" + tprevX + "px," + tprevY + "px,0) scale(0.45)";
+    });
   };
   document.addEventListener("mousemove", Cd),
     (tprev.style.position = "fixed"),
+    // 预览默认放到屏幕外，等第一次 mousemove 再进入视口
+    (tprev.style.transform = "translate3d(-200px,-200px,0) scale(0.45)"),
     document.body.appendChild(tprev);
 }
 document.addEventListener("keydown", (e) => {

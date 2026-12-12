@@ -8,48 +8,6 @@ const canvas = document.getElementById('imageCanvas');
 const ctx = canvas.getContext('2d');
 const downloadBtn = document.getElementById('downloadBtn');
 
-// 深色模式切换
-const darkModeToggle = document.getElementById('darkModeToggle');
-
-// 初始化深色模式状态
-function initDarkMode() {
-    const savedMode = localStorage.getItem('darkMode');
-    if (savedMode !== null) {
-        if (savedMode === 'true') {
-            document.documentElement.classList.add('dark-mode');
-        }
-    } else {
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            document.documentElement.classList.add('dark-mode');
-        }
-    }
-}
-
-// 切换深色模式
-function toggleDarkMode() {
-    const isDark = document.documentElement.classList.toggle('dark-mode');
-    localStorage.setItem('darkMode', isDark);
-}
-
-// 监听系统主题变化
-if (window.matchMedia) {
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-        if (localStorage.getItem('darkMode') === null) {
-            if (e.matches) {
-                document.documentElement.classList.add('dark-mode');
-            } else {
-                document.documentElement.classList.remove('dark-mode');
-            }
-        }
-    });
-}
-
-// 初始化
-initDarkMode();
-
-// 绑定切换事件
-darkModeToggle.addEventListener('click', toggleDarkMode);
-
 // 转换器相关元素
 const imageDropZone = document.getElementById('imageDropZone');
 const imageFileInput = document.getElementById('imageFileInput');

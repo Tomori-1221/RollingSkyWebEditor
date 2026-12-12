@@ -14,6 +14,7 @@
 <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
 <link rel="stylesheet" href="global.css">
 <link rel="stylesheet" href="flat-override.css">
+<script src="../theme.js"></script>
 <script src="global.js"></script>
 </head>
 <body style="overflow: hidden;">
@@ -57,7 +58,10 @@
     <div class="startmenu-title">Rolling Sky Web Editor</div>
 </div>
 <div class="startmenu-content">
+<div class="startmenu-nav">
 <a class="startmenu-back" href="../../index.html">← 全部工具</a>
+<button class="startmenu-theme" type="button" data-theme-toggle></button>
+</div>
 <h1 style="margin-bottom: 0;" data-lang="webeditor.innertitle">Rolling Sky Web Editor</h1>
 <br>
 <h10>by sqdldev · 关卡编辑器</h10>
@@ -133,17 +137,21 @@ If you don't need a feature, just ignore it.</p> -->
 <input type="checkbox" id="check" onclick="oncheck();"></label>
 <label for="check2"><span style="white-space: nowrap;" data-lang="webeditor.main.toolbar.editmode">编辑模式</span>
 <input type="checkbox" id="check2" onclick="ontoggleedit();"></label>
-<label for="check3"><span style="white-space: nowrap;" data-lang="webeditor.main.toolbar.brushes">笔刷</span>
-<input id="check3" type="checkbox" class="brushes">
-<div class="brushcontainer">
+</div>
+<div class="brushcontainer" role="toolbar" aria-label="笔刷">
 <c-sel class="0"></c-sel>
 <c-sel class="rnd" id="rnd"></c-sel>
 <c-sel class="clp" id="cpb"></c-sel>
 <c-sel class="georepl" id="geobrush"></c-sel>
 <c-sel class="georeplAlt" id="geobrushAlt"></c-sel>
 </div>
-</label>
+<div class="palfrom" role="group" aria-label="地编栏位置">
+<span class="palfrom-label">地编栏</span>
+<button type="button" class="palpos" data-pos="bottom">底部</button>
+<button type="button" class="palpos" data-pos="right">右侧</button>
+<button type="button" class="palpos" data-pos="left">左侧</button>
 </div>
+<button class="toolbar-theme" type="button" data-theme-toggle></button>
 </div>
 <div class="header">
 <div class="headerbelow">
@@ -189,6 +197,7 @@ If you don't need a feature, just ignore it.</p> -->
 </div>
 <div id="canvasAlt" style="display: none;">
 </div>
+<div id="exportscrim" aria-hidden="true"></div>
 <div id="exportmenu" style="display: none;">
 <div class="exportmenu-titlebar">
     <div class="exportmenu-controls">
@@ -1385,6 +1394,19 @@ If you don't need a feature, just ignore it.</p> -->
 <p>Type in Tile IDs. Every line will be counted as a different ID.</p>
 <textarea id="askrandomin"></textarea>
 <p><button onclick="document.getElementById('askrandom').style.display = 'none';">X</button><label for="brushRandom"><input type="checkbox" id="brushRandom">Enable Brush</label></p>
+</div>
+</div>
+<div id="asktile" style="display: none;">
+<div class="subcontainer">
+<p class="asktile-eyebrow">Brush · Tile ID</p>
+<p class="asktile-title">输入地编值</p>
+<p class="asktile-hint">范围 1 – 1109，确定后在画布上点击或拖动即可摆放。</p>
+<input id="asktilein" type="number" min="1" max="1109" step="1" placeholder="例如 33" inputmode="numeric">
+<p class="asktile-error" id="asktileerr" hidden>请输入 1 – 1109 之间的整数。</p>
+<p class="asktile-actions">
+<button type="button" id="asktileok" class="asktile-primary">使用该地编</button>
+<button type="button" id="asktilecancel">取消</button>
+</p>
 </div>
 </div>
 <div id="obstaclecount" style="display: none;">
