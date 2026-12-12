@@ -1,0 +1,82 @@
+[
+  {
+    "file": "index.png",
+    "target": "http://localhost:8765/Programs/Level_Tile_LookUP/index.html",
+    "name": "index",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "index-2.png",
+    "target": "http://localhost:8765/Programs/Level_Colorsets/index.html",
+    "name": "index",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（14px 以下的小字和占位文字低于 4.5:1，其他文字低于 3:1，大字低于 2.5:1）",
+        "count": 4,
+        "examples": [
+          "td「rgb(049, 047, 064)」（1.38:1）",
+          "td「rgb(062, 090, 180)」（2.85:1）",
+          "td「rgb(049, 047, 064)」（1.38:1）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "sheet.png",
+    "width": 844,
+    "height": 924,
+    "columns": 2,
+    "items": [
+      {
+        "naturalWidth": 390,
+        "naturalHeight": 844,
+        "scale": 1,
+        "renderScale": 1,
+        "sourceCrop": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "width": 390,
+        "height": 844,
+        "labelHeight": 32,
+        "x": 24,
+        "y": 24,
+        "label": "index",
+        "labelY": 876
+      },
+      {
+        "naturalWidth": 390,
+        "naturalHeight": 844,
+        "scale": 1,
+        "renderScale": 1,
+        "sourceCrop": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "width": 390,
+        "height": 844,
+        "labelHeight": 32,
+        "x": 430,
+        "y": 24,
+        "label": "index",
+        "labelY": 876
+      }
+    ],
+    "issues": []
+  }
+]
