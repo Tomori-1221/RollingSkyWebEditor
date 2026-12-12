@@ -19,7 +19,7 @@
 | 05 | 主题生成器 | `Programs/Level_Theme_Generator/index.html` | 按行号与主题 ID 排列场景，生成 `LevelDesigner` 的 C# 代码 |
 | 06 | 封面生成器 | `Programs/Level_Thumbnail_Maker/index.html` | 制作关卡视频封面，导出 PNG 或可继续编辑的工程文件 |
 | 07 | Tile 查询器 | `Programs/Level_Tile_LookUP/index.html` | 查 Tile ID 对应的名称、GeoBuffer 与预览图 |
-| 08 | 图标编辑器 | `Programs/Game_IconTemplateMaker/index.html` | 拼装滚天商店图标（背景 / 球皮 / 球影 / 文字板），导出 1024² |
+| 08 | 图标编辑器 | `Programs/Game_IconTemplateMaker/index.html` | 创建属于你自己的Rolling Sky游戏图标² |
 
 首页 `index.html` 是这八个工具的入口，也是唯一带站点顶栏的页面。
 
