@@ -5,127 +5,103 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CMR 图像查看器</title>
     <link rel="icon" type="image/png" href="icon.png">
+    <link rel="stylesheet" href="../flat.css">
     <link rel="stylesheet" href="style.css">
     <script src="https://unpkg.com/pako@2.1.0/dist/pako.min.js"></script>
 </head>
 <body>
-    <div class="window">
-        <!-- 标题栏 -->
-        <div class="titlebar">
-            <div class="window-controls">
-                <div class="traffic-light traffic-light-close"></div>
-                <div class="traffic-light traffic-light-minimize"></div>
-                <div class="traffic-light traffic-light-maximize"></div>
-            </div>
-            <div class="titlebar-title">CMR 查看器</div>
-            <button class="dark-mode-toggle" id="darkModeToggle" aria-label="切换深色模式">
-                <svg class="dark-mode-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="5"></circle>
-                    <line x1="12" y1="1" x2="12" y2="3"></line>
-                    <line x1="12" y1="21" x2="12" y2="23"></line>
-                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                    <line x1="1" y1="12" x2="3" y2="12"></line>
-                    <line x1="21" y1="12" x2="23" y2="12"></line>
-                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                </svg>
-                <svg class="dark-mode-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                </svg>
-            </button>
+    <nav class="page-nav">
+        <a class="page-nav-back" href="../../index.html">← 全部工具</a>
+        <span class="titlebar-title" id="titlebarTitle" hidden></span>
+        <span class="page-nav-links">
+            <a href="../Level_Editor/index.html">关卡编辑器</a>
+            <a class="is-current" href="index.html" aria-current="page">CMR 查看器</a>
+            <a href="../Level_Tile_LookUP/index.html">Tile 查询</a>
+            <a href="../Level_Editor/instructional-manual/index.html">使用手册</a>
+        </span>
+        <button class="icon-btn" id="darkModeToggle" type="button" aria-label="切换深浅色" title="切换深浅色">◐</button>
+    </nav>
+
+    <div class="content">
+        <div class="page-header">
+            <h1 class="page-title" id="pageTitle">CMR 查看器</h1>
+            <p class="page-subtitle" id="pageSubtitle">上传 .cmr 文件，解码并预览 PNG RGBA 数据</p>
         </div>
-        
-        <!-- 内容区域 -->
-        <div class="content">
-            <!-- 页面标题 -->
-            <div class="page-header">
-                <h1 class="page-title" id="pageTitle">CMR 查看器</h1>
-                <p class="page-subtitle" id="pageSubtitle">上传 .cmr 文件，解码并预览 PNG RGBA 数据</p>
-            </div>
-            
-            <!-- 分段控件 -->
-            <div class="segmented-control">
-                <button class="segment active" data-tab="viewer">查看</button>
-                <button class="segment" data-tab="converter">转换</button>
-            </div>
 
-            <!-- 查看器面板 -->
-            <div class="tab-panel active" id="viewerTab">
-                <div class="drop-zone" id="dropZone">
-                    <div class="drop-zone-icon drop-zone-icon-image">
-                        <img src="icon.png" alt="CMR 图标">
-                    </div>
-                    <div class="drop-zone-title">拖拽 .cmr 文件到此处，或点击选择</div>
-                    <div class="drop-zone-hint">支持 .cmr 格式文件</div>
+        <div class="segmented-control">
+            <button class="segment active" data-tab="viewer">查看</button>
+            <button class="segment" data-tab="converter">转换</button>
+        </div>
+
+        <div class="tab-panel active" id="viewerTab">
+            <div class="drop-zone" id="dropZone">
+                <div class="drop-zone-icon drop-zone-icon-image">
+                    <img src="icon.png" alt="CMR 图标">
                 </div>
-                <input type="file" id="fileInput" accept=".cmr" class="hidden-input">
+                <div class="drop-zone-title">拖拽 .cmr 文件到此处，或点击选择</div>
+                <div class="drop-zone-hint">支持 .cmr 格式文件</div>
             </div>
+            <input type="file" id="fileInput" accept=".cmr" class="hidden-input">
+        </div>
 
-            <!-- 转换器面板 -->
-            <div class="tab-panel" id="converterTab">
-                <div class="drop-zone" id="imageDropZone">
-                    <div class="drop-zone-icon drop-zone-icon-image">
-                        <img src="icon.png" alt="CMR 图标">
-                    </div>
-                    <div class="drop-zone-title">拖拽图像文件到此处，或点击选择</div>
-                    <div class="drop-zone-hint">支持 PNG、JPG、GIF 等格式</div>
+        <div class="tab-panel" id="converterTab">
+            <div class="drop-zone" id="imageDropZone">
+                <div class="drop-zone-icon drop-zone-icon-image">
+                    <img src="icon.png" alt="CMR 图标">
                 </div>
-                <input type="file" id="imageFileInput" accept="image/*" class="hidden-input">
+                <div class="drop-zone-title">拖拽图像文件到此处，或点击选择</div>
+                <div class="drop-zone-hint">支持 PNG、JPG、GIF 等格式</div>
+            </div>
+            <input type="file" id="imageFileInput" accept="image/*" class="hidden-input">
 
-                <div class="image-preview" id="imagePreview">
-                    <div class="preview-toolbar">
-                        <div class="preview-info">
-                            <span id="previewFileName"></span>
-                            <span id="previewImageSize"></span>
-                        </div>
-                        <button class="button button-secondary" id="convertBtn" style="display: none;">
-                            转换为CMR文件
-                        </button>
+            <div class="image-preview" id="imagePreview">
+                <div class="preview-toolbar">
+                    <div class="preview-info">
+                        <span id="previewFileName"></span>
+                        <span id="previewImageSize"></span>
                     </div>
-                    <div class="preview-image-container">
-                        <img id="previewImage" alt="预览">
-                    </div>
+                    <button class="button button-secondary" id="convertBtn" style="display: none;">
+                        转换为CMR文件
+                    </button>
+                </div>
+                <div class="preview-image-container">
+                    <img id="previewImage" alt="预览" hidden src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
                 </div>
             </div>
+        </div>
 
-            <!-- 加载状态 -->
-            <div class="loading" id="loading">
-                <div class="loading-spinner"></div>
-                <div class="loading-text" id="loadingText">正在解码...</div>
-            </div>
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <div class="loading-text" id="loadingText">正在解码...</div>
+        </div>
 
-            <!-- 错误提示 -->
-            <div class="error-banner" id="errorMessage"></div>
+        <div class="error-banner" id="errorMessage"></div>
 
-            <!-- 尺寸选择器 -->
-            <div class="dimension-selector" id="dimensionSelector">
-                <p class="dimension-selector-title">检测到多个可能的图像尺寸，请选择：</p>
-                <div class="dimension-options" id="dimensionOptions"></div>
-            </div>
+        <div class="dimension-selector" id="dimensionSelector">
+            <p class="dimension-selector-title">检测到多个可能的图像尺寸，请选择：</p>
+            <div class="dimension-options" id="dimensionOptions"></div>
+        </div>
 
-            <!-- 图像预览容器 -->
-            <div class="image-container" id="imageContainer">
-                <div class="image-toolbar">
-                    <div class="image-metadata">
-                        <div class="metadata-item">
-                            <span class="metadata-label">宽度</span>
-                            <span class="metadata-value" id="imageWidth">-</span>
-                        </div>
-                        <div class="metadata-item">
-                            <span class="metadata-label">高度</span>
-                            <span class="metadata-value" id="imageHeight">-</span>
-                        </div>
-                        <div class="metadata-item">
-                            <span class="metadata-label">文件大小</span>
-                            <span class="metadata-value" id="fileSize">-</span>
-                        </div>
+        <div class="image-container" id="imageContainer">
+            <div class="image-toolbar">
+                <div class="image-metadata">
+                    <div class="metadata-item">
+                        <span class="metadata-label">宽度</span>
+                        <span class="metadata-value" id="imageWidth">-</span>
                     </div>
-                    <button class="button button-secondary" id="downloadBtn">导出 PNG</button>
+                    <div class="metadata-item">
+                        <span class="metadata-label">高度</span>
+                        <span class="metadata-value" id="imageHeight">-</span>
+                    </div>
+                    <div class="metadata-item">
+                        <span class="metadata-label">文件大小</span>
+                        <span class="metadata-value" id="fileSize">-</span>
+                    </div>
                 </div>
-                <div class="canvas-container">
-                    <canvas id="imageCanvas" class="canvas"></canvas>
-                </div>
+                <button class="button button-secondary" id="downloadBtn">导出 PNG</button>
+            </div>
+            <div class="canvas-container">
+                <canvas id="imageCanvas" class="canvas"></canvas>
             </div>
         </div>
     </div>

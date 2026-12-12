@@ -17,7 +17,7 @@ function LOGIN() {
       (t.style.display = "flex"),
       (num = s - 1),
       (i.innerHTML = "0%");
-    var l = A(27, 31),
+    var l = A(6, 7),
       d = A(0, 2);
     if ("0" == e) {
       i.innerHTML = num + "%";

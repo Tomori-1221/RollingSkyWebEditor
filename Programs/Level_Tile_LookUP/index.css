@@ -1,571 +1,150 @@
-/* ====================================
-   Theme Variables
-   ==================================== */
+/* ==========================================================
+   Tile 查询 — 平面化样式（依赖 ../flat.css 的设计变量）
+   ========================================================== */
 
 :root {
   --tileset01: url(tileset/tileset01.png);
-  
-  /* 深色主题（默认） */
-  --bg-primary: #1e1e1e;
-  --bg-titlebar: linear-gradient(to bottom, rgba(50, 50, 50, 0.95) 0%, rgba(45, 45, 45, 0.9) 100%);
-  --bg-card: rgba(255, 255, 255, 0.05);
-  --bg-input: rgba(255, 255, 255, 0.08);
-  --bg-debug: rgba(0, 0, 0, 0.3);
-  --border-titlebar: rgba(255, 255, 255, 0.08);
-  --border-card: rgba(255, 255, 255, 0.08);
-  --border-input: rgba(255, 255, 255, 0.12);
-  --border-debug: rgba(255, 255, 255, 0.06);
-  --text-primary: rgba(255, 255, 255, 0.85);
-  --text-secondary: rgba(255, 255, 255, 0.7);
-  --text-label: #30d158;
-  --shadow-window: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 22px 70px 4px rgba(0, 0, 0, 0.6);
-  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.2);
-  --scrollbar-track: rgba(255, 255, 255, 0.03);
-  --scrollbar-thumb: rgba(255, 255, 255, 0.15);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.25);
-  --focus-color: #0a84ff;
-  --desktop-bg: linear-gradient(135deg, #2c2c2e 0%, #1c1c1e 100%);
 }
 
-/* 浅色主题 */
-[data-theme="light"] {
-  --bg-primary: #ffffff;
-  --bg-titlebar: linear-gradient(to bottom, rgba(245, 245, 245, 0.95) 0%, rgba(240, 240, 240, 0.9) 100%);
-  --bg-card: rgba(0, 0, 0, 0.02);
-  --bg-input: rgba(0, 0, 0, 0.04);
-  --bg-debug: rgba(0, 0, 0, 0.05);
-  --border-titlebar: rgba(0, 0, 0, 0.08);
-  --border-card: rgba(0, 0, 0, 0.08);
-  --border-input: rgba(0, 0, 0, 0.12);
-  --border-debug: rgba(0, 0, 0, 0.06);
-  --text-primary: rgba(0, 0, 0, 0.85);
-  --text-secondary: rgba(0, 0, 0, 0.7);
-  --text-label: #28a745;
-  --shadow-window: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 22px 70px 4px rgba(0, 0, 0, 0.15);
-  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.1);
-  --scrollbar-track: rgba(0, 0, 0, 0.03);
-  --scrollbar-thumb: rgba(0, 0, 0, 0.15);
-  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.25);
-  --focus-color: #0066cc;
-  --desktop-bg: linear-gradient(135deg, #e8e8e8 0%, #d8d8d8 100%);
+[data-theme="dark"] {
+  --tileset01: url(tileset/tileset01.png);
 }
 
-/* 桌面背景 */
-.desktop-background {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: var(--desktop-bg);
-  z-index: -1;
-  transition: background 0.4s ease;
+.topbar-links a.is-current {
+  color: var(--ink);
+  background: var(--surface-alt);
 }
 
-/* 窗口容器 */
-.window-container {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: min(90vw, 800px);
-  max-height: 90vh;
-  background: var(--bg-primary);
-  border-radius: 12px;
-  box-shadow: var(--shadow-window);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              background 0.4s ease;
-  animation: windowAppear 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
+/* 主体容器 */
+.page { max-width: 920px; }
 
-@keyframes windowAppear {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -48%) scale(0.95);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-}
+.lookup-panel { margin-bottom: 24px; }
 
-.window-container:hover {
-  box-shadow:
-    0 0 0 0.5px rgba(255, 255, 255, 0.12),
-    0 26px 80px 6px rgba(0, 0, 0, 0.65);
-}
+.lookup-field { display: block; }
 
-/* 标题栏 */
-.window-titlebar {
-  height: 52px;
-  background: var(--bg-titlebar);
-  border-bottom: 1px solid var(--border-titlebar);
-  display: flex;
-  align-items: center;
-  padding: 0 16px;
-  position: relative;
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: default;
-  flex-shrink: 0;
-  transition: background 0.4s ease, border-color 0.4s ease;
-}
-
-/* 红绿灯按钮容器 */
-.traffic-lights {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  position: relative;
-  z-index: 10;
-}
-
-/* 红绿灯按钮基础样式 */
-.traffic-light {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  position: relative;
-  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  outline: none;
-}
-
-.traffic-light svg {
-  width: 8px;
-  height: 8px;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-  color: rgba(0, 0, 0, 0.6);
-}
-
-/* 关闭按钮 - 红色 */
-.traffic-light.close {
-  background: linear-gradient(180deg, #ff6058 0%, #ff5950 100%);
-  box-shadow: 
-    0 0 1px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
-}
-
-.traffic-light.close:hover {
-  background: linear-gradient(180deg, #ff6e67 0%, #ff665e 100%);
-  transform: scale(1.15);
-  box-shadow: 
-    0 0 8px rgba(255, 89, 80, 0.5),
-    0 0 1px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-.traffic-light.close:hover svg {
-  opacity: 1;
-}
-
-.traffic-light.close:active {
-  background: linear-gradient(180deg, #e54d42 0%, #e0453c 100%);
-  transform: scale(1.05);
-}
-
-/* 最小化按钮 - 黄色 */
-.traffic-light.minimize {
-  background: linear-gradient(180deg, #ffbd2e 0%, #ffb820 100%);
-  box-shadow: 
-    0 0 1px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
-}
-
-.traffic-light.minimize:hover {
-  background: linear-gradient(180deg, #ffc642 0%, #ffc135 100%);
-  transform: scale(1.15);
-  box-shadow: 
-    0 0 8px rgba(255, 184, 32, 0.5),
-    0 0 1px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-.traffic-light.minimize:hover svg {
-  opacity: 1;
-}
-
-.traffic-light.minimize:active {
-  background: linear-gradient(180deg, #e5a51f 0%, #e0a016 100%);
-  transform: scale(1.05);
-}
-
-/* 全屏按钮 - 绿色 */
-.traffic-light.maximize {
-  background: linear-gradient(180deg, #28c940 0%, #25b83b 100%);
-  box-shadow: 
-    0 0 1px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
-}
-
-.traffic-light.maximize:hover {
-  background: linear-gradient(180deg, #32d64a 0%, #2ecf46 100%);
-  transform: scale(1.15);
-  box-shadow: 
-    0 0 8px rgba(37, 184, 59, 0.5),
-    0 0 1px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-.traffic-light.maximize:hover svg {
-  opacity: 1;
-}
-
-.traffic-light.maximize:active {
-  background: linear-gradient(180deg, #1fa832 0%, #1c9e2d 100%);
-  transform: scale(1.05);
-}
-
-/* 窗口标题 */
-.window-title {
-  flex: 1;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-primary);
-  letter-spacing: 0.2px;
-  margin-left: -80px;
-  pointer-events: none;
-  transition: color 0.4s ease;
-}
-
-.window-title-actions {
-  width: 80px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* 主题切换按钮 */
-.theme-toggle {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-  position: relative;
-  outline: none;
-}
-
-.theme-toggle:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--text-primary);
-}
-
-[data-theme="light"] .theme-toggle:hover {
-  background: rgba(0, 0, 0, 0.08);
-}
-
-.theme-toggle:active {
-  transform: scale(0.92);
-}
-
-.theme-toggle svg {
-  width: 16px;
-  height: 16px;
-  position: absolute;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-              opacity 0.3s ease;
-}
-
-/* 深色模式下显示太阳图标，隐藏月亮图标 */
-.theme-icon-sun {
-  opacity: 1;
-  transform: rotate(0deg);
-}
-
-.theme-icon-moon {
-  opacity: 0;
-  transform: rotate(90deg);
-}
-
-/* 浅色模式下显示月亮图标，隐藏太阳图标 */
-[data-theme="light"] .theme-icon-sun {
-  opacity: 0;
-  transform: rotate(-90deg);
-}
-
-[data-theme="light"] .theme-icon-moon {
-  opacity: 1;
-  transform: rotate(0deg);
-}
-
-/* 窗口内容 */
-.window-content {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  background: transparent;
-}
-
-.window-content::-webkit-scrollbar {
-  width: 10px;
-}
-
-.window-content::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-}
-
-.window-content::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: 5px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
-.window-content::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover);
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
-/* 内容包装器 */
-.content-wrapper {
-  padding: 24px;
-}
-
-/* 输入区域 */
-.input-section {
-  margin-bottom: 20px;
-}
-
-.input-label {
+.field-label {
   display: block;
-  font-size: 13px;
-  color: var(--text-secondary);
-  margin-bottom: 10px;
-  font-weight: 400;
-  transition: color 0.4s ease;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 8px;
 }
 
-.tile-input {
-  width: 100%;
-  max-width: 300px;
-  padding: 10px 14px;
-  font-size: 15px;
-  background: var(--bg-input);
-  border: 1px solid var(--border-input);
-  border-radius: 8px;
-  color: var(--text-primary);
-  outline: none;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-              background 0.4s ease,
-              border-color 0.4s ease,
-              color 0.4s ease;
-  font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
-}
-
-.tile-input:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: var(--border-input);
-}
-
-[data-theme="light"] .tile-input:hover {
-  background: rgba(0, 0, 0, 0.06);
-}
-
-.tile-input:focus {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: var(--focus-color);
-  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25);
-}
-
-[data-theme="light"] .tile-input:focus {
-  background: rgba(0, 0, 0, 0.08);
-}
-
-.tile-input::-webkit-inner-spin-button,
-.tile-input::-webkit-outer-spin-button {
-  opacity: 1;
-  height: 30px;
-}
-
-/* 预览卡片 */
-.preview-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-card);
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 20px;
+.lookup-input-row {
   display: flex;
-  flex-direction: row;
-  align-items: flex-start;
+  align-items: center;
+  gap: 12px;
   flex-wrap: wrap;
-  gap: 16px;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-              background 0.4s ease,
-              border-color 0.4s ease;
 }
 
-.preview-card:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: var(--border-card);
-  box-shadow: var(--shadow-card);
+.input-lg {
+  width: 190px;
+  font-size: 26px;
+  font-weight: 600;
+  padding: 10px 12px;
+  letter-spacing: 0.02em;
 }
 
-[data-theme="light"] .preview-card:hover {
-  background: rgba(0, 0, 0, 0.04);
+.lookup-slug {
+  font-size: 13px;
+  color: var(--ink-2);
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
 }
 
-/* 预览图标 */
+.hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--ink-3);
+  line-height: 1.6;
+}
+
+/* 结果区 */
+.result-panel { margin-bottom: 24px; }
+
+.result-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-bottom: 20px;
+}
+
 .tile-preview {
+  /* tile 贴图按 64px 网格定位，元素必须是 64px 才能只显示单个 tile */
   width: 64px;
   height: 64px;
-  min-width: 64px;
-  min-height: 64px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  zoom: 1.5;
+  flex: 0 0 auto;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background-color: var(--surface-alt);
   image-rendering: pixelated;
+  background-repeat: no-repeat;
 }
 
-.tile-preview:hover {
-  transform: scale(1.08);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
-}
-
-/* Tile 信息 */
 .tile-info {
-  flex: 1;
-  min-width: 250px;
+  flex: 1 1 320px;
+  min-width: 240px;
   font-size: 14px;
-  line-height: 1.6;
-  color: var(--text-primary);
-  transition: color 0.4s ease;
+  line-height: 1.9;
+  color: var(--ink);
+  word-break: break-word;
 }
 
-/* Tile 标签 */
-c-lb {
-  color: var(--text-label);
+.tile-info c-lb {
+  display: inline-block;
+  min-width: 78px;
+  font-size: 11px;
   font-weight: 600;
-  font-size: 13px;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  transition: color 0.4s ease;
+  color: var(--ink-3);
 }
 
-/* GeoBuffer 调试信息 */
+/* GeoBuffer 调试区 */
+.geo-wrap {
+  border-top: 1px solid var(--line);
+  padding: 18px 20px 20px;
+  background: var(--surface-alt);
+}
+
+.geo-title {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
 .geo-debug {
   display: block;
-  width: 100%;
-  padding: 14px;
-  border-radius: 8px;
-  background: var(--bg-debug);
-  border: 1px solid var(--border-debug);
-  font-family: 'SF Mono', 'Monaco', 'Menlo', monospace;
   font-size: 12px;
-  line-height: 1.5;
-  color: var(--text-secondary);
-  overflow-x: auto;
-  transition: background 0.4s ease, border-color 0.4s ease, color 0.4s ease;
+  line-height: 1.7;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 260px;
+  overflow: auto;
 }
 
-/* 版本信息 */
-.version-section {
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+#resultState[data-state="empty"] { color: var(--ink-3); }
+
+@media (max-width: 640px) {
+  .result-body { gap: 16px; }
+  .input-lg { width: 100%; }
+  .lookup-input-row { gap: 8px; }
 }
 
-.version-text {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
-  margin: 0 0 12px 0;
-}
-
-.version-text a {
-  color: #0a84ff;
-  text-decoration: none;
-}
-
-.version-text a:hover {
-  text-decoration: underline;
-}
-
-/* 更新日志 */
-.changelog-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.changelog-list li {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.6);
-  padding: 6px 0;
-  padding-left: 16px;
-  position: relative;
-}
-
-.changelog-list li::before {
-  content: '•';
-  position: absolute;
-  left: 0;
-  color: #0a84ff;
-  font-weight: bold;
-}
-
-/* ====================================
-   Tile 预览样式 (完整的 0-1110 映射)
-   ==================================== */
-
-
-/* Tile 0 特殊处理 */
+/* ==========================================================
+   Tile 图标映射 0 – 1110（原样保留，勿改）
+   ========================================================== */
 .\30 {background: var(--tileset01) 64px 64px; opacity: 1;}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .window-container {
-    width: 95vw;
-    max-height: 95vh;
-  }
-  
-  .content-wrapper {
-    padding: 16px;
-  }
-  
-  .preview-card {
-    padding: 16px;
-  }
-  
-  .tile-info {
-    min-width: 100%;
-  }
-}
-
-}
-  .window-container {
-    width: 100vw;
-    max-height: 100vh;
-    border-radius: 0;
-  }
-  
-  .window-titlebar {
-    height: 48px;
-  }
-}
-
-/* ====================================
-   Complete Tile Mappings (0-1110)
-   ==================================== */
-
 .\31 {background: var(--tileset01) 0px 0px; opacity: 1;}
 .\32 {background: var(--tileset01) -64px 0px; opacity: 1;}
 .\33 {background: var(--tileset01) -128px 0px; opacity: 1;}

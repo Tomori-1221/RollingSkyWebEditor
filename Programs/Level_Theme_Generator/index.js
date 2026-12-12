@@ -45,399 +45,125 @@ setInterval(function () {
         : (a.children[2].value = "0");
 });
 function update() {
-  // 先更新所有场景的 id 和 pos 变量
-  for (var b = 0; b < list.children.length; b++) {
-    var a = list.children[b];
-    if (0 < a.children[2].value.length) {
-      pos = "0";
-      if (0 < a.children[1].value.length) {
-        if (0 > parseInt(a.children[0].value)) {
-          a.children[1].value = "0";
-        }
-        pos = a.children[1].value;
-        a.children[1].value = parseInt(a.children[1].value);
-      } else {
-        a.children[1].value = 0;
-      }
-      id = 1;
-      if (116 < parseInt(a.children[2].value)) {
-        a.children[2].value = "116";
-      }
-      if (0 > parseInt(a.children[2].value)) {
-        a.children[2].value = "0";
-      }
-      id = a.children[2].value;
-      a.children[2].value = parseInt(a.children[2].value);
-      a.children[0].innerText = themesdata.themename[parseInt(id)];
-    } else {
-      a.children[2].value = "0";
+  // 1) 归一化每个场景的行号 / 主题 ID，并刷新主题名
+  var scenes = [];
+  for (var i = 0; i < list.children.length; i++) {
+    var li = list.children[i];
+    var posInput = li.children[1];
+    var idInput = li.children[2];
+
+    var posVal = parseInt(posInput.value, 10);
+    if (isNaN(posVal) || posVal < 0) posVal = 0;
+    posInput.value = posVal;
+
+    var idVal = parseInt(idInput.value, 10);
+    if (isNaN(idVal) || idVal < 0) idVal = 0;
+    if (idVal > 116) idVal = 116;
+    idInput.value = idVal;
+    li.children[0].innerText = themesdata.themename[idVal] || "";
+
+    var flags = [];
+    for (var c = 0; c < 14; c++) {
+      flags.push(!!li.children[3].children[c].children[0].checked);
     }
+    scenes.push({ pos: posVal, id: idVal, flags: flags });
   }
 
-  var a = document.getElementById("isrsucheck").checked,
-    b = document.getElementById("isminimizedcheck").checked,
-    c = document.getElementById("minicont");
-  c.style.display = a ? "none" : "block";
-  for (var d = [], e = [], f = [], g = 0; g < list.children.length; g++) {
-    function a(a) {
-      return k.children[3].children[a].children[0].checked;
+  // 2) 生成代码文本
+  var output = [];
+  if (isrsuMode()) {
+    // RSU 模式：一行一个 Theme，带全部 14 个开关
+    for (var a = 0; a < scenes.length; a++) {
+      var sc = scenes[a];
+      if (sc.id < 1) continue;
+      output.push("new LevelDesigner.Theme(" + sc.pos + ", " + sc.id + ", 1f, " + sc.flags.join(", ") + ");");
     }
-    var h = 0,
-      k = list.children[g];
-    if (
-      (a(0) ? (h = 1) : a(1) ? (h = 2) : a(6) ? (h = 3) : a(10) && (h = 4),
-      1 <= id && 116 >= id)
-    ) {
-      e.push(
-        "new LevelDesigner.Theme( "+
-        pos +
-          " , " +
-          id +
-          ",1f "+
-          ", " +
-          a(0) +
-          ", " +
-          a(1) +
-          ", " +
-          a(2) +
-          ", " +
-          a(3) +
-          ", " +
-          a(4) +
-          ", " +
-          a(5) +
-          ", " +
-          a(6) +
-          ", " +
-          a(7) +
-          ", " +
-          a(8) +
-          ", " +
-          a(9) +
-          ", " +
-          a(10) +
-          ", " +
-          a(11) +
-          ", " +
-          a(12) +
-          ", " +
-          a(13)+" );"
-      );
-      var l = "";
-      if (b)
-        switch (!0) {
-          case a(13):
-            l =
-              ", " +
-              a(0) +
-              ", " +
-              a(1) +
-              ", " +
-              a(2) +
-              ", " +
-              a(3) +
-              ", " +
-              a(4) +
-              ", " +
-              a(5) +
-              ", " +
-              a(6) +
-              ", " +
-              a(7) +
-              ", " +
-              a(8) +
-              ", " +
-              a(9) +
-              ", " +
-              a(10) +
-              ", " +
-              a(11) +
-              ", " +
-              a(12) +
-              ", " +
-              a(13);
-            break;
-          case a(12):
-            l =
-              ", " +
-              a(0) +
-              ", " +
-              a(1) +
-              ", " +
-              a(2) +
-              ", " +
-              a(3) +
-              ", " +
-              a(4) +
-              ", " +
-              a(5) +
-              ", " +
-              a(6) +
-              ", " +
-              a(7) +
-              ", " +
-              a(8) +
-              ", " +
-              a(9) +
-              ", " +
-              a(10) +
-              ", " +
-              a(11) +
-              ", " +
-              a(12);
-            break;
-          case a(11):
-            l =
-              ", " +
-              a(0) +
-              ", " +
-              a(1) +
-              ", " +
-              a(2) +
-              ", " +
-              a(3) +
-              ", " +
-              a(4) +
-              ", " +
-              a(5) +
-              ", " +
-              a(6) +
-              ", " +
-              a(7) +
-              ", " +
-              a(8) +
-              ", " +
-              a(9) +
-              ", " +
-              a(10) +
-              ", " +
-              a(11);
-            break;
-          case a(10):
-            l =
-              ", " +
-              a(0) +
-              ", " +
-              a(1) +
-              ", " +
-              a(2) +
-              ", " +
-              a(3) +
-              ", " +
-              a(4) +
-              ", " +
-              a(5) +
-              ", " +
-              a(6) +
-              ", " +
-              a(7) +
-              ", " +
-              a(8) +
-              ", " +
-              a(9) +
-              ", " +
-              a(10);
-            break;
-          case a(9):
-            l =
-              ", " +
-              a(0) +
-              ", " +
-              a(1) +
-              ", " +
-              a(2) +
-              ", " +
-              a(3) +
-              ", " +
-              a(4) +
-              ", " +
-              a(5) +
-              ", " +
-              a(6) +
-              ", " +
-              a(7) +
-              ", " +
-              a(8) +
-              ", " +
-              a(9);
-            break;
-          case a(8):
-            l =
-              ", " +
-              a(0) +
-              ", " +
-              a(1) +
-              ", " +
-              a(2) +
-              ", " +
-              a(3) +
-              ", " +
-              a(4) +
-              ", " +
-              a(5) +
-              ", " +
-              a(6) +
-              ", " +
-              a(7) +
-              ", " +
-              a(8);
-            break;
-          case a(7):
-            l =
-              ", " +
-              a(0) +
-              ", " +
-              a(1) +
-              ", " +
-              a(2) +
-              ", " +
-              a(3) +
-              ", " +
-              a(4) +
-              ", " +
-              a(5) +
-              ", " +
-              a(6) +
-              ", " +
-              a(7);
-            break;
-          case a(6):
-            l =
-              ", " +
-              a(0) +
-              ", " +
-              a(1) +
-              ", " +
-              a(2) +
-              ", " +
-              a(3) +
-              ", " +
-              a(4) +
-              ", " +
-              a(5) +
-              ", " +
-              a(6);
-            break;
-          case a(5):
-            l =
-              ", " +
-              a(0) +
-              ", " +
-              a(1) +
-              ", " +
-              a(2) +
-              ", " +
-              a(3) +
-              ", " +
-              a(4) +
-              ", " +
-              a(5);
-            break;
-          case a(4):
-            l =
-              ", " +
-              a(0) +
-              ", " +
-              a(1) +
-              ", " +
-              a(2) +
-              ", " +
-              a(3) +
-              ", " +
-              a(4);
-            break;
-          case a(3):
-            l = ", " + a(0) + ", " + a(1) + ", " + a(2) + ", " + a(3);
-            break;
-          case a(2):
-            l = ", " + a(0) + ", " + a(1) + ", " + a(2);
-            break;
-          case a(1):
-            l = ", " + a(0) + ", " + a(1);
-            break;
-          case a(0):
-            l = ", " + a(0);
-            break;
-          default:
-            ldoption = "";
-        }
-      else
-        l =
-          ", " +
-          a(0) +
-          ", " +
-          a(1) +
-          ", " +
-          a(2) +
-          ", " +
-          a(3) +
-          ", " +
-          a(4) +
-          ", " +
-          a(5) +
-          ", " +
-          a(6) +
-          ", " +
-          a(7) +
-          ", " +
-          a(8) +
-          ", " +
-          a(9) +
-          ", " +
-          a(10) +
-          ", " +
-          a(11) +
-          ", " +
-          a(12) +
-          ", " +
-          a(13);
-      f.push(
-        "&#9;new LevelDesigner.Theme(" + pos + ", " + id + ", 1f" + l + ")"
-      );
+  } else {
+    // WorldTheme 模式：按需裁剪末尾的 false 参数
+    var lines = [];
+    for (var b = 0; b < scenes.length; b++) {
+      var s2 = scenes[b];
+      if (s2.id < 1) continue;
+      var args = trimTrailingFalse(s2.flags);
+      lines.push("new LevelDesigner.Theme(" + s2.pos + ", " + s2.id + ", 1f" + (args.length ? ", " + args.join(", ") : "") + "),");
     }
+    output.push("new LevelDesigner.WorldTheme(new LevelDesigner.Theme[" + lines.length + "]");
+    output.push("{");
+    for (var k = 0; k < lines.length; k++) output.push("    " + lines[k]);
+    output.push("});");
   }
-  if (a) d = e.join("<br>");
-  else {
-    d =
-      "new LevelDesigner.WorldTheme(new LevelDesigner.Theme[" +
-      f.length +
-      "]" +
-      "<br>" +
-      "{" +
-      "<br>" +
-      f.join(",<br>") +
-      "<br>" +
-      "}),";
-  }
-  
-  // 添加语法高亮
-  d = syntaxHighlight(d);
-  
+
+  var text = output.join("\n");
   var m = document.getElementById("content");
-  m.innerHTML != d && (m.innerHTML = d);
+  var html = syntaxHighlight(text);
+  if (m.dataset.raw !== text) {
+    m.dataset.raw = text;
+    m.innerHTML = html;
+  }
 }
 
-// 语法高亮函数
+// 从末尾开始去掉多余的 false，保持 C# 可选参数默认行为
+function trimTrailingFalse(flags) {
+  var end = flags.length;
+  while (end > 0 && flags[end - 1] === false) end--;
+  return flags.slice(0, end);
+}
+
+function isrsuMode() {
+  var el = document.getElementById("isrsucheck");
+  return !!(el && el.checked);
+}
+
+
+// ---------- C# 语法高亮（单遍扫描，字符串/注释内部的数字不会被误着色） ----------
+var CS_KEYWORDS = new Set([
+  "new","class","struct","namespace","using","public","private","protected","internal",
+  "static","readonly","const","void","return","var","true","false","null","this","base",
+  "if","else","for","foreach","while","do","switch","case","break","continue","default",
+  "int","float","double","bool","string","char","byte","long","object","params","ref","out",
+  "get","set","override","virtual","abstract","sealed","interface","enum","try","catch","finally","throw","in","is","as"
+]);
+
+function escapeHTML(text) {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 function syntaxHighlight(code) {
-  // 高亮关键词
-  code = code.replace(/\b(new)\b/g, '<span class="code-keyword">$1</span>');
-  code = code.replace(/\b(LevelDesigner)\b/g, '<span class="code-type">$1</span>');
-  code = code.replace(/\b(Theme|WorldTheme)\b/g, '<span class="code-type">$1</span>');
-  
-  // 高亮数字
-  code = code.replace(/\b(\d+)\b/g, '<span class="code-number">$1</span>');
-  code = code.replace(/\b(\d+\.\d+f?)\b/g, '<span class="code-number">$1</span>');
-  
-  // 高亮布尔值
-  code = code.replace(/\b(True|False)\b/g, '<span class="code-keyword">$1</span>');
-  
-  // 高亮标点符号和运算符
-  code = code.replace(/([,;{}()\[\]])/g, '<span class="code-punctuation">$1</span>');
-  
-  // 高亮注释
-  code = code.replace(/(\/\/.*$)/gm, '<span class="code-comment">$1</span>');
-  
-  return code;
+  var pattern = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(\b\d+(?:\.\d+)?f?\b)|([A-Za-z_][A-Za-z0-9_]*)|([{}()\[\];,.<>=+\-*\/%!&|?:]+)/g;
+  var out = "";
+  var last = 0;
+  var m;
+
+  while ((m = pattern.exec(code)) !== null) {
+    out += escapeHTML(code.slice(last, m.index));
+    var token = m[0];
+
+    if (m[1]) {
+      out += '<span class="tok-str">' + escapeHTML(token) + "</span>";
+    } else if (m[2]) {
+      out += '<span class="tok-com">' + escapeHTML(token) + "</span>";
+    } else if (m[3]) {
+      out += '<span class="tok-num">' + escapeHTML(token) + "</span>";
+    } else if (m[4]) {
+      if (CS_KEYWORDS.has(token)) {
+        out += '<span class="tok-kw">' + escapeHTML(token) + "</span>";
+      } else if (/^[A-Z]/.test(token)) {
+        out += '<span class="tok-type">' + escapeHTML(token) + "</span>";
+      } else {
+        out += escapeHTML(token);
+      }
+    } else {
+      out += '<span class="tok-punc">' + escapeHTML(token) + "</span>";
+    }
+
+    last = m.index + token.length;
+  }
+
+  out += escapeHTML(code.slice(last));
+  return out;
 }
 
 // 复制代码函数

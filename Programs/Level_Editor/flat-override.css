@@ -1,0 +1,819 @@
+/* ============================================================
+   平面化覆盖层 —— 去掉窗口化外观（阴影/毛玻璃/渐变/红绿灯/大圆角）
+   仅覆盖外观，不改动布局与交互依赖的尺寸、定位与 DOM 结构。
+   ============================================================ */
+
+html,
+body {
+    background-color: var(--flat-bg) !important;
+    background-image: none !important;
+    color: var(--flat-ink) !important;
+    font-family: "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    letter-spacing: 0.01em;
+}
+
+/* ---------- 顶栏菜单 ---------- */
+.header {
+    background: var(--flat-surface) !important;
+    border-bottom: 1px solid var(--flat-line);
+    padding: 2pt 0;
+}
+
+.headerbelow { padding: 0 20px; }
+
+.menu {
+    padding: 9pt 12pt;
+    font-size: 13px;
+    color: var(--flat-ink-2);
+    cursor: default;
+}
+
+.menu > span { color: var(--flat-ink); }
+
+.menu:hover { background: var(--flat-surface-alt); }
+
+.menu a { color: var(--flat-ink) !important; }
+
+.menu select {
+    background: var(--flat-surface);
+    color: var(--flat-ink);
+    border: 1px solid var(--flat-line-2);
+    border-radius: 0;
+    font-size: 12px;
+    padding: 1px 4px;
+}
+
+.contents {
+    background: var(--flat-surface) !important;
+    border: 1px solid var(--flat-line-2);
+    border-radius: 0;
+    padding: 4px;
+    box-shadow: none !important;
+    min-width: 210px;
+}
+
+.contents button {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    color: var(--flat-ink) !important;
+    padding: 7px 10px;
+    font-size: 13px;
+    box-shadow: none !important;
+    text-align: left;
+}
+
+.contents button:hover {
+    background: var(--flat-surface-alt) !important;
+    color: var(--flat-ink) !important;
+}
+
+c-keybind {
+    color: var(--flat-ink-3);
+    opacity: 1;
+    font-size: 11px;
+}
+
+/* ---------- 底部悬浮开关条 ---------- */
+.checkcontainer {
+    background: var(--flat-surface) !important;
+    color: var(--flat-ink) !important;
+    border: 1px solid var(--flat-line-2);
+    border-radius: 0 !important;
+    padding: 8px 12px !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.checksubcontainer label,
+.checksubcontainer label * { color: var(--flat-ink-2) !important; font-size: 12px !important; }
+
+.checksubcontainer input[type="checkbox"] {
+    width: 30px !important;
+    height: 16px !important;
+    background: var(--flat-line-2) !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+
+.checksubcontainer input[type="checkbox"]::before {
+    width: 12px !important;
+    height: 12px !important;
+    box-shadow: none !important;
+    background: var(--flat-surface) !important;
+}
+
+.checksubcontainer input[type="checkbox"]:checked { background: var(--flat-accent) !important; }
+.checksubcontainer input[type="checkbox"]:checked::before { left: 16px !important; }
+
+/* ---------- 底部 Tile 选择区 ---------- */
+#selmenu {
+    background: var(--flat-surface) !important;
+    border-top: 1px solid var(--flat-line-2) !important;
+}
+
+#customPallet {
+    background: var(--flat-surface) !important;
+    border-color: var(--flat-line) !important;
+}
+
+#selmenuContent .tileGroup .tileGroupTitle {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--flat-ink-2);
+    text-transform: uppercase;
+}
+
+/* ---------- 开始面板（原 macOS 窗口） ---------- */
+#startmenu {
+    top: 56px !important;
+    transform: translateX(-50%) !important;
+    background: var(--flat-surface) !important;
+    border: 1px solid var(--flat-line-2) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    max-height: calc(100vh - 96px) !important;
+    width: 660px !important;
+}
+
+.startmenu-titlebar {
+    display: none !important;
+    justify-content: flex-start;
+    background: var(--flat-surface) !important;
+    border-bottom: 1px solid var(--flat-line) !important;
+    height: 44px !important;
+    padding: 0 28px !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.startmenu-controls { display: none !important; }
+
+.startmenu-title {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase;
+    color: #6b7482 !important;
+}
+
+.startmenu-content {
+    text-align: left;
+    background: var(--flat-surface) !important;
+    padding: 26px 28px 32px !important;
+    max-height: calc(100vh - 140px) !important;
+}
+
+#startmenu h1,
+#startmenu h10 {
+    text-align: left !important;
+}
+
+#startmenu h1 {
+    font-size: 28px !important;
+    line-height: 1.25 !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+    color: var(--flat-ink) !important;
+    margin: 0 !important;
+}
+
+#startmenu h10 {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 12px !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.08em;
+    color: #6b7482 !important;
+}
+
+.startmenu-divider {
+    height: 1px !important;
+    background: var(--flat-line) !important;
+    margin: 22px 0 !important;
+}
+
+.startmenu-card {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.startmenu-card:hover { background: transparent !important; }
+
+.startmenu-card h2 {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: var(--flat-ink) !important;
+    margin: 0 0 6px !important;
+}
+
+.startmenu-card p,
+.startmenu-card p span {
+    color: var(--flat-ink-2) !important;
+    font-size: 13px !important;
+    line-height: 1.7 !important;
+}
+
+.startmenu-input {
+    background: var(--flat-surface) !important;
+    border: 1px solid var(--flat-line-2) !important;
+    border-radius: 0 !important;
+    color: var(--flat-ink) !important;
+    padding: 7px 10px !important;
+    font-size: 13px !important;
+    box-shadow: none !important;
+    max-width: 320px;
+}
+
+.startmenu-input:focus {
+    border-color: var(--flat-accent) !important;
+    outline: 1px solid var(--flat-accent);
+    outline-offset: -2px;
+}
+
+.startmenu-input[type="file"] { padding: 5px !important; }
+
+.startmenu-button,
+.exportmenu-button {
+    background: var(--flat-surface-alt) !important;
+    border: 1px solid var(--flat-line-2) !important;
+    border-radius: 0 !important;
+    color: var(--flat-ink) !important;
+    padding: 7px 14px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+.startmenu-button:hover,
+.exportmenu-button:hover {
+    background: var(--flat-line) !important;
+    color: var(--flat-ink) !important;
+}
+
+.startmenu-button:active,
+.exportmenu-button:active { transform: none !important; }
+
+.startmenu-button.primary,
+.exportmenu-button.primary {
+    background: var(--flat-accent) !important;
+    border-color: var(--flat-accent) !important;
+    color: #fff !important;
+}
+
+.startmenu-button.primary:hover,
+.exportmenu-button.primary:hover {
+    background: #1c46ad !important;
+    border-color: #1c46ad !important;
+    color: #fff !important;
+}
+
+/* ---------- 导出面板（原 macOS 窗口） ---------- */
+#exportmenu {
+    background: var(--flat-surface) !important;
+    border: 1px solid var(--flat-line-2) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    width: 660px !important;
+    height: auto !important;
+    max-height: 88vh !important;
+}
+
+/* 原 macOS 标题栏：只保留一个关闭按钮，浮在面板右上角 */
+.exportmenu-titlebar {
+    display: block !important;
+    position: absolute !important;
+    top: 10px !important;
+    right: 10px !important;
+    height: auto !important;
+    padding: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    z-index: 3;
+}
+
+.exportmenu-title { display: none !important; }
+
+.exportmenu-controls {
+    display: flex !important;
+    gap: 0 !important;
+}
+
+.exportmenu-control.minimize,
+.exportmenu-control.maximize { display: none !important; }
+
+.exportmenu-control.close {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: var(--radius-sm) !important;
+    border: 1px solid var(--flat-line-2) !important;
+    background: transparent !important;
+}
+
+.exportmenu-control.close::after {
+    content: "×";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    line-height: 1;
+    color: var(--flat-ink-2);
+}
+
+.exportmenu-control.close:hover {
+    border-color: var(--flat-ink-3) !important;
+    filter: none !important;
+}
+
+.exportmenu-content {
+    max-height: calc(88vh - 2px) !important;
+    overflow-y: auto !important;
+}
+
+.exportmenu-content {
+    background: var(--flat-surface) !important;
+    padding: 24px 28px 30px !important;
+    max-height: calc(100vh - 140px) !important;
+}
+
+.exportmenu-content h1 {
+    font-size: 24px !important;
+    color: var(--flat-ink) !important;
+    margin: 0 0 6px !important;
+}
+
+.exportmenu-content h2 {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--flat-ink) !important;
+    margin: 14px 0 4px !important;
+}
+
+.exportmenu-content p,
+.exportmenu-content p span {
+    color: var(--flat-ink-2) !important;
+    font-size: 13px !important;
+    line-height: 1.65 !important;
+}
+
+.exportmenu-divider {
+    height: 1px !important;
+    background: var(--flat-line) !important;
+    margin: 20px 0 !important;
+}
+
+.exportmenu-input {
+    background: var(--flat-surface) !important;
+    border: 1px solid var(--flat-line-2) !important;
+    border-radius: 0 !important;
+    color: var(--flat-ink) !important;
+    font-size: 12px !important;
+    box-shadow: none !important;
+}
+
+.exportmenu-input:focus {
+    border-color: var(--flat-accent) !important;
+    outline: 1px solid var(--flat-accent);
+    outline-offset: -2px;
+}
+
+/* ---------- Display Options ---------- */
+#displayOptions { background: rgba(20, 23, 28, 0.32) !important; }
+
+#displayOptions .options {
+    background: var(--flat-surface) !important;
+    border: 1px solid var(--flat-line-2);
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 20px 22px !important;
+}
+
+#displayOptions h2 { font-size: 15px; color: var(--flat-ink); }
+
+/* ---------- 其它弹层 ---------- */
+#askrandom > .subcontainer {
+    background: var(--flat-surface) !important;
+    border: 1px solid var(--flat-line-2) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--flat-ink) !important;
+}
+
+#obstaclecount {
+    background: var(--flat-surface) !important;
+    padding: 36px 40px !important;
+    border: 0 !important;
+    border: 1px solid var(--flat-line-2) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--flat-ink) !important;
+}
+
+#obstaclecount h1 {
+    font-size: 22px !important;
+    margin: 0 0 6px !important;
+}
+
+#obstaclecount p {
+    margin: 0 0 18px !important;
+    font-size: 13px !important;
+    color: var(--flat-ink-2) !important;
+}
+
+.exitobjcount {
+    margin: 20px !important;
+}
+
+#loader {
+    background: var(--flat-bg) !important;
+}
+
+#loadersvg image {
+    filter: grayscale(1) brightness(0.2) opacity(0.28);
+}
+
+#loadersvg text {
+    fill: var(--flat-ink) !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    letter-spacing: 0 !important;
+}
+
+#splash {
+    color: var(--flat-ink-2) !important;
+    font-size: 15px !important;
+}
+
+#splash b {
+    color: var(--flat-ink) !important;
+    font-weight: 600 !important;
+}
+
+#splash a {
+    color: var(--accent) !important;
+}
+
+#tprev {
+    pointer-events: none !important;
+}
+
+/* 笔刷选择框 */
+.brushes + .brushcontainer {
+    background: var(--flat-surface) !important;
+    border: 1px solid var(--flat-line-2) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+}
+
+c-keybind {
+    color: var(--flat-ink-2) !important;
+    opacity: 1 !important;
+}
+
+/* ---------- 画布网格 ---------- */
+
+/* 覆盖深色主题遗留的白色 8% 描边（在浅色底上等于不可见），并去掉 6000 个 tile 上的合成层提示 */
+c-tile {
+    outline-color: var(--flat-line-2) !important;
+    background-color: var(--flat-surface) !important;
+    transition: none !important;
+    will-change: auto !important;
+    /* 关键：index.css 给每个 c-tile 加了 translateZ(0)+will-change，
+       6000 个 tile = 6000 个合成层，合成器每帧要遍历全部图层（实测 ~20ms/帧） */
+    transform: none !important;
+}
+
+c-tile:hover {
+    transform: none !important;
+    outline-color: var(--flat-ink-3) !important;
+    background-color: var(--flat-surface-alt) !important;
+    box-shadow: none !important;
+}
+
+c-tile:active {
+    transform: none !important;
+}
+
+/* 放置/擦除动画期间允许单块 tile 提升为图层（只持续 0.25s） */
+c-tile.pop-in,
+c-tile.pop-out {
+    transform: translateZ(0) !important;
+}
+
+#canvas {
+    background: var(--flat-surface);
+    /* 3D 上下文会让每个 tile 单独成为合成层（6000 层），是卡顿主因 */
+    perspective: none !important;
+    transform-style: flat !important;
+}
+
+/* ---------- 画布区域背景 ---------- */
+#canvas::before { opacity: 1; }
+
+/* ---------- 滚动条 ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--flat-bg); }
+::-webkit-scrollbar-thumb { background: var(--flat-line-2); border-radius: 0; }
+::-webkit-scrollbar-thumb:hover { background: var(--flat-ink-3); }
+
+/* ============================================================
+   开始页 = 普通整页（彻底去掉窗口/对话框观感）
+   ============================================================ */
+
+#startmenu {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 64px 24px 88px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    display: block !important;
+    z-index: 2 !important;
+}
+
+#startmenu .startmenu-content {
+    width: 100% !important;
+    max-width: 720px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+#startmenu .startmenu-content h1 {
+    font-size: 32px !important;
+    font-weight: 650 !important;
+    letter-spacing: -0.02em !important;
+    margin: 0 0 8px !important;
+}
+
+#startmenu .startmenu-content h10 {
+    display: block !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    font-size: 11.5px !important;
+    letter-spacing: 0.06em !important;
+    color: var(--flat-ink-2) !important;
+    margin: 0 0 8px !important;
+}
+
+#startmenu .startmenu-back {
+    display: inline-block;
+    margin-bottom: 22px;
+    color: var(--flat-ink-2) !important;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+#startmenu .startmenu-back:hover {
+    color: var(--flat-ink) !important;
+}
+
+#startmenu .startmenu-divider {
+    height: 1px !important;
+    margin: 30px 0 !important;
+    background: var(--flat-line) !important;
+    width: 100% !important;
+}
+
+#startmenu .startmenu-card {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+
+#startmenu .startmenu-card:hover {
+    background: transparent !important;
+    border: 0 !important;
+}
+
+#startmenu .startmenu-card h2 {
+    font-size: 15px !important;
+    font-weight: 650 !important;
+    margin: 0 0 6px !important;
+}
+
+#startmenu .startmenu-card p,
+#startmenu .startmenu-card p span {
+    font-size: 13px !important;
+    color: var(--flat-ink-2) !important;
+    margin: 0 !important;
+    line-height: 1.7 !important;
+}
+
+#startmenu .startmenu-input {
+    width: 100% !important;
+    max-width: 360px !important;
+    height: 38px !important;
+    margin: 12px 0 0 !important;
+    padding: 0 12px !important;
+    border: 1px solid var(--flat-line-2) !important;
+    border-radius: 3px !important;
+    background: var(--flat-surface) !important;
+    color: var(--flat-ink) !important;
+    font-size: 13px !important;
+}
+
+#startmenu input[type="file"].startmenu-input {
+    height: auto !important;
+    padding: 7px 10px !important;
+    max-width: 420px !important;
+    background: var(--flat-surface) !important;
+}
+
+#startmenu .startmenu-button {
+    height: 36px !important;
+    padding: 0 16px !important;
+    margin-top: 14px !important;
+    border: 1px solid var(--flat-line-2) !important;
+    border-radius: 3px !important;
+    background: var(--flat-surface) !important;
+    color: var(--flat-ink) !important;
+    font-size: 13px !important;
+    cursor: pointer;
+}
+
+#startmenu .startmenu-button:hover {
+    border-color: var(--flat-ink-3) !important;
+}
+
+#startmenu .startmenu-button.primary {
+    background: var(--flat-accent) !important;
+    border-color: var(--flat-accent) !important;
+    color: #fff !important;
+}
+
+#startmenu .startmenu-button.primary:hover {
+    filter: brightness(0.94);
+}
+
+/* ============================================================
+   编辑区：底部调色板与工具条 = 通栏面板（去掉悬浮胶囊）
+   ============================================================ */
+
+#selmenu {
+    height: 256px !important;
+    max-height: 256px !important;
+    background: var(--flat-surface) !important;
+    border-top: 1px solid var(--flat-line-2) !important;
+    overscroll-behavior: contain;
+}
+
+#level.side #selmenu {
+    width: 100% !important;
+}
+
+#selmenuContent .tileGroup {
+    padding: 12px 20px 20px !important;
+}
+
+#selmenuContent .tileGroup .tileGroupTitle {
+    margin-bottom: 8px !important;
+}
+
+.checkcontainer {
+    box-sizing: border-box !important;
+    left: 0 !important;
+    right: 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    bottom: 256px !important;
+    height: 40px !important;
+    padding: 0 20px !important;
+    gap: 20px !important;
+    background: var(--flat-surface) !important;
+    border: 0 !important;
+    border-top: 1px solid var(--flat-line) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    z-index: 63 !important;
+    overflow: visible !important;
+}
+
+.checkcontainer .checksubcontainer {
+    gap: 20px !important;
+    display: flex;
+    align-items: center;
+    overflow: visible !important;
+}
+
+.checkcontainer label,
+.checkcontainer .checksubcontainer label {
+    color: var(--flat-ink-2) !important;
+    font-size: 12px !important;
+    gap: 7px !important;
+}
+
+.checkcontainer input[type="checkbox"] {
+    width: 30px !important;
+    height: 16px !important;
+    border-radius: 8px !important;
+    background: var(--flat-line-2) !important;
+    border: 0 !important;
+}
+
+.checkcontainer input[type="checkbox"]::before {
+    width: 12px !important;
+    height: 12px !important;
+    top: 2px !important;
+    left: 2px !important;
+    background: #fff !important;
+}
+
+.checkcontainer input[type="checkbox"]:checked {
+    background: var(--flat-accent) !important;
+}
+
+.checkcontainer input[type="checkbox"]:checked::before {
+    left: 16px !important;
+}
+
+/* 笔刷弹出块：从底部通栏向上弹出，横排、贴右，不再被 overflow 裁掉 */
+.brushes + .brushcontainer,
+.checkcontainer .brushcontainer {
+    background: var(--flat-surface) !important;
+    border: 1px solid var(--flat-line-2) !important;
+    border-radius: 4px !important;
+    box-shadow: 0 14px 28px -18px rgba(20, 23, 28, 0.45) !important;
+    flex-direction: row !important;
+    padding: 8px !important;
+    gap: 6px !important;
+    bottom: calc(100% + 10px) !important;
+    right: 0 !important;
+    left: auto !important;
+    transition: none !important;
+}
+
+.brushes + .brushcontainer c-sel {
+    width: 56px !important;
+    height: 56px !important;
+}
+
+.brushes + .brushcontainer c-sel:hover {
+    outline: 1px solid var(--flat-accent) !important;
+}
+
+.brushes + .brushcontainer c-sel.selected {
+    outline: 2px solid var(--flat-accent) !important;
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 99px var(--flat-accent-soft) !important;
+}
+
+/* Tile 预览幽灵（跟随鼠标）——不要挡住点击 */
+#tprev {
+    pointer-events: none !important;
+}
+
+/* 画布下方留白，避免被调色板压住 */
+#canvas {
+    margin-bottom: 300px;
+}
+
+/* 关键性能：底部调色板/菜单原来整块做 backdrop-filter 模糊，
+   滚动时每帧都要重新合成整条 100% 宽的面板，是卡顿主因之一 */
+#selmenu,
+#exportmenu,
+.checkcontainer,
+#startmenu,
+#obstaclecount,
+.menu,
+.header {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+#canvas {
+    margin-top: 20px;
+}

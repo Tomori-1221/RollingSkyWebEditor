@@ -1,0 +1,222 @@
+[
+  {
+    "file": "index.png",
+    "target": "http://localhost:8765/Programs/Level_Encryptor/index.html",
+    "name": "index",
+    "state": null,
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（14px 以下的小字和占位文字低于 4.5:1，其他文字低于 3:1，大字低于 2.5:1）",
+        "count": 3,
+        "examples": [
+          "div.eyebrow「DES-CBC / LEVEL DATA」（4.47:1）",
+          "span.hint「所有计算均在浏览器本地完成。」（4.47:1）",
+          "span.hint「By Cyanoty」（4.47:1）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "index-2.png",
+    "target": "http://localhost:8765/Programs/Level_Theme_Generator/index.html",
+    "name": "index",
+    "state": null,
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（14px 以下的小字和占位文字低于 4.5:1，其他文字低于 3:1，大字低于 2.5:1）",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「LEVELDESIGNER.THEME / C#」（4.47:1）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "index-3.png",
+    "target": "http://localhost:8765/Programs/Level_Thumbnail_Maker/index.html",
+    "name": "index",
+    "state": null,
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（14px 以下的小字和占位文字低于 4.5:1，其他文字低于 3:1，大字低于 2.5:1）",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「1024 × 577 / PNG」（4.47:1）"
+        ]
+      },
+      {
+        "rule": "boxedGroups",
+        "label": "用边框或静态阴影分组过多（请改用留白或微明度面块分层，避免单屏多块各自加框/投影或框里套框）",
+        "count": 2,
+        "examples": [
+          "section.panel「创建新封面 PARAMETERS 上传关卡封面图」（首屏 3 块各自加框）",
+          "section.panel「创建新封面 PARAMETERS 上传关卡封面图」（框里又有 6 个加框的块）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "index-4.png",
+    "target": "http://localhost:8765/Programs/Level_Colorsets/index.html",
+    "name": "index",
+    "state": null,
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "smallText",
+        "label": "文字小于 11px",
+        "count": 31,
+        "examples": [
+          "th「Theme场景编号」（10.5px）",
+          "th「primary」（10.5px）",
+          "th「secondary」（10.5px）"
+        ]
+      },
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（14px 以下的小字和占位文字低于 4.5:1，其他文字低于 3:1，大字低于 2.5:1）",
+        "count": 46,
+        "examples": [
+          "td「rgb(000, 124, 128)」（3.59:1）",
+          "td「rgb(130, 055, 126)」（2.39:1）",
+          "td「rgb(065, 000, 120)」（1.28:1）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "index-5.png",
+    "target": "http://localhost:8765/Programs/CMR_Decryptor/index.html",
+    "name": "index",
+    "state": null,
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [
+      "图片没加载出来："
+    ],
+    "lint": []
+  },
+  {
+    "file": "sheet.png",
+    "width": 3312,
+    "height": 480,
+    "columns": 5,
+    "items": [
+      {
+        "naturalWidth": 1440,
+        "naturalHeight": 900,
+        "scale": 1,
+        "renderScale": 0.4444444444444444,
+        "sourceCrop": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "width": 640,
+        "height": 400,
+        "labelHeight": 32,
+        "x": 24,
+        "y": 24,
+        "label": "index",
+        "labelY": 432
+      },
+      {
+        "naturalWidth": 1440,
+        "naturalHeight": 900,
+        "scale": 1,
+        "renderScale": 0.4444444444444444,
+        "sourceCrop": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "width": 640,
+        "height": 400,
+        "labelHeight": 32,
+        "x": 680,
+        "y": 24,
+        "label": "index",
+        "labelY": 432
+      },
+      {
+        "naturalWidth": 1440,
+        "naturalHeight": 900,
+        "scale": 1,
+        "renderScale": 0.4444444444444444,
+        "sourceCrop": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "width": 640,
+        "height": 400,
+        "labelHeight": 32,
+        "x": 1336,
+        "y": 24,
+        "label": "index",
+        "labelY": 432
+      },
+      {
+        "naturalWidth": 1440,
+        "naturalHeight": 900,
+        "scale": 1,
+        "renderScale": 0.4444444444444444,
+        "sourceCrop": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "width": 640,
+        "height": 400,
+        "labelHeight": 32,
+        "x": 1992,
+        "y": 24,
+        "label": "index",
+        "labelY": 432
+      },
+      {
+        "naturalWidth": 1440,
+        "naturalHeight": 900,
+        "scale": 1,
+        "renderScale": 0.4444444444444444,
+        "sourceCrop": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "width": 640,
+        "height": 400,
+        "labelHeight": 32,
+        "x": 2648,
+        "y": 24,
+        "label": "index",
+        "labelY": 432
+      }
+    ],
+    "issues": []
+  }
+]

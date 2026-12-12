@@ -8,21 +8,27 @@ var maxtile = RollingSky.maxtile,
   levellengthinput = document.getElementById("length"),
   isUsingTempEraser = !1;
 
-// 阻止 selmenu 的滚轮事件冒泡
-document.addEventListener('DOMContentLoaded', function() {
-  var selmenu = document.getElementById('selmenu');
-  if (selmenu) {
-    // 在捕获阶段阻止滚轮事件，确保不冒泡
-    selmenu.addEventListener('wheel', function(e) {
+// 底部 tile 面板：滚轮直接滚动面板，不把页面滚走
+(function setupSelmenuWheel() {
+  var selmenu = document.getElementById("selmenu");
+  if (!selmenu) return;
+  selmenu.addEventListener(
+    "wheel",
+    function (e) {
+      e.preventDefault();
       e.stopPropagation();
-    }, { passive: true });
-    
-    // 同时阻止 touch 事件
-    selmenu.addEventListener('touchmove', function(e) {
+      selmenu.scrollTop += e.deltaY;
+    },
+    { passive: false }
+  );
+  selmenu.addEventListener(
+    "touchmove",
+    function (e) {
       e.stopPropagation();
-    }, { capture: true, passive: true });
-  }
-});
+    },
+    { capture: true, passive: true }
+  );
+})();
 
 function autostart() {
   askToLoadOverwrite() &&
@@ -975,7 +981,7 @@ params.get("load") &&
     : "fanmade" == spl[0]
     ? ((author = spl[1]), (levelname = spl[2]))
     : alert(Lang.resolve("webeditor.alerts.invalidname"))),
-  autocomplete(loadexistinginput, levels);
+  loadexistinginput && autocomplete(loadexistinginput, levels);
 var tprev = document.getElementById("tprev"),
   brushrandom = document.getElementById("brushRandom"),
   inputrandomin = document.getElementById("askrandomin"),
@@ -1011,7 +1017,7 @@ setInterval(function () {
       : 0 == tileselectval
       ? "erase"
       : tileselectval);
-}),
+}, 100),
   PopupManager.setupPopup();
 var isAlwaysHideStencilWarning =
   "1" == localStorage.getItem("isAlwaysHideStencilWarning");

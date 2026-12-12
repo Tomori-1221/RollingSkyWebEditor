@@ -188,6 +188,7 @@ function handleImageFile(file) {
     const reader = new FileReader();
     reader.onload = (e) => {
         previewImage.src = e.target.result;
+        previewImage.hidden = false;
         previewFileName.textContent = file.name;
         
         // 获取图像尺寸

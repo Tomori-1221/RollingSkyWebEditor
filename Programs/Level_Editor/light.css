@@ -1,22 +1,39 @@
+/* 平面浅色主题（默认） */
 :root {
+    color-scheme: light;
     --tileset01: url(TileSet.PNG);
+    --tileset02: url(tileset_custom/tileset02.png);
+    --tileset03: url(tileset_custom/tileset03.png);
+    --tileset04: url(tileset_custom/tileset04.png);
 
-  
-    --mainbg: #ffffff;
-    --maintxt: #000;
-	--alttxt: #0015ff;
-    --tilebg: #f7f7f7;
-    --tilegrid: #000;
-    --tileblank: #aaa;
-    --header: #adadad;
-    --toolbarbg: #4d4d4d;
-    --hropacity: 20%;
-	
-    --inputbg: #dedede;
+    --mainbg: #f5f6f7;
+    --maintxt: #14171c;
+    --alttxt: #2458d6;
+    --tilebg: #ffffff;
+    --tilegrid: #e4e7eb;
+    --tileblank: #f0f2f4;
+    --header: #ffffff;
+    --toolbarbg: #ffffff;
+    --hropacity: 10%;
+
+    --inputbg: #ffffff;
     --input-brd-sty: solid;
-    --input-brd-col: #c3c3c3;
+    --input-brd-col: #ccd2d9;
     --button-brd-sty: solid;
-    --button-brd-col: #a9a9a9;
-    --buttonbg-def: #d6d6d6;
-    --buttonbg-hov: #5b5b5b;
+    --button-brd-col: #ccd2d9;
+    --buttonbg-def: #f0f2f4;
+    --buttonbg-hov: #e4e7eb;
+
+    /* 平面设计补充变量 */
+    --flat-bg: #f5f6f7;
+    --flat-surface: #ffffff;
+    --flat-surface-alt: #f0f2f4;
+    --flat-ink: #14171c;
+    --flat-ink-2: #5b6472;
+    --flat-ink-3: #8a93a0;
+    --flat-line: #e4e7eb;
+    --flat-line-2: #ccd2d9;
+    --flat-accent: #2458d6;
+    --flat-accent-soft: #eef2fc;
+    --flat-radius: 4px;
 }

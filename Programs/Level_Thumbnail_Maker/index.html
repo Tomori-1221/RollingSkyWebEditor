@@ -1,881 +1,227 @@
 <!DOCTYPE html>
-<!-- OwO -->
-<html>
+<html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<title>Rolling Sky 封面生成器</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="pagename" content="Rolling Sky Thumbnail Generator">
-<meta name="description" content="A tool to help generate thumbnails for Rolling Sky that can be used on websites like Youtube or BiliBili.">
-<meta property="og:image" content="https://sqdldev.github.io/rolling-sky/thumbnail-maker/webicon.png"/>
-<link rel="image_src" href="https://sqdldev.github.io/rolling-sky/thumbnail-maker/webicon.png">
-<script src="favicon.js"></script>
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-html {
-    background: #1a1b1e;
-    color: white;
-    position: absolute;
-    width: 100%;
-    margin: 0;
-    min-height: 100vh;
-}
-:root {
-    color-scheme: dark;
-}
-
-/* macOS Window Style */
-body {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 24px;
-    padding: 40px 20px;
-    background: #1a1a1e;
-    background-attachment: fixed;
-    font-family: 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    flex-wrap: wrap;
-}
-
-.windows-container {
-    display: flex;
-    gap: 24px;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    justify-content: center;
-    width: 100%;
-    max-width: 1500px;
-}
-
-.mac-window {
-    width: 100%;
-    max-width: 600px;
-    background: rgba(30, 30, 30, 0.85);
-    backdrop-filter: blur(30px) saturate(180%);
-    -webkit-backdrop-filter: blur(30px) saturate(180%);
-    border-radius: 12px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6),
-                0 0 0 1px rgba(255, 255, 255, 0.05),
-                inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    overflow: hidden;
-    position: relative;
-}
-
-.mac-window.preview-window {
-    max-width: 700px;
-}
-
-.mac-window::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, 
-        rgba(255, 255, 255, 0.08) 0%, 
-        rgba(255, 255, 255, 0.12) 50%, 
-        rgba(255, 255, 255, 0.08) 100%);
-    pointer-events: none;
-    z-index: 100;
-}
-
-.window-titlebar {
-    display: flex;
-    align-items: center;
-    height: 52px;
-    padding: 0 16px;
-    background: linear-gradient(180deg, rgba(48, 48, 48, 0.95) 0%, rgba(40, 40, 40, 0.95) 100%);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.3);
-    user-select: none;
-    cursor: default;
-    position: relative;
-    z-index: 10;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-
-.window-buttons {
-    display: flex;
-    gap: 8px;
-    margin-right: 12px;
-    position: relative;
-}
-
-.window-btn {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: none;
-    cursor: pointer;
-    position: relative;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    transform-origin: center;
-    padding: 0;
-    outline: none;
-}
-
-.window-btn::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-radius: 50%;
-    opacity: 0;
-    transition: opacity 0.15s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* macOS standard traffic light buttons */
-.window-btn.close {
-    background: radial-gradient(circle at 50% 50%, #ff6b63 0%, #ff5f57 50%, #e34842 100%);
-    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15),
-                inset 0 -1px 1px rgba(0, 0, 0, 0.2),
-                inset 0 1px 1px rgba(255, 255, 255, 0.15);
-}
-
-.window-btn.minimize {
-    background: radial-gradient(circle at 50% 50%, #ffcf3d 0%, #ffcc00 50%, #e5b800 100%);
-    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15),
-                inset 0 -1px 1px rgba(0, 0, 0, 0.2),
-                inset 0 1px 1px rgba(255, 255, 255, 0.15);
-}
-
-.window-btn.maximize {
-    background: radial-gradient(circle at 50% 50%, #3dd657 0%, #28c840 50%, #1db92e 100%);
-    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15),
-                inset 0 -1px 1px rgba(0, 0, 0, 0.2),
-                inset 0 1px 1px rgba(255, 255, 255, 0.15);
-}
-
-/* Show icons on hover */
-.window-buttons:hover .window-btn::before {
-    opacity: 1;
-}
-
-.window-btn.close::before {
-    content: '✕';
-    color: rgba(0, 0, 0, 0.5);
-    font-size: 8px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.window-btn.minimize::before {
-    content: '−';
-    color: rgba(0, 0, 0, 0.5);
-    font-size: 10px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: -1px;
-}
-
-.window-btn.maximize::before {
-    content: '⤢';
-    color: rgba(0, 0, 0, 0.5);
-    font-size: 7px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Hover and active states */
-.window-buttons:hover .window-btn {
-    transform: scale(1.05);
-}
-
-.window-btn:hover {
-    transform: scale(1.12) !important;
-    filter: brightness(1.08);
-}
-
-.window-btn:active {
-    transform: scale(0.98) !important;
-    filter: brightness(0.85);
-}
-
-.window-title {
-    flex: 1;
-    text-align: center;
-    font-size: 13px;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.92);
-    letter-spacing: 0.1px;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    margin-right: 60px; /* Balance the left buttons spacing */
-}
-
-.window-content {
-    padding: 24px 28px 28px;
-    max-height: calc(100vh - 160px);
-    overflow-y: auto;
-}
-
-.window-content::-webkit-scrollbar {
-    width: 8px;
-}
-
-.window-content::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.02);
-    border-radius: 4px;
-}
-
-.window-content::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 4px;
-    transition: background 0.2s ease;
-}
-
-.window-content::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.22);
-}
-
-#canvas {
-    width: 100%;
-    max-width: 800px;
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-    display: block;
-    margin: 0 auto;
-    background: rgba(0, 0, 0, 0.3);
-}
-#canvasAlt {
-    display: none;
-}
-#gemrecolor {
-    display: none;
-}
-
-/* Form Styles - macOS Style */
-h1 {
-    font-size: 24px;
-    font-weight: 600;
-    margin: 0 0 4px 0;
-    color: #ffffff;
-    letter-spacing: -0.3px;
-}
-
-.subtitle {
-    color: rgba(255, 255, 255, 0.5);
-    font-size: 13px;
-    margin: 0 0 24px 0;
-    line-height: 1.4;
-}
-
-h2 {
-    font-size: 15px;
-    font-weight: 600;
-    margin: 24px 0 14px 0;
-    color: #ffffff;
-    padding-bottom: 7px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    letter-spacing: -0.2px;
-}
-
-.form-group {
-    margin-bottom: 16px;
-}
-
-.form-group label {
-    display: block;
-    font-size: 13px;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.75);
-    margin-bottom: 6px;
-    letter-spacing: -0.1px;
-}
-
-.form-group input[type="number"] {
-    width: 100%;
-    padding: 10px 13px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 6px;
-    color: #ffffff;
-    font-size: 16px;
-    font-weight: 500;
-    letter-spacing: -0.2px;
-    outline: none;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    box-sizing: border-box;
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.15);
-}
-
-.form-group input[type="text"] {
-    width: 100%;
-    padding: 8px 11px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 6px;
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 400;
-    letter-spacing: -0.1px;
-    outline: none;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    box-sizing: border-box;
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.15);
-}
-
-.form-group input[type="text"]::placeholder,
-.form-group input[type="number"]::placeholder {
-    color: rgba(255, 255, 255, 0.35);
-}
-
-.form-group input[type="text"]:hover,
-.form-group input[type="number"]:hover {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(255, 255, 255, 0.14);
-}
-
-.form-group input[type="text"]:focus,
-.form-group input[type="number"]:focus {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: #0a84ff;
-    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25),
-                inset 0 1px 1px rgba(0, 0, 0, 0.1);
-}
-
-/* File input styling */
-.form-group input[type="file"] {
-    padding: 7px 11px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px dashed rgba(255, 255, 255, 0.12);
-    border-radius: 6px;
-    cursor: pointer;
-    width: 100%;
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.75);
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    box-sizing: border-box;
-}
-
-.form-group input[type="file"]:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.2);
-    border-style: solid;
-}
-
-.form-group input[type="file"]::-webkit-file-upload-button {
-    padding: 6px 13px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.06) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 5px;
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    margin-right: 9px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-.form-group input[type="file"]::-webkit-file-upload-button:hover {
-    background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.1) 100%);
-    border-color: rgba(255, 255, 255, 0.25);
-}
-
-.form-group input[type="file"]::-webkit-file-upload-button:active {
-    background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.04) 100%);
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
-}
-
-.form-group input[type="range"] {
-    width: 100%;
-    margin: 8px 0;
-    -webkit-appearance: none;
-    appearance: none;
-    height: 6px;
-    background: transparent;
-    border-radius: 3px;
-    outline: none;
-    cursor: pointer;
-    position: relative;
-}
-
-/* macOS style slider track */
-.form-group input[type="range"]::-webkit-slider-runnable-track {
-    width: 100%;
-    height: 6px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.08) 100%);
-    border-radius: 3px;
-    border: none;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
-}
-
-/* macOS style slider thumb */
-.form-group input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 20px;
-    height: 20px;
-    background: linear-gradient(180deg, #ffffff 0%, #f8f8f8 100%);
-    border-radius: 50%;
-    cursor: pointer;
-    margin-top: -7px; /* Center the thumb on the track */
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4),
-                0 0 0 0.5px rgba(0, 0, 0, 0.1),
-                inset 0 1px 0 rgba(255, 255, 255, 1);
-    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-    border: none;
-}
-
-.form-group input[type="range"]::-webkit-slider-thumb:hover {
-    transform: scale(1.12);
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5),
-                0 0 0 0.5px rgba(0, 0, 0, 0.15),
-                inset 0 1px 0 rgba(255, 255, 255, 1);
-}
-
-.form-group input[type="range"]::-webkit-slider-thumb:active {
-    transform: scale(1.05);
-    background: linear-gradient(180deg, #f5f5f5 0%, #ebebeb 100%);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35),
-                0 0 0 0.5px rgba(0, 0, 0, 0.1),
-                inset 0 1px 0 rgba(255, 255, 255, 0.8);
-}
-
-/* Firefox slider styling */
-.form-group input[type="range"]::-moz-range-track {
-    width: 100%;
-    height: 6px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.08) 100%);
-    border-radius: 3px;
-    border: none;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
-}
-
-.form-group input[type="range"]::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
-    background: linear-gradient(180deg, #ffffff 0%, #f8f8f8 100%);
-    border-radius: 50%;
-    cursor: pointer;
-    border: none;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4),
-                0 0 0 0.5px rgba(0, 0, 0, 0.1);
-    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.form-group input[type="range"]::-moz-range-thumb:hover {
-    transform: scale(1.12);
-}
-
-.form-group input[type="color"] {
-    width: 44px;
-    height: 28px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 5px;
-    cursor: pointer;
-    background: transparent;
-    padding: 2px;
-    transition: all 0.15s ease;
-}
-
-.form-group input[type="color"]:hover {
-    border-color: rgba(255, 255, 255, 0.25);
-}
-
-.form-group input[type="checkbox"],
-.form-group input[type="radio"] {
-    margin-right: 6px;
-    cursor: pointer;
-    accent-color: #0a84ff;
-}
-
-.form-group output {
-    display: inline-block;
-    padding: 3px 9px;
-    background: linear-gradient(180deg, rgba(10, 132, 255, 0.2) 0%, rgba(10, 132, 255, 0.12) 100%);
-    border: 1px solid rgba(10, 132, 255, 0.3);
-    border-radius: 4px;
-    color: #0a84ff;
-    font-family: 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', monospace;
-    font-size: 13px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.3px;
-    margin-left: 8px;
-    min-width: 44px;
-    text-align: center;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    transition: all 0.15s ease;
-}
-
-.form-group output:hover {
-    background: linear-gradient(180deg, rgba(10, 132, 255, 0.25) 0%, rgba(10, 132, 255, 0.15) 100%);
-    border-color: rgba(10, 132, 255, 0.4);
-}
-
-.output-neutral {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 100%);
-    border-color: rgba(255, 255, 255, 0.12);
-    color: rgba(255, 255, 255, 0.85);
-}
-
-.output-neutral:hover {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.06) 100%);
-    border-color: rgba(255, 255, 255, 0.18);
-}
-
-.form-group .toggle-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.form-group .toggle-switch {
-    position: relative;
-    width: 40px;
-    height: 24px;
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
-}
-
-.form-group .toggle-switch::after {
-    content: '';
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 18px;
-    height: 18px;
-    background: linear-gradient(180deg, #ffffff 0%, #f5f5f5 100%);
-    border-radius: 50%;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3),
-                0 0 0 0.5px rgba(0, 0, 0, 0.1);
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.form-group .toggle-switch.active {
-    background: linear-gradient(180deg, #34c759 0%, #30b350 100%);
-    border-color: rgba(52, 199, 89, 0.5);
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2),
-                0 0 8px rgba(52, 199, 89, 0.3);
-}
-
-.form-group .toggle-switch.active::after {
-    transform: translateX(16px);
-}
-
-.form-group .toggle-switch:hover {
-    background: rgba(255, 255, 255, 0.18);
-}
-
-.form-group .toggle-switch.active:hover {
-    background: linear-gradient(180deg, #3dd663 0%, #34c759 100%);
-}
-
-.toggle-label-text {
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: -0.1px;
-}
-
-.button-group {
-    display: flex;
-    gap: 8px;
-    margin-top: 16px;
-    flex-wrap: wrap;
-}
-
-button {
-    padding: 7px 15px;
-    background: linear-gradient(180deg, #0a84ff 0%, #0066cc 100%);
-    border: none;
-    border-radius: 5px;
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2),
-                inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    letter-spacing: -0.1px;
-}
-
-button:hover {
-    background: linear-gradient(180deg, #1a94ff 0%, #0a74dd 100%);
-    transform: translateY(-1px);
-    box-shadow: 0 3px 8px rgba(10, 132, 255, 0.35),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-button:active {
-    transform: translateY(0);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-    background: linear-gradient(180deg, #0066cc 0%, #0055aa 100%);
-}
-
-section {
-    background: rgba(255, 255, 255, 0.025);
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 18px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-}
-
-canvas {
-    display: block;
-    margin: 18px auto;
-    border-radius: 8px;
-}
-
-/* Responsive */
-@media (max-width: 1200px) {
-    .windows-container {
-        flex-direction: column;
-        align-items: center;
-    }
-    
-    .mac-window {
-        max-width: 600px;
-        width: 100%;
-    }
-    
-    .mac-window.preview-window {
-        max-width: 600px;
-    }
-}
-
-@media (max-width: 768px) {
-    body {
-        padding: 20px 10px;
-    }
-    
-    .windows-container {
-        gap: 16px;
-    }
-    
-    .mac-window {
-        max-width: 100%;
-    }
-    
-    .window-content {
-        padding: 18px;
-    }
-    
-    section {
-        padding: 16px;
-    }
-}
-</style>
-<link rel="stylesheet" href="global.css">
-<script src="global.js"></script>
+  <meta charset="UTF-8">
+  <title>封面生成器 — Rolling Sky Thumbnail Maker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="pagename" content="Rolling Sky Thumbnail Generator">
+  <meta name="description" content="A tool to help generate thumbnails for Rolling Sky that can be used on websites like Youtube or BiliBili.">
+  <meta property="og:image" content="https://sqdldev.github.io/rolling-sky/thumbnail-maker/webicon.png">
+  <link rel="image_src" href="https://sqdldev.github.io/rolling-sky/thumbnail-maker/webicon.png">
+  <link rel="stylesheet" href="../flat.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="favicon.js"></script>
+  <script src="global.js"></script>
 </head>
 <body>
-<div class="windows-container">
-    <!-- 参数窗口 -->
-    <div class="mac-window">
-        <div class="window-titlebar">
-            <div class="window-buttons">
-                <button class="window-btn close"></button>
-                <button class="window-btn minimize"></button>
-                <button class="window-btn maximize"></button>
-            </div>
-            <div class="window-title">封面参数设置</div>
-        </div>
-        <div class="window-content">
-            <h1>关卡视频封面制作</h1>
-            <p class="subtitle">调整参数，创作你所想要的关卡视频封面!</p>
 
-            <form id="form">
-                <section>
-                    <h2>创建新封面</h2>
+  <main class="page thumb-page">
+<nav class="page-nav">
+  <a class="page-nav-back" href="../../index.html">← 全部工具</a>
+  <span class="page-nav-links"><a href="../../Programs/Level_Editor/index.html">关卡编辑器</a><a href="../../Programs/Level_Tile_LookUP/index.html">Tile 查询</a><a href="../../Programs/Level_Editor/instructional-manual/index.html">使用手册</a></span>
+</nav>
 
-                    <div class="form-group">
-                        <label>上传关卡封面图片 (325×512 PNG/JPEG)</label>
-                        <input id="cover" type="file" accept="image/png, image/jpeg">
-                    </div>
-
-                    <div class="form-group">
-                        <label>上传关卡背景图片 (512×512 PNG/JPEG)</label>
-                        <input id="background" type="file" accept="image/png, image/jpeg">
-                    </div>
-
-                    <div class="form-group">
-                        <label>关卡名称</label>
-                        <input id="levelname" type="text" value="Level Name">
-                    </div>
-
-                    <div class="form-group">
-                        <label>封面大小</label>
-                        <input id="levelnamesize" type="range" min="25" max="150" value="100" class="slider" oninput="this.nextElementSibling.value = this.value + '%'">
-                        <output>100%</output>
-                    </div>
-
-                    <div class="form-group">
-                        <label>是否添加皇冠</label>
-                        <div class="toggle-group">
-                            <div class="toggle-switch" id="crownToggle" onclick="toggleCrown(this)"></div>
-                            <span class="toggle-label-text">在封面上显示皇冠图标</span>
-                        </div>
-                        <!-- Hidden radio buttons for compatibility -->
-                        <input type="radio" id="opt_crown_yes" name="opt_crown" value="true" style="display:none;">
-                        <input type="radio" id="opt_crown_no" name="opt_crown" value="false" checked style="display:none;">
-                    </div>
-
-                    <div class="form-group">
-                        <label>钻石数量</label>
-                        <input id="gems" type="number" value="10">
-                    </div>
-
-                    <div class="form-group">
-                        <label>关卡名称的颜色</label>
-                        <input id="levelnamecolor" type="color" value="#ecb766">
-                    </div>
-
-                    <div class="form-group">
-                        <label>钻石数量颜色</label>
-                        <input id="levelgemscolor" type="color" value="#75cfdc">
-                    </div>
-
-                    <div class="form-group">
-                        <label>百分比颜色</label>
-                        <input id="levelpercentcolor" type="color" value="#f8b74f">
-                    </div>
-
-                    <div class="form-group">
-                        <label>百分比(阴影)颜色</label>
-                        <input id="levelpercentshadowcolor" type="color" value="#0b878b">
-                    </div>
-
-                    <div class="form-group">
-                        <label>百分比(阴影)透明度</label>
-                        <input id="lpscalpha" type="range" min="0" max="100" value="100" class="slider" oninput="this.nextElementSibling.value = this.value">
-                        <output class="output-neutral">100</output>
-                    </div>
-
-                    <div class="form-group">
-                        <label>顶部方块明度</label>
-                        <input id="topdarkness" type="range" min="0" max="50" value="10" class="slider" oninput="this.nextElementSibling.value = this.value">
-                        <output class="output-neutral">10</output>
-                    </div>
-
-                    <div class="form-group">
-                        <label>底部方块明度</label>
-                        <input id="botdarkness" type="range" min="15" max="75" value="20" class="slider" oninput="this.nextElementSibling.value = this.value">
-                        <output class="output-neutral">20</output>
-                    </div>
-
-                    <div class="form-group">
-                        <label>背景图片明度</label>
-                        <input id="bgdarkness" type="range" min="15" max="75" value="40" class="slider" oninput="this.nextElementSibling.value = this.value">
-                        <output class="output-neutral">40</output>
-                    </div>
-
-                    <div class="form-group">
-                        <label>长款比</label>
-                        <input id="padHoriz" type="range" min="0" max="256" value="0" class="slider" oninput="this.nextElementSibling.value = this.value">
-                        <output class="output-neutral">0</output>
-                    </div>
-
-                    <div class="form-group">
-                        <label>显示 "New" 按钮</label>
-                        <div class="toggle-group">
-                            <div class="toggle-switch" id="newlabelToggle" onclick="toggleCheckbox(this, 'newlabel')"></div>
-                            <span class="toggle-label-text">在封面上显示 "New" 标签</span>
-                        </div>
-                        <input id="newlabel" type="checkbox" checked style="display:none;">
-                    </div>
-
-                    <div class="form-group">
-                        <label>镜像</label>
-                        <div class="toggle-group">
-                            <div class="toggle-switch" id="flipcanvasToggle" onclick="toggleCheckbox(this, 'flipcanvas')"></div>
-                            <span class="toggle-label-text">水平翻转封面预览</span>
-                        </div>
-                        <input id="flipcanvas" type="checkbox" style="display:none;">
-                    </div>
-                </section>
-
-                <section>
-                    <h2>上传已有工程</h2>
-                    <div class="form-group">
-                        <label>在此处上传</label>
-                        <input id="uploadpreset" type="file" accept=".rsthumbnail">
-                    </div>
-                </section>
-            </form>
-        </div>
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">1024 × 577 / PNG</div>
+        <h1 class="page-title">关卡视频封面制作</h1>
+        <p class="page-sub">上传封面与背景图，调整名称、钻石与明度参数，实时预览并导出 PNG 或工程文件。</p>
+      </div>
+      <div class="page-actions">
+        <span class="tag">实时预览</span>
+      </div>
     </div>
 
-    <!-- 预览窗口 -->
-    <div class="mac-window preview-window">
-        <div class="window-titlebar">
-            <div class="window-buttons">
-                <button class="window-btn close"></button>
-                <button class="window-btn minimize"></button>
-                <button class="window-btn maximize"></button>
+    <div class="thumb-layout">
+      <form id="form" class="thumb-form">
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title">创建新封面</span>
+            <span class="hint mono">PARAMETERS</span>
+          </div>
+          <div class="panel-body form-grid">
+            <div class="form-group">
+              <label for="cover">上传关卡封面图片 (325×512 PNG/JPEG)</label>
+              <input id="cover" type="file" accept="image/png, image/jpeg">
             </div>
-            <div class="window-title">封面预览</div>
-        </div>
-        <div class="window-content">
-            <section>
-                <h2>实时预览</h2>
-                <canvas id="canvas" width="1024" height="577"></canvas>
-                <canvas id="canvasAlt" width="1024" height="577"></canvas>
-            </section>
-            
-            <section>
-                <h2>下载封面</h2>
-                <div class="button-group">
-                    <button id="buttonDownload">下载图片 (PNG)</button>
-                    <button id="buttonProj">下载工程 (RSTHUMBNAIL)</button>
-                </div>
-            </section>
-            
-            <canvas id="gemrecolor" width="64" height="54"></canvas>
-        </div>
+
+            <div class="form-group">
+              <label for="background">上传关卡背景图片 (512×512 PNG/JPEG)</label>
+              <input id="background" type="file" accept="image/png, image/jpeg">
+            </div>
+
+            <div class="form-group">
+              <label for="levelname">关卡名称</label>
+              <input id="levelname" type="text" value="Level Name">
+            </div>
+
+            <div class="form-group">
+              <label for="levelnamesize">封面大小</label>
+              <div class="range-row">
+                <input id="levelnamesize" type="range" min="25" max="150" value="100" class="slider" oninput="this.nextElementSibling.value = this.value + '%'">
+                <output>100%</output>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>是否添加皇冠</label>
+              <div class="toggle-group">
+                <div class="toggle-switch" id="crownToggle" onclick="toggleCrown(this)"></div>
+                <span class="toggle-label-text">在封面上显示皇冠图标</span>
+              </div>
+              <input type="radio" id="opt_crown_yes" name="opt_crown" value="true" style="display:none;">
+              <input type="radio" id="opt_crown_no" name="opt_crown" value="false" checked style="display:none;">
+            </div>
+
+            <div class="form-group">
+              <label for="gems">钻石数量</label>
+              <input id="gems" type="number" value="10">
+            </div>
+
+            <div class="form-group color-group">
+              <label for="levelnamecolor">关卡名称的颜色</label>
+              <input id="levelnamecolor" type="color" value="#ecb766">
+            </div>
+
+            <div class="form-group color-group">
+              <label for="levelgemscolor">钻石数量颜色</label>
+              <input id="levelgemscolor" type="color" value="#75cfdc">
+            </div>
+
+            <div class="form-group color-group">
+              <label for="levelpercentcolor">百分比颜色</label>
+              <input id="levelpercentcolor" type="color" value="#f8b74f">
+            </div>
+
+            <div class="form-group color-group">
+              <label for="levelpercentshadowcolor">百分比(阴影)颜色</label>
+              <input id="levelpercentshadowcolor" type="color" value="#0b878b">
+            </div>
+
+            <div class="form-group">
+              <label for="lpscalpha">百分比(阴影)透明度</label>
+              <div class="range-row">
+                <input id="lpscalpha" type="range" min="0" max="100" value="100" class="slider" oninput="this.nextElementSibling.value = this.value">
+                <output class="output-neutral">100</output>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="topdarkness">顶部方块明度</label>
+              <div class="range-row">
+                <input id="topdarkness" type="range" min="0" max="50" value="10" class="slider" oninput="this.nextElementSibling.value = this.value">
+                <output class="output-neutral">10</output>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="botdarkness">底部方块明度</label>
+              <div class="range-row">
+                <input id="botdarkness" type="range" min="15" max="75" value="20" class="slider" oninput="this.nextElementSibling.value = this.value">
+                <output class="output-neutral">20</output>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="bgdarkness">背景图片明度</label>
+              <div class="range-row">
+                <input id="bgdarkness" type="range" min="15" max="75" value="40" class="slider" oninput="this.nextElementSibling.value = this.value">
+                <output class="output-neutral">40</output>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="padHoriz">长款比</label>
+              <div class="range-row">
+                <input id="padHoriz" type="range" min="0" max="256" value="0" class="slider" oninput="this.nextElementSibling.value = this.value">
+                <output class="output-neutral">0</output>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>显示 "New" 按钮</label>
+              <div class="toggle-group">
+                <div class="toggle-switch" id="newlabelToggle" onclick="toggleCheckbox(this, 'newlabel')"></div>
+                <span class="toggle-label-text">在封面上显示 "New" 标签</span>
+              </div>
+              <input id="newlabel" type="checkbox" checked style="display:none;">
+            </div>
+
+            <div class="form-group">
+              <label>镜像</label>
+              <div class="toggle-group">
+                <div class="toggle-switch" id="flipcanvasToggle" onclick="toggleCheckbox(this, 'flipcanvas')"></div>
+                <span class="toggle-label-text">水平翻转封面预览</span>
+              </div>
+              <input id="flipcanvas" type="checkbox" style="display:none;">
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title">上传已有工程</span>
+            <span class="hint mono">.RSTHUMBNAIL</span>
+          </div>
+          <div class="panel-body">
+            <div class="form-group">
+              <label for="uploadpreset">在此处上传</label>
+              <input id="uploadpreset" type="file" accept=".rsthumbnail">
+            </div>
+          </div>
+        </section>
+      </form>
+
+      <aside class="thumb-preview">
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title">实时预览</span>
+            <span class="hint mono">1024 × 577</span>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="canvas" width="1024" height="577"></canvas>
+            <canvas id="canvasAlt" width="1024" height="577"></canvas>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title">下载封面</span>
+          </div>
+          <div class="panel-body download-row">
+            <button type="button" id="buttonDownload" class="btn btn-primary">下载图片 (PNG)</button>
+            <button type="button" id="buttonProj" class="btn">下载工程 (RSTHUMBNAIL)</button>
+          </div>
+        </section>
+
+        <canvas id="gemrecolor" width="64" height="54" style="display:none;"></canvas>
+      </aside>
     </div>
-</div>
-<script src="index.js"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.js"></script>
-<script>
-function toggleCrown(element) {
-    element.classList.toggle('active');
-    const isActive = element.classList.contains('active');
-    document.getElementById('opt_crown_yes').checked = isActive;
-    document.getElementById('opt_crown_no').checked = !isActive;
-    document.getElementById('opt_crown_yes').dispatchEvent(new Event('change'));
-}
+  </main>
 
-function toggleCheckbox(element, targetId) {
-    element.classList.toggle('active');
-    const target = document.getElementById(targetId);
-    target.checked = element.classList.contains('active');
-    target.dispatchEvent(new Event('change'));
-}
-
-// Initialize toggle switches based on their associated input state
-document.addEventListener('DOMContentLoaded', function() {
-    // Crown toggle (default off)
-    // newlabel toggle (default checked)
-    if (document.getElementById('newlabel').checked) {
-        document.getElementById('newlabelToggle').classList.add('active');
+  <script src="index.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.js"></script>
+  <script>
+    function toggleCrown(element) {
+        element.classList.toggle('active');
+        const isActive = element.classList.contains('active');
+        document.getElementById('opt_crown_yes').checked = isActive;
+        document.getElementById('opt_crown_no').checked = !isActive;
+        document.getElementById('opt_crown_yes').dispatchEvent(new Event('change'));
     }
-    // flipcanvas toggle (default unchecked)
-});
-</script>
+
+    function toggleCheckbox(element, targetId) {
+        element.classList.toggle('active');
+        const target = document.getElementById(targetId);
+        target.checked = element.classList.contains('active');
+        target.dispatchEvent(new Event('change'));
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (document.getElementById('newlabel').checked) {
+            document.getElementById('newlabelToggle').classList.add('active');
+        }
+    });
+  </script>
 </body>
+</html>

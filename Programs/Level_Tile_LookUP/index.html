@@ -1,60 +1,67 @@
 <!DOCTYPE html>
-<!-- OwO -->
-<html>
+<html lang="zh-CN">
 <head>
-<title>Rolling Sky Tile Lookup</title>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="pagename" content="Rolling Sky Thumbnail Generator">
-<meta name="description" content="A tool that lets you look up Tile IDs.">
-<link rel="stylesheet" href="global.css">
+<title>Tile 查询 · Rolling Sky Web Editor</title>
+<meta name="description" content="输入 Rolling Sky 关卡地编数值，查询对应的 Tile 图标、GeoBuffer 与 GeoType。">
+<link rel="stylesheet" href="../flat.css">
 <link rel="stylesheet" href="index.css">
-<script src="rsdata.js"></script>
-<script src="favicon.js"></script>
-<script src="global.js"></script>
 </head>
 <body>
-<div class="desktop-background"></div>
-<div class="window-container" id="mainWindow">
-  <div class="window-titlebar" id="titlebar">
-    <div class="traffic-lights">
-      <button class="traffic-light close" title="关闭" aria-label="关闭">
-        <svg viewBox="0 0 12 12"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
-      </button>
-      <button class="traffic-light minimize" title="最小化" aria-label="最小化">
-        <svg viewBox="0 0 12 12"><path d="M2.5 6h7" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
-      </button>
-      <button class="traffic-light maximize" title="全屏" aria-label="全屏">
-        <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
-      </button>
-    </div>
-    <div class="window-title">Geobuffer 查询</div>
-    <div class="window-title-actions">
-      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">
-        <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="5"/>
-          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
-        </svg>
-        <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-      </button>
-    </div>
+
+<main class="page">
+<nav class="page-nav">
+  <a class="page-nav-back" href="../../index.html">← 全部工具</a>
+  <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色" title="切换深浅色">◐</button>
+  <span class="page-nav-links"><a href="../../Programs/Level_Editor/index.html">关卡编辑器</a><a href="../../Programs/Level_Tile_LookUP/index.html" class="is-current" aria-current="page">Tile 查询</a><a href="../../Programs/Level_Editor/instructional-manual/index.html">使用手册</a></span>
+</nav>
+
+  <div class="page-head">
+    <p class="eyebrow">Tool 05 / 07</p>
+    <h1 class="page-title">Tile 查询</h1>
+    <p class="page-sub">输入关卡地编里的 tile 数值，实时显示图标、Name、GeoBuffers 与 GeoType。取值范围 0 – 1110。</p>
   </div>
-  <div class="window-content">
-    <div class="content-wrapper">
-      <div class="input-section">
-        <label class="input-label" for="lookup">输入一个地编数值:</label>
-        <input id="lookup" type="number" value="1" class="tile-input">
-      </div>
-      <div id="content" class="preview-card">
-        <div id="previewicon" class="tile-preview"></div>
-        <div id="innerdata" class="tile-info"></div>
-        <c-cd id="geoexp" class="geo-debug"></c-cd>
+
+  <section class="panel lookup-panel">
+    <div class="panel-head">
+      <h2 class="panel-title">Tile 数值</h2>
+      <span class="tag mono" id="tileRange">0 – 1110</span>
+    </div>
+    <div class="panel-body">
+      <div class="lookup-field">
+        <label class="field-label" for="lookup">地编数值</label>
+        <div class="lookup-input-row">
+          <input id="lookup" class="input input-lg mono" type="number" inputmode="numeric" min="0" max="1110" step="1" value="1" autocomplete="off">
+          <span class="lookup-slug mono" id="tileSlug">tile 1</span>
+        </div>
+        <p class="hint">输入时结果会自动更新；也可用地址参数 <span class="mono">?t=数值</span> 直接打开。</p>
       </div>
     </div>
-  </div>
-</div>
+  </section>
+
+  <section class="panel result-panel" id="content">
+    <div class="panel-head">
+      <h2 class="panel-title">查询结果</h2>
+      <span class="tag" id="resultState">就绪</span>
+    </div>
+    <div class="panel-body result-body">
+      <div class="tile-preview" id="previewicon" aria-hidden="true"></div>
+      <div class="tile-info" id="innerdata"></div>
+    </div>
+    <div class="geo-wrap">
+      <p class="geo-title">GeoBuffer 原始输出</p>
+      <c-cd class="geo-debug mono" id="geoexp"></c-cd>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <span>Rolling Sky Web Editor · Tile 查询</span>
+    <span class="mono">tileset 01 / 1110 tiles</span>
+  </footer>
+</main>
+
+<script src="rsdata.js"></script>
 <script src="index.js"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.js"></script>
 </body>
+</html>
