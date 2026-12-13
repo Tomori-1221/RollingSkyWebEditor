@@ -1,0 +1,202 @@
+# Rolling Sky WebEditor
+
+> 站点对外名称为 **Rolling Sky Toolbox**。
+
+一套跑在浏览器里的 **Rolling Sky（滚动的天空）** 关卡编辑与开发工具集 —— 八个工具，纯前端，零安装，所有数据都在本地处理。
+
+> 灵感与初版来自 [SQDLDEV](https://github.com/sqdldev)，本仓库在其基础上重做了界面与交互，并补齐了若干工具。
+
+---
+
+## 工具一览
+
+| # | 工具 | 入口 | 一句话 |
+|---|------|------|--------|
+| 01 | 关卡编辑器 | `Programs/Level_Editor/index.html` | 可视化编辑关卡地形与障碍物，导入 / 导出 / 加密关卡文件 |
+| 02 | CMR 图像查看器 | `Programs/CMR_Decryptor/index.html` | 解码 CMR 图像并预览，也可把普通图片转成 CMR |
+| 03 | 颜色对照表 | `Programs/Level_Colorsets/index.html` | 75 套主题 × 31 个颜色参数，点击色块即复制 |
+| 04 | 关卡加密器 | `Programs/Level_Encryptor/index.html` | 关卡数据加密 / 解密，结果可直接下载 |
+| 05 | 主题生成器 | `Programs/Level_Theme_Generator/index.html` | 按行号与主题 ID 排列场景，生成 `LevelDesigner` 的 C# 代码 |
+| 06 | 封面生成器 | `Programs/Level_Thumbnail_Maker/index.html` | 制作关卡视频封面，导出 PNG 或可继续编辑的工程文件 |
+| 07 | Tile 查询器 | `Programs/Level_Tile_LookUP/index.html` | 查 Tile ID 对应的名称、GeoBuffer 与预览图 |
+| 08 | 图标编辑器 | `Programs/Game_IconTemplateMaker/index.html` | 拼装滚天商店图标（背景 / 球皮 / 球影 / 文字板），导出 1024² |
+
+首页 `index.html` 是这八个工具的入口，也是唯一带站点顶栏的页面。
+
+---
+
+## 快速开始
+
+工具页面用的是无构建的原生脚本 + 相对资源路径，建议用任意静态服务器打开（直接双击 `index.html` 在部分浏览器里会因为本地文件策略而失效）：
+
+```bash
+# 仓库根目录
+python3 -m http.server 8765
+# 然后访问 http://localhost:8765/
+```
+
+也可以直接双击 `index.html` —— Chrome / Edge 下大部分工具可用，Safari 建议用上面的方式。
+
+**环境要求**：任一现代浏览器（Chrome / Edge / Safari / Firefox，已在 Chromium 与 WebKit 内核下验证）。少数功能依赖 CDN，见下方「已知限制」。
+
+---
+
+## 设计系统
+
+全站共用一套平面风格的设计语言，定义在 `Programs/flat.css`：
+
+```css
+--bg / --surface / --surface-alt / --field     /* 四级底色 */
+--ink / --ink-2 / --ink-3                      /* 三级文字 */
+--line / --line-2                              /* 两级描边 */
+--accent / --accent-ink / --accent-soft        /* 强调色及其配套 */
+--accent-fill / --accent-fill-hov              /* 实心按钮 */
+```
+
+- **没有窗口拟物**：早期版本照搬了 macOS 窗口（交通灯按钮、毛玻璃、圆角阴影），现在全部改为「页面 + 细边框分区」，阴影只用于浮层。
+- **深浅双主题**：`Programs/theme.js` 读取 `localStorage.theme`，用 `<html data-theme="light">` 表示浅色，默认深色。每个页面放一个 `<button data-theme-toggle>` 即可，脚本会自动注入太阳 / 月亮图标并同步 `aria-label`。编辑器另有一套 `--flat-*` 变量，在 `Programs/Level_Editor/light.css` 里做浅色覆盖。
+- **统一页面骨架**：`.page` + `.page-nav`（返回 / 兄弟工具 / 主题按钮）+ `.page-head`（eyebrow、标题、说明、右侧操作）+ 内容区。工具页不再有独立顶栏。
+- **响应式**：960 / 1100 / 760 px 三个断点，窄屏下导航折行、双栏自动堆叠。
+
+---
+
+## 工具详解
+
+### 01 关卡编辑器
+
+- 创建空白关卡（自定义长度，1 行 = 1 格），或导入 `.txt` / `.tmx`
+- 画布按 `tilewidth=tileheight=64` 的网格渲染，行号每 5 格标注一次
+- 调色板 1078 个 Tile，位置可选 **底部 / 右侧 / 左侧**（记忆在 `localStorage`）
+- 笔刷托盘：橡皮、输入地编值、吸管、Geo Start、Geo End；同一时刻只有一个是选中态
+- **输入地编值**：直接输入 1–1109 的地编号，确认后在画布上点击 / 拖动即可批量摆放
+- 菜单：文件（导出关卡、导出加密关卡）、编辑、关卡（物件数量统计）
+- 导出格式为 Tiled 风格的纯文本（`[header]` / `[tilesets]` / `[layer]`），可选择同时输出加密版本
+- 自带一份中文使用手册：`Programs/Level_Editor/instructional-manual/index.html`
+
+性能上做过针对性处理：移除大面积 `backdrop-filter`、去掉 6000 个格子的 `will-change`、笔刷落子不再强制同步重排；1200 行满关卡滚动稳定在 16–17 ms/帧。
+
+### 02 CMR 图像查看器
+
+- **查看**：解压 CMR（deflate 流）→ 按候选宽高匹配 RGBA 数据 → Y 轴翻转 → 渲染到 Canvas
+- **转换**：把 PNG / JPG / GIF 编码为 CMR
+- 显示尺寸、通道、文件体积等元信息，可导出 PNG
+
+### 03 颜色对照表
+
+- 75 套主题 × 31 列（primary / secondary / guiLight / guiDark / guiButtonText / guiReveal …）
+- 点击任意色块复制 `rgb(...)` 值
+- 色块文字颜色按背景亮度自动选深 / 浅，深浅主题下都可读
+- 表头与首列吸附，横向滚动查看全部列
+
+### 04 关卡加密器
+
+- 与编辑器同一套算法：`TripleDES / CBC`，key `20150528`（8 字节，等价 DES），iv `12345678`，输出 Base64
+- 加密结果可直接粘进编辑器，编辑器导出的密文也能在这里解回来（已做双向校验）
+- 结果可一键下载为 `.txt`；非法密文与空输入都有明确提示
+
+### 05 主题生成器
+
+- 场景 = 一行 `LevelDesigner.Theme(row, themeId, ...)`，可增删、上移下移
+- 14 个可选场景要素：树、火山塔、无边框机关、四棱锥、沙漠棕榈树、摆杆、城市塔、城市激光、灰白滤镜、科技电塔、RGB 色散、绿色 / 红色滤镜等
+- 右侧实时生成 C# 代码，带语法高亮与「复制代码」
+
+### 06 封面生成器
+
+- 上传封面图（325×512）与背景图（512×512）
+- 可调：关卡名、钻石数、百分比、各类颜色、顶部 / 底部方块透明度、背景明度、长宽比、镜像、皇冠与 “New” 角标
+- Canvas 实时预览（1024×577），导出 PNG 或 `.rsthumbnail` 工程文件（可再导入继续改）
+
+### 07 Tile 查询器
+
+- 输入 0–1110 的地编值，实时显示名称、GeoBuffer、GeoType 与 64×64 预览
+- 也支持 `?t=33` 直接打开某个地编
+- 数据来自 `rsdata.js`（obstacledat 1.14.514）
+
+### 08 图标编辑器
+
+- 29 款球体皮肤 + 可换背景 + 球影 / 泡泡 / 猎豹移动 Logo / 文字板 / 地面三面配色
+- 1024×1024 画布，等比缩放预览，可把图片直接拖进画布换背景
+- 导出 PNG；资源内联在 `data.js`（WebP 编码，整目录 1.5 MB）
+
+---
+
+## 目录结构
+
+```
+RollingSkyWebEditor-main/
+├── index.html                    # 工具总览（唯一带顶栏的页面）
+├── README.md
+├── lang.js                       # 编辑器多语言兼容层（补齐缺失的 Lang API）
+├── Assets/
+│   ├── icon/                     # 首页工具卡图标
+│   └── *.png                     # 站点装饰图
+├── Programs/
+│   ├── flat.css                  # 全站设计令牌与通用组件
+│   ├── theme.js                  # 深浅主题切换
+│   ├── Level_Editor/             # 01 编辑器（analytics.js 为核心逻辑）
+│   ├── CMR_Decryptor/            # 02
+│   ├── Level_Colorsets/          # 03
+│   ├── Level_Encryptor/          # 04
+│   ├── Level_Theme_Generator/    # 05
+│   ├── Level_Thumbnail_Maker/    # 06
+│   ├── Level_Tile_LookUP/        # 07
+│   └── Game_IconTemplateMaker/   # 08
+└── shots/                        # 开发期截图（不参与运行，可随时删除）
+```
+
+编辑器相关：`index.html` 是开始页与画布骨架，`analytics.js` 是编辑逻辑，`global.js` 提供 `LevelEncryptor` 等公共能力，`light.css` / `flat-override.css` 负责主题与去窗口化的样式覆盖。
+
+---
+
+## 技术细节
+
+**关卡文件**
+
+```
+[header]
+width=5      height=1200    tilewidth=64   tileheight=64   orientation=orthogonal
+
+[tilesets]
+tileset=../tileset/tileset01.png,64,64,0,0
+
+[layer]
+0,0,0,0,0
+```
+
+**加密**：`CryptoJS.TripleDES` + CBC，key `20150528`、iv `12345678`，输出 Base64。编辑器与加密器页共用同一实现，可互相解密。
+
+**技术栈**：原生 HTML / CSS / JavaScript（无构建步骤），jQuery 3.6（编辑器）、CryptoJS 4.0（编辑器 / 加密器）、pako 2.1（CMR）、Canvas API。没有框架，也没有打包器 —— 改完刷新即可看到效果。
+
+**性能约定**：画布格子不使用 `will-change` / `transition`，浮层避免大面积模糊，笔刷落子不做强制重排。当前 1200 行（6000 格）关卡在 1440×900 下滚动约 17 ms/帧。
+
+---
+
+## 二次开发
+
+**加一个工具**
+
+1. 在 `Programs/` 下新建目录与 `index.html`
+2. 引入 `../flat.css` 与 `../theme.js`，套用 `.page` / `.page-nav` / `.page-head` 骨架，放一个 `<button data-theme-toggle>`
+3. 在首页 `index.html` 的 `.tool-grid` 里加一张卡片（图标放 `Assets/icon/`）
+4. 在其他工具页的 `.page-nav-links` 里补上入口
+
+**改主题色**：只改 `Programs/flat.css` 里的两段 `:root`（深 / 浅）即可，所有页面与编辑器（`light.css` 里另有 `--flat-*` 映射）会一起生效。
+
+---
+
+## 已知限制
+
+- 编辑器的加密导出、加密器页面依赖 CDN 上的 CryptoJS；离线时会给出提示而不是静默失败。其余工具离线可用。
+- 关卡编辑器的加密 / 解密只做 Base64 层面的兼容，不校验收缩格式，密文被截断时会解密失败。
+- 颜色对照表的数据是原站静态整理的，个别色块本身对比度就低（例如深色系 guiDark），文字色已按亮度自动处理。
+- `shots/` 是开发过程中的对比截图，不影响运行，可整目录删除。
+
+---
+
+## 致谢
+
+- **SQDLDEV** —— 初版编辑器与工具集的作者
+- **Cyanoty** —— 关卡加密器
+- 以及 Rolling Sky 社区里提供配色、Tile 数据与素材整理的朋友
+
+游戏素材（贴图、图标）版权归原游戏及其权利人所有，本仓库仅用于社区工具与学习交流。

@@ -1,0 +1,467 @@
+/* ============================================================
+   CMR 查看器 — 平面风格样式（依赖 ../flat.css 的设计变量）
+   ============================================================ */
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- 顶栏 ---------- */
+
+.app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.app-bar-in {
+  max-width: var(--w);
+  margin: 0 auto;
+  height: 56px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.app-bar .brand {
+  color: var(--ink);
+}
+
+.app-bar-title {
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.dark-mode-toggle {
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.dark-mode-toggle:hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+.dark-mode-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.icon-moon {
+  display: none;
+}
+
+html.dark-mode .icon-sun {
+  display: none;
+}
+
+html.dark-mode .icon-moon {
+  display: block;
+}
+
+/* ---------- 内容 ---------- */
+
+.content {
+  width: 100%;
+  max-width: var(--w);
+  margin: 0 auto;
+  padding: 36px 24px 72px;
+  flex: 1;
+}
+
+.page-header {
+  padding-bottom: 22px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+}
+
+.page-title {
+  font-size: 26px;
+  font-weight: 680;
+}
+
+.page-subtitle {
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* 分段控件：下划线式，平面 */
+
+.segmented-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 22px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.segment {
+  height: 30px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.segment:hover:not(.active) {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+.segment.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+/* ---------- 拖放区 ---------- */
+
+.drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 240px;
+  padding: 40px 24px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.drop-zone-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.drop-zone-icon-image img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  opacity: 0.85;
+}
+
+.drop-zone:hover .drop-zone-icon-image {
+  border-color: var(--line-2);
+}
+
+.drop-zone-title {
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--ink);
+}
+
+.drop-zone-hint {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.hidden-input {
+  display: none;
+}
+
+/* ---------- 预览 ---------- */
+
+.image-preview,
+.image-container {
+  display: none;
+  margin-top: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.preview-toolbar,
+.image-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.preview-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.preview-info span + span {
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.preview-image-container {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  max-height: 420px;
+  overflow: auto;
+  background: var(--surface-alt);
+}
+
+.preview-image {
+  max-width: 100%;
+  max-height: 370px;
+  border: 1px solid var(--line);
+}
+
+/* ---------- 按钮 ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.button:hover {
+  background: var(--surface-alt);
+}
+
+.button:active {
+  background: var(--line);
+}
+
+.button-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.button-primary:hover {
+  background: var(--accent);
+  filter: brightness(0.92);
+}
+
+.button-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: none;
+}
+
+.button-secondary {
+  background: var(--surface);
+}
+
+/* ---------- 图像信息 ---------- */
+
+.image-metadata {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.metadata-item {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.metadata-label {
+  color: var(--ink-3);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.metadata-value {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.canvas-container {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  max-height: 560px;
+  overflow: auto;
+  background: var(--surface-alt);
+  background-image: linear-gradient(45deg, var(--line) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--line) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--line) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--line) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.canvas {
+  max-width: 100%;
+  image-rendering: pixelated;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+}
+
+/* ---------- 状态提示 ---------- */
+
+.loading {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink-2);
+}
+
+.loading-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--line-2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: cmr-spin 0.8s linear infinite;
+}
+
+@keyframes cmr-spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 12.5px;
+}
+
+.error-banner {
+  display: none;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--danger);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--danger);
+  font-size: 12.5px;
+}
+
+.success-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 99;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12.5px;
+}
+
+/* ---------- 尺寸选择 ---------- */
+
+.dimension-selector {
+  display: none;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.dimension-selector-title {
+  margin-bottom: 12px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.dimension-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dimension-option {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dimension-option:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.dimension-option:active {
+  background: var(--accent-soft);
+}
+
+@media (max-width: 640px) {
+  .app-bar-in { padding: 0 16px; }
+  .content { padding: 24px 16px 56px; }
+  .page-title { font-size: 22px; }
+  .preview-toolbar, .image-toolbar { align-items: flex-start; }
+}

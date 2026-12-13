@@ -1,0 +1,143 @@
+/* Level Encryptor — 平面风格 */
+
+.encryptor-page {
+  max-width: 980px;
+}
+
+.io-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.io-panel .panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.io-panel .textarea {
+  min-height: 240px;
+  resize: vertical;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.io-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.encryptor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+/* 顶栏主题按钮 */
+.theme-toggle {
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+.theme-toggle svg {
+  width: 15px;
+  height: 15px;
+}
+
+.theme-toggle .icon-moon {
+  display: none;
+}
+
+body.dark-mode .theme-toggle .icon-sun {
+  display: none;
+}
+
+body.dark-mode .theme-toggle .icon-moon {
+  display: block;
+}
+
+/* 通知 */
+.notification {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translate(-50%, -12px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.notification.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.notification-success {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.notification-error {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.notification-warning {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.notification svg {
+  flex-shrink: 0;
+}
+
+@media (max-width: 820px) {
+  .io-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 加解密提示 */
+.io-actions .hint.is-error {
+  color: #d9534f;
+}
+
+html[data-theme="dark"] .io-actions .hint.is-error {
+  color: #ff8d85;
+}
+
+#downloadLink[style*="display: none"] {
+  display: none !important;
+}
