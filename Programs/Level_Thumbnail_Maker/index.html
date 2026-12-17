@@ -1,0 +1,228 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="../../Assets/icon/Block1.png">
+  <title>封面生成器 — Rolling Sky Thumbnail Maker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="pagename" content="Rolling Sky Thumbnail Generator">
+  <meta name="description" content="A tool to help generate thumbnails for Rolling Sky that can be used on websites like Youtube or BiliBili.">
+  <meta property="og:image" content="https://sqdldev.github.io/rolling-sky/thumbnail-maker/webicon.png">
+  <link rel="image_src" href="https://sqdldev.github.io/rolling-sky/thumbnail-maker/webicon.png">
+  <link rel="stylesheet" href="../flat.css">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="page thumb-page">
+<nav class="page-nav">
+  <a class="page-nav-back" href="../../index.html">← 全部工具</a>
+  <span class="page-nav-links"><a href="../../Programs/Level_Editor/index.html">关卡编辑器</a><a href="../../Programs/Level_Tile_LookUP/index.html">Tile 查询</a><a href="../Game_IconTemplateMaker/index.html">图标编辑器</a><a href="../../Programs/Level_Editor/instructional-manual/index.html">使用手册</a></span>
+  <button class="icon-btn" type="button" data-theme-toggle></button>
+</nav>
+
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">1024 × 577 / PNG</div>
+        <h1 class="page-title">关卡视频封面制作</h1>
+        <p class="page-sub">上传封面与背景图，调整名称、钻石与明度参数，实时预览并导出 PNG 或工程文件。</p>
+      </div>
+      <div class="page-actions">
+        <span class="tag">实时预览</span>
+      </div>
+    </div>
+
+    <div class="thumb-layout">
+      <form id="form" class="thumb-form">
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title">创建新封面</span>
+            <span class="hint mono">PARAMETERS</span>
+          </div>
+          <div class="panel-body form-grid">
+            <div class="form-group">
+              <label for="cover">上传关卡封面图片 (325×512 PNG/JPEG)</label>
+              <input id="cover" type="file" accept="image/png, image/jpeg">
+            </div>
+
+            <div class="form-group">
+              <label for="background">上传关卡背景图片 (512×512 PNG/JPEG)</label>
+              <input id="background" type="file" accept="image/png, image/jpeg">
+            </div>
+
+            <div class="form-group">
+              <label for="levelname">关卡名称</label>
+              <input id="levelname" type="text" value="Level Name">
+            </div>
+
+            <div class="form-group">
+              <label for="levelnamesize">封面大小</label>
+              <div class="range-row">
+                <input id="levelnamesize" type="range" min="25" max="150" value="100" class="slider" oninput="this.nextElementSibling.value = this.value + '%'">
+                <output>100%</output>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>是否添加皇冠</label>
+              <div class="toggle-group">
+                <div class="toggle-switch" id="crownToggle" onclick="toggleCrown(this)"></div>
+                <span class="toggle-label-text">在封面上显示皇冠图标</span>
+              </div>
+              <input type="radio" id="opt_crown_yes" name="opt_crown" value="true" style="display:none;">
+              <input type="radio" id="opt_crown_no" name="opt_crown" value="false" checked style="display:none;">
+            </div>
+
+            <div class="form-group">
+              <label for="gems">钻石数量</label>
+              <input id="gems" type="number" value="10">
+            </div>
+
+            <div class="form-group color-group">
+              <label for="levelnamecolor">关卡名称的颜色</label>
+              <input id="levelnamecolor" type="color" value="#ecb766">
+            </div>
+
+            <div class="form-group color-group">
+              <label for="levelgemscolor">钻石数量颜色</label>
+              <input id="levelgemscolor" type="color" value="#75cfdc">
+            </div>
+
+            <div class="form-group color-group">
+              <label for="levelpercentcolor">百分比颜色</label>
+              <input id="levelpercentcolor" type="color" value="#f8b74f">
+            </div>
+
+            <div class="form-group color-group">
+              <label for="levelpercentshadowcolor">百分比(阴影)颜色</label>
+              <input id="levelpercentshadowcolor" type="color" value="#0b878b">
+            </div>
+
+            <div class="form-group">
+              <label for="lpscalpha">百分比(阴影)透明度</label>
+              <div class="range-row">
+                <input id="lpscalpha" type="range" min="0" max="100" value="100" class="slider" oninput="this.nextElementSibling.value = this.value">
+                <output class="output-neutral">100</output>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="topdarkness">顶部方块明度</label>
+              <div class="range-row">
+                <input id="topdarkness" type="range" min="0" max="50" value="10" class="slider" oninput="this.nextElementSibling.value = this.value">
+                <output class="output-neutral">10</output>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="botdarkness">底部方块明度</label>
+              <div class="range-row">
+                <input id="botdarkness" type="range" min="15" max="75" value="20" class="slider" oninput="this.nextElementSibling.value = this.value">
+                <output class="output-neutral">20</output>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="bgdarkness">背景图片明度</label>
+              <div class="range-row">
+                <input id="bgdarkness" type="range" min="15" max="75" value="40" class="slider" oninput="this.nextElementSibling.value = this.value">
+                <output class="output-neutral">40</output>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="padHoriz">长款比</label>
+              <div class="range-row">
+                <input id="padHoriz" type="range" min="0" max="256" value="0" class="slider" oninput="this.nextElementSibling.value = this.value">
+                <output class="output-neutral">0</output>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>显示 "New" 按钮</label>
+              <div class="toggle-group">
+                <div class="toggle-switch" id="newlabelToggle" onclick="toggleCheckbox(this, 'newlabel')"></div>
+                <span class="toggle-label-text">在封面上显示 "New" 标签</span>
+              </div>
+              <input id="newlabel" type="checkbox" checked style="display:none;">
+            </div>
+
+            <div class="form-group">
+              <label>镜像</label>
+              <div class="toggle-group">
+                <div class="toggle-switch" id="flipcanvasToggle" onclick="toggleCheckbox(this, 'flipcanvas')"></div>
+                <span class="toggle-label-text">水平翻转封面预览</span>
+              </div>
+              <input id="flipcanvas" type="checkbox" style="display:none;">
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title">上传已有工程</span>
+            <span class="hint mono">.RSTHUMBNAIL</span>
+          </div>
+          <div class="panel-body">
+            <div class="form-group">
+              <label for="uploadpreset">在此处上传</label>
+              <input id="uploadpreset" type="file" accept=".rsthumbnail">
+            </div>
+          </div>
+        </section>
+      </form>
+
+      <aside class="thumb-preview">
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title">实时预览</span>
+            <span class="hint mono">1024 × 577</span>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="canvas" width="1024" height="577"></canvas>
+            <canvas id="canvasAlt" width="1024" height="577"></canvas>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title">下载封面</span>
+          </div>
+          <div class="panel-body download-row">
+            <button type="button" id="buttonDownload" class="btn btn-primary">下载图片 (PNG)</button>
+            <button type="button" id="buttonProj" class="btn">下载工程 (RSTHUMBNAIL)</button>
+          </div>
+        </section>
+
+        <canvas id="gemrecolor" width="64" height="54" style="display:none;"></canvas>
+      </aside>
+    </div>
+  </main>
+
+  <script src="global.js"></script>
+  <script src="index.js"></script>
+  <script>
+    function toggleCrown(element) {
+        element.classList.toggle('active');
+        const isActive = element.classList.contains('active');
+        document.getElementById('opt_crown_yes').checked = isActive;
+        document.getElementById('opt_crown_no').checked = !isActive;
+        document.getElementById('opt_crown_yes').dispatchEvent(new Event('change'));
+    }
+
+    function toggleCheckbox(element, targetId) {
+        element.classList.toggle('active');
+        const target = document.getElementById(targetId);
+        target.checked = element.classList.contains('active');
+        target.dispatchEvent(new Event('change'));
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (document.getElementById('newlabel').checked) {
+            document.getElementById('newlabelToggle').classList.add('active');
+        }
+    });
+  </script>
+</body>
+</html>
