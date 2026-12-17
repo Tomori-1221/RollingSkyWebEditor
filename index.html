@@ -1,0 +1,395 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rolling Sky 工具箱</title>
+    <link rel="icon" type="image/png" href="Assets/icon/Block1.png">
+    <meta name="description" content="Rolling Sky 关卡编辑与开发工具集：关卡编辑器、CMR 图像查看器、颜色对照表、加密器、主题生成器、封面生成器与 Tile 查询。">
+    <link rel="stylesheet" href="Programs/flat.css">
+    <script src="Programs/theme.js"></script>
+    <style>
+        /* ---------- 主页专属 ---------- */
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: end;
+            gap: 32px;
+            padding: 56px 0 40px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .hero h1 {
+            font-size: clamp(30px, 4.4vw, 46px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+        }
+
+        .hero p {
+            margin-top: 14px;
+            max-width: 56ch;
+            color: var(--ink-2);
+            font-size: 14px;
+        }
+
+        .hero-side {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-end;
+            text-align: right;
+        }
+
+        .hero-logo {
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            background: var(--surface);
+            padding: 6px;
+        }
+
+        .hero-meta {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink-3);
+        }
+
+        .section-label {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 32px 0 14px;
+        }
+
+        .section-label h2 {
+            font-size: 12px;
+            font-weight: 650;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink-2);
+        }
+
+        .section-label span {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--ink-3);
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            border-top: 1px solid var(--line);
+            border-left: 1px solid var(--line);
+        }
+
+        .tool {
+            position: relative;
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr) 20px;
+            align-items: start;
+            gap: 16px;
+            padding: 20px 20px 22px;
+            border-right: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink);
+            transition: background-color 0.12s ease;
+        }
+
+        .tool:hover {
+            background: var(--surface-alt);
+            text-decoration: none;
+        }
+
+        .tool:hover .tool-arrow {
+            color: var(--accent);
+            transform: translateX(2px);
+        }
+
+        .tool-icon {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            background: var(--surface);
+            background-image: none;
+        }
+
+        .tool-icon img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            image-rendering: auto;
+        }
+
+        .tool-title {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 650;
+            letter-spacing: -0.01em;
+        }
+
+        .tool-index {
+            font-family: var(--mono);
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--ink-3);
+            letter-spacing: 0.06em;
+        }
+
+        .tool-desc {
+            margin-top: 5px;
+            color: var(--ink-2);
+            font-size: 12.5px;
+            line-height: 1.6;
+        }
+
+        .tool-arrow {
+            display: grid;
+            place-items: center;
+            color: var(--ink-3);
+            transition: color 0.12s ease, transform 0.12s ease;
+            margin-top: 2px;
+        }
+
+        .tool-arrow svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.7;
+        }
+
+        /* 极简背景：静止细点阵，替代原粒子动画 */
+        .bg-dots {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-image: radial-gradient(var(--line) 1px, transparent 1px);
+            background-size: 28px 28px;
+            opacity: 0.55;
+            mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
+            -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
+        }
+
+        #cursorGlow,
+        #particles {
+            display: none;
+        }
+
+        @media (max-width: 860px) {
+            .tool-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .hero {
+                grid-template-columns: minmax(0, 1fr);
+                padding: 40px 0 32px;
+            }
+            .hero-side {
+                align-items: flex-start;
+                text-align: left;
+                flex-direction: row;
+                align-items: center;
+                gap: 14px;
+            }
+            .tool {
+                padding: 16px;
+                grid-template-columns: 38px minmax(0, 1fr) 16px;
+                gap: 12px;
+            }
+            .tool-icon {
+                width: 38px;
+                height: 38px;
+            }
+            .tool-icon img {
+                width: 27px;
+                height: 27px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-dots" aria-hidden="true"></div>
+    <div id="particles"></div>
+    <div id="cursorGlow"></div>
+
+    <header class="topbar">
+        <div class="topbar-in">
+            <a class="brand" href="index.html">
+                <span class="brand-mark">RS</span>
+                Rolling Sky / Toolbox
+            </a>
+            <div class="topbar-spacer"></div>
+            <button class="icon-btn" type="button" data-theme-toggle></button>
+            <nav class="topbar-links" aria-label="站点导航">
+        <a class="is-current" href="index.html" aria-current="page">全部工具</a>
+        <a href="Programs/Level_Editor/index.html">关卡编辑器</a>
+        <a href="Programs/Level_Tile_LookUP/index.html">Tile 查询</a>
+        <a href="Programs/Game_IconTemplateMaker/index.html">图标编辑器</a>
+        <a href="Programs/Level_Editor/instructional-manual/index.html">使用手册</a>
+      </nav>
+        </div>
+    </header>
+
+    <main class="page">
+        <section class="hero">
+            <div>
+                <div class="eyebrow">Web Editor / 2024</div>
+                <h1>Rolling Sky Toolbox</h1>
+                <p>滚动的天空关卡编辑器工具箱</p>
+            </div>
+            <div class="hero-side">
+                <img src="Assets/MassifIcon.png" alt="Rolling Sky" class="hero-logo">
+                <div class="hero-meta">8 tools · local-first</div>
+            </div>
+        </section>
+
+        <div class="section-label">
+            <h2>工具</h2>
+            <span>01 — 08</span>
+        </div>
+
+        <nav class="tool-grid" aria-label="工具列表">
+            <a href="Programs/Level_Editor/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                <span class="tool-icon"><img src="Assets/icon/Block1.png" alt=""></span>
+                <span>
+                    <span class="tool-title">关卡编辑器 <span class="tool-index">01</span></span>
+                    <span class="tool-desc">可视化编辑关卡地形与障碍物，支持导入、导出与加密关卡文件。</span>
+                </span>
+                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
+            </a>
+
+            <a href="Programs/CMR_Decryptor/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                <span class="tool-icon"><img src="Assets/icon/Crusher.png" alt=""></span>
+                <span>
+                    <span class="tool-title">CMR 图像查看器 <span class="tool-index">02</span></span>
+                    <span class="tool-desc">解码 CMR 图像并预览，也可把普通图片转换为 CMR 格式。</span>
+                </span>
+                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
+            </a>
+
+            <a href="Programs/Level_Colorsets/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                <span class="tool-icon"><img src="Assets/icon/Fragile.png" alt=""></span>
+                <span>
+                    <span class="tool-title">颜色对照表 <span class="tool-index">03</span></span>
+                    <span class="tool-desc">关卡主题配色速查，点击任意色块即可复制颜色值。</span>
+                </span>
+                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
+            </a>
+
+            <a href="Programs/Level_Encryptor/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                <span class="tool-icon"><img src="Assets/icon/Jumpad.png" alt=""></span>
+                <span>
+                    <span class="tool-title">关卡加密器 <span class="tool-index">04</span></span>
+                    <span class="tool-desc">对关卡数据做加密与解密，生成可被编辑器识别的文件。</span>
+                </span>
+                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
+            </a>
+
+            <a href="Programs/Level_Theme_Generator/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                <span class="tool-icon"><img src="Assets/icon/Mover.png" alt=""></span>
+                <span>
+                    <span class="tool-title">主题生成器 <span class="tool-index">05</span></span>
+                    <span class="tool-desc">按场景顺序生成 LevelDesigner 主题配置代码。</span>
+                </span>
+                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
+            </a>
+
+            <a href="Programs/Level_Thumbnail_Maker/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                <span class="tool-icon"><img src="Assets/icon/Riser.png" alt=""></span>
+                <span>
+                    <span class="tool-title">封面生成器 <span class="tool-index">06</span></span>
+                    <span class="tool-desc">制作关卡视频封面，可保存工程以便下次继续调整。</span>
+                </span>
+                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
+            </a>
+
+            <a href="Programs/Level_Tile_LookUP/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                <span class="tool-icon"><img src="Assets/icon/Roller.png" alt=""></span>
+                <span>
+                    <span class="tool-title">Tile 查询器 <span class="tool-index">07</span></span>
+                    <span class="tool-desc">查询 Tile ID 对应的名称、GeoBuffers 与预览图。</span>
+                </span>
+                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
+            </a>
+
+            <a href="Programs/Game_IconTemplateMaker/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                <span class="tool-icon"><img src="Programs/Game_IconTemplateMaker/Icon.png" alt=""></span>
+                <span>
+                    <span class="tool-title">图标编辑器 <span class="tool-index">08</span></span>
+                    <span class="tool-desc">创建属于你自己的Rolling Sky游戏图标</span>
+                </span>
+                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
+            </a>
+        </nav>
+    </main>
+
+    <footer class="site-footer">
+        <span>Rolling Sky WebEditor — 纯前端工具集，数据仅在本地处理。</span>
+        <span>Inspired by SQDLDEV</span>
+    </footer>
+
+    <script>
+        // 保留原有初始化逻辑（元素当前隐藏，仅作兼容）
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            if (!particlesContainer) return;
+            const particleCount = 30;
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                const size = Math.random() * 3 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                const duration = Math.random() * 15 + 10;
+                const delay = Math.random() * 10;
+                particle.style.animationDuration = duration + 's';
+                particle.style.animationDelay = '-' + delay + 's';
+                particle.style.opacity = Math.random() * 0.5 + 0.2;
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        function initCursorGlow() {
+            const cursorGlow = document.getElementById('cursorGlow');
+            if (!cursorGlow) return;
+            let mouseX = 0, mouseY = 0, glowX = 0, glowY = 0;
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                cursorGlow.style.opacity = '1';
+            });
+            document.addEventListener('mouseleave', () => {
+                cursorGlow.style.opacity = '0';
+            });
+            function animate() {
+                glowX += (mouseX - glowX) * 0.1;
+                glowY += (mouseY - glowY) * 0.1;
+                cursorGlow.style.left = glowX + 'px';
+                cursorGlow.style.top = glowY + 'px';
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            initCursorGlow();
+        });
+    </script>
+</body>
+</html>

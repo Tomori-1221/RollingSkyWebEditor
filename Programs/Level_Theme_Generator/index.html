@@ -1,0 +1,97 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="../../Assets/icon/Block1.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>主题生成器 — Rolling Sky Theme Generator</title>
+  <link rel="stylesheet" href="../flat.css">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body onload="update();">
+
+  <main class="page">
+<nav class="page-nav">
+  <a class="page-nav-back" href="../../index.html">← 全部工具</a>
+  <span class="page-nav-links"><a href="../../Programs/Level_Editor/index.html">关卡编辑器</a><a href="../../Programs/Level_Tile_LookUP/index.html">Tile 查询</a><a href="../Game_IconTemplateMaker/index.html">图标编辑器</a><a href="../../Programs/Level_Editor/instructional-manual/index.html">使用手册</a></span>
+  <button class="icon-btn" type="button" data-theme-toggle></button>
+</nav>
+
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">LevelDesigner.Theme / C#</div>
+        <h1 class="page-title">场景编辑器</h1>
+        <p class="page-sub">按行号与主题 ID 排列场景，勾选场景要素，右侧实时生成可直接粘贴的 C# 代码。</p>
+      </div>
+      <div class="page-actions">
+        <span class="tag">实时生成</span>
+      </div>
+    </div>
+
+    <div class="theme-layout">
+      <section id="tool" class="panel">
+        <div class="panel-head">
+          <span class="panel-title">场景列表</span>
+          <button class="primary btn btn-primary btn-sm" onclick="Theme.addNew();">+ 添加场景</button>
+        </div>
+        <div class="panel-body">
+          <ul id="list">
+            <li draggable="true">
+              <h2 style="margin-top: 0"></h2>
+              <input placeholder="行号 Row Number" type="number" onchange="update();">
+              <input placeholder="主题 ID Theme ID" type="number" onchange="update();">
+              <form class="options" onchange="update();">
+                <label><input type="checkbox">树 / Tree</label>
+                <label><input type="checkbox">火山塔 / Towers</label>
+                <label><input type="checkbox">无边框机关 / AltGround</label>
+                <label><input type="checkbox">四棱锥 / Pyramids</label>
+                <label><input type="checkbox">沙漠棕榈树 / Palm Trees</label>
+                <label><input type="checkbox">摆杆 / Slashers</label>
+                <label><input type="checkbox">城市塔 / Skyscrapers</label>
+                <label><input type="checkbox">城市激光灯,激光炮 / Flood Lights</label>
+                <label><input type="checkbox">灰白滤镜 / Film Grain Effect</label>
+                <label><input type="checkbox">Alt Palm Trees</label>
+                <label><input type="checkbox">科技电塔 / Teslas</label>
+                <label><input type="checkbox">RGB色散 / Retro Effects</label>
+                <label><input type="checkbox">绿色滤镜 / Green Monitor Effect</label>
+                <label><input type="checkbox">红色滤镜 / Color Monitor Effect</label>
+              </form>
+              <button class="up" onclick="Move.up(this);">↑ 上移</button>
+              <button class="down" onclick="Move.down(this);">↓ 下移</button>
+              <button class="danger" onclick="this.parentElement.remove();update();">− 删除场景</button>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="theme-side">
+        <p style="display: none;">
+          <label for="isrsucheck"><input type="checkbox" id="isrsucheck" onchange="update();">使用 RSU 格式 / Generate RSU Themes</label>
+        </p>
+        <p id="minicont" style="display: none !important;">
+          <label for="isminimizedcheck"><input type="checkbox" id="isminimizedcheck" onchange="update();" checked="true">最简化代码 / Minimize Code</label>
+        </p>
+
+        <section class="code-terminal panel">
+          <div class="panel-head terminal-titlebar">
+            <span class="terminal-title panel-title">Generated Code — LevelDesigner.cs</span>
+            <button class="copy-button btn btn-sm" onclick="copyCode()" title="复制代码">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 1H3C2.44772 1 2 1.44772 2 2V11C2 11.5523 2.44772 12 3 12H10C10.5523 12 11 11.5523 11 11V2C11 1.44772 10.5523 1 10 1Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M13 4H6C5.44772 4 5 4.44772 5 5V14C5 14.5523 5.44772 15 6 15H13C13.5523 15 14 14.5523 14 14V5C14 4.44772 13.5523 4 13 4Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>复制代码</span>
+            </button>
+          </div>
+          <div id="content" class="code-body"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="rsdata.js"></script>
+  <script src="index.js"></script>
+  <script src="jquery-3.6.0.js"></script>
+</body>
+</html>

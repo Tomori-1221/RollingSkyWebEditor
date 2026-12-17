@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(lines)",
+      "Bash(print)",
+      "Bash(eof)"
+    ]
+  },
+  "$version": 3
+}
