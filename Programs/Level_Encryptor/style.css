@@ -127,11 +127,24 @@ body.dark-mode .theme-toggle .icon-moon {
   .io-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .io-panel .textarea {
+    min-height: 180px;
+    font-size: 16px; /* iOS 聚焦不放大 */
+  }
+}
+
+@media (max-width: 480px) {
+  .io-actions {
+    gap: 8px;
+  }
+  .io-actions .btn {
+    flex: 1 1 auto;
+  }
 }
 
 /* 加解密提示 */
 .io-actions .hint.is-error {
-  color: #d9534f;
+  color: var(--danger);
 }
 
 html[data-theme="dark"] .io-actions .hint.is-error {

@@ -187,13 +187,21 @@
   letter-spacing: 0.04em;
 }
 
-/* C# 语法高亮配色（浅色、低饱和） */
+/* C# 语法高亮配色（深色主题） */
 .code-body .tok-kw { color: #8fb0ff; }
 .code-body .tok-type { color: #6fd3c2; }
 .code-body .tok-num { color: #e6bd7c; }
 .code-body .tok-str { color: #9ad8a3; }
 .code-body .tok-com { color: #7d8797; font-style: italic; }
 .code-body .tok-punc { color: #a2acba; }
+
+/* 浅色主题：改用同一色系的深色版本，保证在暖底上的可读性 */
+html[data-theme="light"] .code-body .tok-kw { color: #2d4f9e; }
+html[data-theme="light"] .code-body .tok-type { color: #0f6b62; }
+html[data-theme="light"] .code-body .tok-num { color: #8a5200; }
+html[data-theme="light"] .code-body .tok-str { color: #2c6a3e; }
+html[data-theme="light"] .code-body .tok-com { color: #6b6e74; }
+html[data-theme="light"] .code-body .tok-punc { color: #55595f; }
 
 .code-body {
   padding: 16px 18px;
@@ -224,5 +232,45 @@
 @media (max-width: 560px) {
   #list > li > form.options {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* 手机竖屏 */
+@media (max-width: 560px) {
+  #list > li > input {
+    font-size: 16px; /* iOS 聚焦不放大 */
+    padding: 9px 10px;
+  }
+  #list > li {
+    padding: 12px;
+  }
+  #list > li > button.up,
+  #list > li > button.down,
+  #list > li > button.danger {
+    height: 36px;
+  }
+  .code-body {
+    padding: 12px 14px;
+    min-height: 240px;
+    max-height: 360px;
+    font-size: 11.5px;
+    -webkit-overflow-scrolling: touch;
+  }
+  #add-new,
+  #tool .primary {
+    min-height: 36px;
+  }
+  .terminal-titlebar {
+    flex-wrap: nowrap;
+  }
+  .terminal-title {
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+    min-width: 0;
+  }
+  .copy-button {
+    flex: 0 0 auto;
+    margin-left: auto;
   }
 }

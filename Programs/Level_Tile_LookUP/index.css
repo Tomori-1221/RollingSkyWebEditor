@@ -128,7 +128,11 @@
 #resultState[data-state="empty"] { color: var(--ink-3); }
 
 @media (max-width: 640px) {
-  .result-body { gap: 16px; }
-  .input-lg { width: 100%; }
+  .result-body { gap: 14px; }
+  .input-lg { width: 100%; font-size: 24px; }
   .lookup-input-row { gap: 8px; }
+  .lookup-slug { font-size: 12px; }
+  .tile-info { line-height: 1.8; }
+  .tile-info c-lb { min-width: 64px; font-size: 10.5px; }
+  .geo-wrap { padding: 14px 16px 16px; }
 }

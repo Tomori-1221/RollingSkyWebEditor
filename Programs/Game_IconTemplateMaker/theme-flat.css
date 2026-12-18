@@ -208,3 +208,36 @@ tbody td,
         align-items: flex-start;
     }
 }
+
+
+/* 手机竖屏：紧凑内边距，页头操作按钮加大点按区域 */
+@media (max-width: 560px) {
+    .icon-page {
+        padding: 16px 14px 20px;
+    }
+    .icon-page .page-head {
+        margin-bottom: 16px;
+        padding-bottom: 16px;
+    }
+    .icon-head-actions {
+        width: 100%;
+        gap: 10px;
+    }
+    .icon-head-actions .btn {
+        height: 40px;
+        flex: 1 1 auto;
+    }
+    .preview-pane {
+        padding: 12px;
+    }
+    .panel {
+        padding: 4px 14px 40px;
+    }
+    .card {
+        margin: 0 -14px;
+        padding: 16px 14px 18px;
+    }
+    .brand-copy h1 {
+        font-size: 12px;
+    }
+}

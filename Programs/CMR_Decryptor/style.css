@@ -465,3 +465,42 @@ html.dark-mode .icon-moon {
   .page-title { font-size: 22px; }
   .preview-toolbar, .image-toolbar { align-items: flex-start; }
 }
+
+
+/* 手机竖屏：分段控件占满一行，拖放区与按钮更易点按 */
+@media (max-width: 640px) {
+  .segmented-control {
+    display: flex;
+    width: 100%;
+    margin-bottom: 18px;
+  }
+  .segment {
+    flex: 1 1 0;
+    height: 38px;
+    padding: 0 10px;
+  }
+  .drop-zone {
+    min-height: 190px;
+    padding: 26px 16px;
+  }
+  .button {
+    min-height: 40px;
+    height: auto;
+    padding: 8px 14px;
+  }
+  .preview-info {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .preview-info span + span {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .preview-image-container,
+  .canvas-container {
+    padding: 14px;
+  }
+  .dimension-option {
+    height: 36px;
+  }
+}
