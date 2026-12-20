@@ -1,5 +1,5 @@
 console.log('== Hey... Whats up? ==')
-// 色块里的文字颜色按底色亮度自动选深/浅，保证深浅主题下都能读
+
 function tuneSwatchText() {
 document.querySelectorAll('tbody td[style*="background-color"]').forEach((td) => {
   const rgb = getComputedStyle(td).backgroundColor.match(/\d+/g);

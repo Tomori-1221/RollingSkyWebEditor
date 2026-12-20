@@ -1,4 +1,4 @@
-// 仅保留主题生成器需要的主题名称（由 rsdata.js 提取，117 项）
+
 var themesdata = {
   themename: [
   "No Theme",

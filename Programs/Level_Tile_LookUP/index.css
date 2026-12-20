@@ -1,13 +1,13 @@
-/* ==========================================================
-   Tile 查询 — 平面化样式（依赖 ../flat.css 的设计变量）
-   ========================================================== */
+
+
+
 
 .topbar-links a.is-current {
   color: var(--ink);
   background: var(--surface-alt);
 }
 
-/* 主体容器 */
+ 
 .page { max-width: 920px; }
 
 .lookup-panel { margin-bottom: 24px; }
@@ -55,7 +55,7 @@
   line-height: 1.6;
 }
 
-/* 结果区 */
+ 
 .result-panel { margin-bottom: 24px; }
 
 .result-body {
@@ -67,7 +67,7 @@
 }
 
 .tile-preview {
-  /* tile 贴图按 64px 网格定位，元素必须是 64px 才能只显示单个 tile */
+   
   width: 64px;
   height: 64px;
   zoom: 1.5;
@@ -98,7 +98,7 @@
   color: var(--ink-3);
 }
 
-/* GeoBuffer 调试区 */
+ 
 .geo-wrap {
   border-top: 1px solid var(--line);
   padding: 18px 20px 20px;

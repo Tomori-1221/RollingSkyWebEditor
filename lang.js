@@ -1,4 +1,4 @@
-/* 极简本地化兼容层（原项目引用的 lang.js 已缺失，这里保留编辑器所需的 Lang 接口） */
+ 
 var Lang = {
   lang: "zh-CN",
   events: {},

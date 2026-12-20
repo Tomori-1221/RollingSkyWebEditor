@@ -71,11 +71,11 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.0.0/crypto-js.min.js"></script>
   <script>
-    /* Rolling Sky 关卡数据加解密
-       与编辑器里的 LevelEncryptor 完全一致：
-       TripleDES / CBC，key = "20150528"，iv = "12345678"（8 字节 key，等价 DES-CBC）
-       原先的按钮只写了 onclick="encrypt()"，但页面里从来没有定义过这两个函数，
-       所以点了没反应。 */
+    
+
+
+
+
     (function () {
       var KEY = null;
       var IV = null;
@@ -154,7 +154,7 @@
         show(result, "level-decrypted.txt");
       };
 
-      // 结果框里点一下就能全选，方便手动复制
+      
       if (output) {
         output.addEventListener("click", function () {
           output.select();

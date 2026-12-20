@@ -45,7 +45,7 @@ setInterval(function () {
         : (a.children[2].value = "0");
 });
 function update() {
-  // 1) 归一化每个场景的行号 / 主题 ID，并刷新主题名
+  
   var scenes = [];
   for (var i = 0; i < list.children.length; i++) {
     var li = list.children[i];
@@ -69,17 +69,17 @@ function update() {
     scenes.push({ pos: posVal, id: idVal, flags: flags });
   }
 
-  // 2) 生成代码文本
+  
   var output = [];
   if (isrsuMode()) {
-    // RSU 模式：一行一个 Theme，带全部 14 个开关
+    
     for (var a = 0; a < scenes.length; a++) {
       var sc = scenes[a];
       if (sc.id < 1) continue;
       output.push("new LevelDesigner.Theme(" + sc.pos + ", " + sc.id + ", 1f, " + sc.flags.join(", ") + ");");
     }
   } else {
-    // WorldTheme 模式：按需裁剪末尾的 false 参数
+    
     var lines = [];
     for (var b = 0; b < scenes.length; b++) {
       var s2 = scenes[b];
@@ -102,7 +102,7 @@ function update() {
   }
 }
 
-// 从末尾开始去掉多余的 false，保持 C# 可选参数默认行为
+
 function trimTrailingFalse(flags) {
   var end = flags.length;
   while (end > 0 && flags[end - 1] === false) end--;
@@ -115,7 +115,7 @@ function isrsuMode() {
 }
 
 
-// ---------- C# 语法高亮（单遍扫描，字符串/注释内部的数字不会被误着色） ----------
+
 var CS_KEYWORDS = new Set([
   "new","class","struct","namespace","using","public","private","protected","internal",
   "static","readonly","const","void","return","var","true","false","null","this","base",
@@ -166,10 +166,10 @@ function syntaxHighlight(code) {
   return out;
 }
 
-// 复制代码函数
+
 function copyCode() {
   const content = document.getElementById("content");
-  // 获取纯文本内容（去除HTML标签）
+  
   const textContent = content.innerText;
   
   if (!textContent || textContent.trim() === "") {
@@ -177,7 +177,7 @@ function copyCode() {
   }
   
   navigator.clipboard.writeText(textContent).then(() => {
-    // 显示复制成功反馈
+    
     const button = document.querySelector('.copy-button');
     const originalHTML = button.innerHTML;
     

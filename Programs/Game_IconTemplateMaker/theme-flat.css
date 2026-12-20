@@ -1,8 +1,8 @@
-/* ============================================================
-   把图标编辑器接到站点设计系统上
-   1) styles.css 的 --* 变量已重命名为 --app-*，这里映射到 flat.css 令牌
-   2) 只覆盖布局与少量外观，深浅主题自动跟随
-   ============================================================ */
+
+
+
+
+
 
 :root {
     --app-paper: var(--bg);
@@ -19,7 +19,7 @@
     --app-accent-weak: var(--accent-soft);
 }
 
-/* Allo 只有 Bold 一个字重，标题层级的强化改用字号与字距 */
+ 
 body,
 button,
 input,
@@ -139,7 +139,7 @@ body {
     border-radius: 99px;
 }
 
-/* 表单控件跟随主题 */
+ 
 .field input[type="text"] {
     background: var(--field, var(--surface));
     border: 1px solid var(--line-2);
@@ -210,7 +210,7 @@ tbody td,
 }
 
 
-/* 手机竖屏：紧凑内边距，页头操作按钮加大点按区域 */
+ 
 @media (max-width: 560px) {
     .icon-page {
         padding: 16px 14px 20px;

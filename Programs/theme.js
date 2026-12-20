@@ -1,4 +1,4 @@
-/* 全站深浅色切换：读取 localStorage.theme，切换 <html data-theme="light"> */
+ 
 (function () {
   var KEY = "theme";
   var root = document.documentElement;
@@ -61,7 +61,7 @@
     paint();
   }
 
-  /* 尽早应用主题，避免首屏闪一下浅色 */
+   
   try {
     if (localStorage.getItem(KEY) === "light") root.setAttribute("data-theme", "light");
   } catch (e) {}

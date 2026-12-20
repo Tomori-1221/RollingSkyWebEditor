@@ -1,5 +1,5 @@
-/* ---------- 站点字体 ----------
-   编辑器不加载 Programs/flat.css，这里单独定义一次 */
+
+
 @font-face {
     font-family: "Allo";
     src: url("../../Assets/font/Allo-Bold.otf") format("opentype");
@@ -8,10 +8,10 @@
     font-display: swap;
 }
 
-/* ============================================================
-   平面化覆盖层 —— 去掉窗口化外观（阴影/毛玻璃/渐变/红绿灯/大圆角）
-   仅覆盖外观，不改动布局与交互依赖的尺寸、定位与 DOM 结构。
-   ============================================================ */
+
+
+
+
 
 html,
 body {
@@ -23,10 +23,10 @@ body {
     letter-spacing: 0.01em;
 }
 
-/* ---------- Safari 兜底 ----------
-   1) 任何残留的 backdrop-filter 都会让 Safari 每帧重新做一次模糊采样；
-   2) scroll-behavior 保持 auto，避免 programmatic 滚动在大关卡（7 万 px）上变成动画；
-   3) 关掉滚动锚定，避免给 tile 改 class 时 Safari 调整滚动位置。 */
+
+
+
+
 * {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -41,9 +41,9 @@ body {
     overflow-anchor: none;
 }
 
-/* ---------- 顶栏菜单 ----------
-   菜单的层级必须高于地编栏（#selmenu z-index:64），
-   否则「地编栏在左侧」时，文件/编辑/关卡的下拉会被整块盖住 */
+
+
+
 .header {
     position: fixed !important;
     top: 0 !important;
@@ -113,7 +113,7 @@ c-keybind {
     font-size: 11px;
 }
 
-/* ---------- 底部悬浮开关条 ---------- */
+ 
 .checkcontainer {
     background: var(--flat-surface) !important;
     color: var(--flat-ink) !important;
@@ -146,7 +146,7 @@ c-keybind {
 .checksubcontainer input[type="checkbox"]:checked { background: var(--flat-accent) !important; }
 .checksubcontainer input[type="checkbox"]:checked::before { left: 16px !important; }
 
-/* ---------- 底部 Tile 选择区 ---------- */
+ 
 #selmenu {
     background: var(--flat-surface) !important;
     border-top: 1px solid var(--flat-line-2) !important;
@@ -165,7 +165,7 @@ c-keybind {
     text-transform: uppercase;
 }
 
-/* ---------- 开始面板（原 macOS 窗口） ---------- */
+ 
 #startmenu {
     top: 56px !important;
     transform: translateX(-50%) !important;
@@ -316,7 +316,7 @@ c-keybind {
     color: #fff !important;
 }
 
-/* ---------- 导出页（整页铺满，不再是浮动卡片） ---------- */
+ 
 #exportmenu {
     position: fixed !important;
     inset: 0 !important;
@@ -352,7 +352,7 @@ c-keybind {
     box-shadow: none !important;
 }
 
-/* 标题已经在顶部条里显示，正文里不再重复 */
+ 
 #exportmenu .exportmenu-content > h1 {
     display: none !important;
 }
@@ -401,7 +401,7 @@ c-keybind {
     padding: 0 18px !important;
 }
 
-/* 原 macOS 标题栏：只保留一个关闭按钮，浮在面板右上角 */
+ 
 .exportmenu-titlebar {
     display: flex !important;
     align-items: center !important;
@@ -517,7 +517,7 @@ c-keybind {
     outline-offset: -2px;
 }
 
-/* ---------- Display Options ---------- */
+ 
 #displayOptions { background: rgba(20, 23, 28, 0.32) !important; }
 
 #displayOptions .options {
@@ -530,7 +530,7 @@ c-keybind {
 
 #displayOptions h2 { font-size: 15px; color: var(--flat-ink); }
 
-/* ---------- 其它弹层 ---------- */
+ 
 #askrandom > .subcontainer {
     background: var(--flat-surface) !important;
     border: 1px solid var(--flat-line-2) !important;
@@ -594,16 +594,16 @@ c-keybind {
 
 #tprev {
     pointer-events: none !important;
-    /* 跟随鼠标的预览改为 transform 定位（见 analytics.js Cd） */
+     
     left: 0 !important;
     top: 0 !important;
     right: auto !important;
     will-change: transform;
-    /* 必须低于导出面板(32768)等弹层，否则预览小方块会飘在弹窗上面 */
+     
     z-index: 400 !important;
 }
 
-/* 笔刷选择框 */
+ 
 .brushes + .brushcontainer {
     background: var(--flat-surface) !important;
     border: 1px solid var(--flat-line-2) !important;
@@ -617,10 +617,10 @@ c-keybind {
     opacity: 1 !important;
 }
 
-/* ---------- 画布网格 ---------- */
+ 
 
-/* 空 tile 完全不绘制：网格线统一画在 #canvas 背景上。
-   原样式给 6000 个 tile 各画一层半透明底 + outline，Safari 每次滚动都要重绘这些像素。 */
+
+
 #canvas > c-tile {
     width: 64px !important;
     height: 64px !important;
@@ -629,12 +629,12 @@ c-keybind {
     background-color: transparent !important;
     transition: none !important;
     will-change: auto !important;
-    /* 关键：index.css 给每个 c-tile 加了 translateZ(0)+will-change，
-       6000 个 tile = 6000 个合成层，合成器每帧要遍历全部图层（实测 ~20ms/帧） */
+    
+
     transform: none !important;
 }
 
-/* 只有真正放了地编的格子才绘制边框与底色 */
+ 
 #canvas > c-tile:not([class="0"]) {
     outline: 1px solid var(--flat-line-2) !important;
     background-color: var(--flat-surface) !important;
@@ -651,14 +651,14 @@ c-tile:active {
     transform: none !important;
 }
 
-/* 放置/擦除动画期间允许单块 tile 提升为图层（只持续 0.25s） */
+ 
 c-tile.pop-in,
 c-tile.pop-out {
     transform: translateZ(0) !important;
 }
 
 #canvas {
-    /* flex → grid：Safari 排 6000 个 flex item 比 grid 慢一个量级 */
+     
     display: grid !important;
     grid-template-columns: repeat(5, 64px);
     grid-auto-rows: 64px;
@@ -672,28 +672,28 @@ c-tile.pop-out {
         linear-gradient(to bottom, var(--flat-grid) 1px, transparent 1px);
     background-size: 64px 64px;
     background-position: 0 0;
-    /* 3D 上下文会让每个 tile 单独成为合成层（6000 层），是卡顿主因 */
+     
     perspective: none !important;
     transform-style: flat !important;
 }
 
 #selmenu {
-    /* 调色板内部滚动：把重绘范围限制在这一条里 */
+     
     contain: layout style;
 }
 
-/* ---------- 画布区域背景 ---------- */
+ 
 #canvas::before { opacity: 1; }
 
-/* ---------- 滚动条 ---------- */
+ 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--flat-bg); }
 ::-webkit-scrollbar-thumb { background: var(--flat-line-2); border-radius: 0; }
 ::-webkit-scrollbar-thumb:hover { background: var(--flat-ink-3); }
 
-/* ============================================================
-   开始页 = 普通整页（彻底去掉窗口/对话框观感）
-   ============================================================ */
+
+
+
 
 #startmenu {
     box-sizing: border-box !important;
@@ -717,9 +717,9 @@ c-tile.pop-out {
     z-index: 2 !important;
 }
 
-/* 进入编辑器后 analytics.js 会给 #startmenu 写 display:none，
-   但上面的 display:block!important 会把它顶回来，导致开始页一直留在文档里
-   （导出遮罩后面会透出半截文字）。这里让 inline 的 none 生效。 */
+
+
+
 #startmenu[style*="none"] {
     display: none !important;
 }
@@ -845,9 +845,9 @@ c-tile.pop-out {
     filter: brightness(0.94);
 }
 
-/* ============================================================
-   编辑区：底部调色板与工具条 = 通栏面板（去掉悬浮胶囊）
-   ============================================================ */
+
+
+
 
 #selmenu {
     height: 256px !important;
@@ -891,7 +891,7 @@ c-tile.pop-out {
     overflow: visible !important;
 }
 
-/* 地编栏位置切换（右下角的小分段控件） */
+ 
 .palfrom {
     margin-left: auto;
     display: flex;
@@ -972,7 +972,7 @@ c-tile.pop-out {
     left: 16px !important;
 }
 
-/* 笔刷弹出块：从底部通栏向上弹出，横排、贴右，不再被 overflow 裁掉 */
+ 
 .brushes + .brushcontainer,
 .checkcontainer .brushcontainer {
     background: var(--flat-surface) !important;
@@ -1003,23 +1003,23 @@ c-tile.pop-out {
     box-shadow: inset 0 0 0 99px var(--flat-accent-soft) !important;
 }
 
-/* Tile 预览幽灵（跟随鼠标）——不要挡住点击 */
+ 
 #tprev {
     pointer-events: none !important;
-    /* 跟随鼠标的预览改为 transform 定位（见 analytics.js Cd） */
+     
     left: 0 !important;
     top: 0 !important;
     right: auto !important;
     will-change: transform;
 }
 
-/* 画布下方留白，避免被调色板压住 */
+ 
 #canvas {
     margin-bottom: 300px;
 }
 
-/* 关键性能：底部调色板/菜单原来整块做 backdrop-filter 模糊，
-   滚动时每帧都要重新合成整条 100% 宽的面板，是卡顿主因之一 */
+
+
 #selmenu,
 #exportmenu,
 .checkcontainer,
@@ -1036,13 +1036,13 @@ c-tile.pop-out {
 }
 
 
-/* ============================================================
-   地编栏位置：底部（默认）/ 右侧 / 左侧
-   由 document.body[data-palette] 控制，切换在 analytics.js 的
-   setupPalettePosition() 里做，选择存 localStorage: editorPalettePos
-   ============================================================ */
 
-/* ---- 右侧 ---- */
+
+
+
+
+
+ 
 body[data-palette="right"] #selmenu {
     top: 53px !important;
     bottom: 0 !important;
@@ -1094,7 +1094,7 @@ body[data-palette="right"] .checkcontainer {
     border-left: 0 !important;
 }
 
-/* ---- 左侧 ---- */
+ 
 body[data-palette="left"] #selmenu {
     top: 53px !important;
     bottom: 0 !important;
@@ -1145,7 +1145,7 @@ body[data-palette="left"] .checkcontainer {
     width: auto !important;
 }
 
-/* 小屏幕上侧栏收窄，避免把画布挤没 */
+ 
 @media (max-width: 900px) {
     body[data-palette="right"] #selmenu,
     body[data-palette="left"] #selmenu {
@@ -1158,12 +1158,12 @@ body[data-palette="left"] .checkcontainer {
 }
 
 
-/* ============================================================
-   笔刷托盘：常驻悬浮，不再用开关控制
-   底部地编 → 右下角、地编栏上方
-   左侧地编 → 贴着地编栏右缘、靠下
-   右侧地编 → 贴着地编栏左缘、靠下
-   ============================================================ */
+
+
+
+
+
+
 
 .checkcontainer .brushcontainer {
     position: fixed;
@@ -1181,7 +1181,7 @@ body[data-palette="left"] .checkcontainer {
     box-shadow: 0 12px 24px -18px rgba(20, 23, 28, 0.5) !important;
     -webkit-box-shadow: 0 12px 24px -18px rgba(20, 23, 28, 0.5) !important;
     transition: none !important;
-    /* 默认（底部地编）：地编栏右上方 */
+     
     right: 24px !important;
     left: auto !important;
     bottom: calc(256px + 40px + 10px) !important;
@@ -1200,20 +1200,20 @@ body[data-palette="left"] .checkcontainer {
     transform: none !important;
 }
 
-/* 选中态：蓝色描边 + 淡蓝底，图标保持可见
-   （原来用 inset 阴影铺满整块，直接把图标糊掉了；
-   也不能再留 index.css 里的 sepia/hue-rotate 滤镜，它会把底色染成粉红） */
+
+
+
 .checkcontainer .brushcontainer c-sel.selected {
     outline: 0 !important;
     border-radius: 13px !important;
 }
 
-/* 吸管按钮的底色就是取到的颜色，不能覆盖 */
+ 
 .checkcontainer .brushcontainer c-sel.selected {
     background-color: var(--flat-accent) !important;
 }
 
-/* 左侧地编：竖直托盘贴左侧地编栏的右缘，靠下 */
+ 
 body[data-palette="left"] .checkcontainer .brushcontainer {
     left: 600px !important;
     right: auto !important;
@@ -1221,7 +1221,7 @@ body[data-palette="left"] .checkcontainer .brushcontainer {
     flex-direction: column !important;
 }
 
-/* 右侧地编：竖直托盘贴右侧地编栏的左缘，靠下 */
+ 
 body[data-palette="right"] .checkcontainer .brushcontainer {
     right: 600px !important;
     left: auto !important;
@@ -1239,13 +1239,13 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
 }
 
 
-/* ============================================================
-   输入地编值弹层（原「随机笔刷」位置）
-   ============================================================ */
+
+
+
 #asktile {
     position: fixed;
     inset: 0;
-    z-index: 60001; /* 高于 #tprev(60000) 与工具条 */
+    z-index: 60001;  
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1311,7 +1311,7 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
     -moz-appearance: textfield;
 }
 
-/* 去掉原生数字微调箭头 */
+ 
 #asktilein::-webkit-outer-spin-button,
 #asktilein::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -1370,22 +1370,22 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
     color: #fff !important;
 }
 
-/* index.css 给这些按钮加了 hue-rotate 滤镜：会把浅灰底染成橙粉，
-   而且让图标变色。这里统一去掉，颜色交给自己的配色。 */
+
+
 .brushcontainer c-sel,
 .brushcontainer c-sel:hover,
 .brushcontainer c-sel.selected {
     filter: none !important;
 }
 
-/* 图标是浅色 PNG（原本给深色主题画的），放在浅底上看不见。
-   给它一块深色底片即可，既不能用 filter —— filter 会把元素自己的
-   outline 一起染色（蓝色描边被染成黑色）。 */
+
+
+
 .brushcontainer c-sel:not(.rnd) {
     background-color: #3b424d !important;
 }
 
-/* 第二个笔刷按钮改成「输入地编值」：用 # 号表示手输 */
+ 
 .brushcontainer c-sel.rnd {
     background-image: none !important;
     background-color: #3b424d !important;
@@ -1410,8 +1410,8 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
 }
 
 
-/* 弹层打开时彻底隐藏鼠标跟随的预览幽灵，
-   避免它从弹窗边缘“漏”出来（导出面板 / 输入地编 / 物件统计） */
+
+
 body:has(#exportmenu[style*="block"]) #tprev,
 body:has(#asktile[style*="flex"]) #tprev,
 body:has(#obstaclecount[style*="block"]) #tprev,
@@ -1420,11 +1420,11 @@ body:has(#displayOptions[style*="block"]) #tprev {
 }
 
 
-/* 导出面板：补一层遮罩，避免背景里的关卡地图抢视线 */
+ 
 #exportscrim {
     position: fixed;
     inset: 0;
-    z-index: 32767; /* 紧贴面板(32768)下面 */
+    z-index: 32767;  
     display: none;
     background: rgba(18, 21, 26, 0.42);
 }
@@ -1433,35 +1433,35 @@ body:has(#exportmenu[style*="block"]) #exportscrim {
     display: block;
 }
 
-/* 导出时锁滚动：否则右侧滚动条会把遮罩切掉 10px */
+ 
 body:has(#exportmenu[style*="block"]) {
     overflow: hidden !important;
 }
 
-/* 关卡网格整块藏掉：导出时背景不该出现任何地图内容 */
+ 
 body:has(#exportmenu[style*="block"]) #canvas {
     visibility: hidden !important;
 }
 
-/* 工具栏也一起藏掉，遮罩后面只剩空背景，不抢视线 */
+ 
 body:has(#exportmenu[style*="block"]) .checkcontainer {
     display: none !important;
 }
 
-/* 面板内容超高时自己滚，不要顶出视口 */
+ 
 #exportmenu {
     overflow-y: auto !important;
 }
 
-/* 打开导出面板时地编栏已隐藏，别让它的 padding 把画布推偏 */
+ 
 body:has(#exportmenu[style*="block"]) #level {
     padding-left: 0 !important;
     padding-right: 0 !important;
 }
 
-/* ============================================================
-   笔刷托盘 = iOS 26 风格悬浮玻璃条
-   ============================================================ */
+
+
+
 
 .checkcontainer .brushcontainer {
     padding: 7px !important;
@@ -1481,7 +1481,7 @@ body:has(#exportmenu[style*="block"]) #level {
         inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
 }
 
-/* 每个按钮统一成 46×46 的圆角玻璃片 */
+ 
 .checkcontainer .brushcontainer c-sel {
     width: 46px !important;
     height: 46px !important;
@@ -1499,7 +1499,7 @@ body:has(#exportmenu[style*="block"]) #level {
     transform: none !important;
 }
 
-/* 图标比例统一（原图大小不一，对齐会歪） */
+ 
 .checkcontainer .brushcontainer c-sel,
 .checkcontainer .brushcontainer c-sel[class="0"] {
     background-size: 56% auto !important;
@@ -1509,7 +1509,7 @@ body:has(#exportmenu[style*="block"]) #level {
     background-size: 56% auto !important;
 }
 
-/* START / END 的 PNG 自带文字，缩到 76% 让笔刷本体和别的图标一样大 */
+ 
 .checkcontainer .brushcontainer c-sel.georepl,
 .checkcontainer .brushcontainer c-sel.georeplAlt {
     background-size: 74% auto !important;
@@ -1530,16 +1530,16 @@ body:has(#exportmenu[style*="block"]) #level {
         inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
 }
 
-/* “#” 字符按钮 */
+ 
 .checkcontainer .brushcontainer c-sel.rnd::before {
     font-size: 20px !important;
     line-height: 1 !important;
 }
 
-/* ---------- 笔刷图标归一化 ----------
-   原始 PNG 各自构图不同（64 与 128、START/END 文字烧在图里），
-   按百分比缩放必然对不齐。这里换成统一重制过的图标
-   （brushicon_*.png：裁掉文字、等比缩放到 48/64 画布居中） */
+
+
+
+
 .checkcontainer .brushcontainer c-sel {
     position: relative !important;
     overflow: hidden !important;
@@ -1566,7 +1566,7 @@ body:has(#exportmenu[style*="block"]) #level {
     background-position: center 34% !important;
 }
 
-/* START / END 文字改由 CSS 统一排版，不再受图片内文字影响 */
+ 
 .checkcontainer .brushcontainer c-sel.georepl::before,
 .checkcontainer .brushcontainer c-sel.georeplAlt::before {
     content: "START";
@@ -1586,32 +1586,32 @@ body:has(#exportmenu[style*="block"]) #level {
 }
 
 
-/* ---------- 托盘取值兜底 ---------- */
+ 
 .checkcontainer .brushcontainer c-sel {
-    margin: 0 !important;          /* .georepl / .georeplAlt 自带 10pt margin-bottom */
+    margin: 0 !important;           
     border-radius: 13px !important;
     gap: 0 !important;
 }
 
-/* 橡皮的 class 会从 "0" 变成 "0 selected"，用 ~= 做词匹配，选中后图标还在 */
+ 
 .checkcontainer .brushcontainer c-sel[class~="0"] {
     background-image: url(brushicon_eraser.png) !important;
 }
 
-/* 侧栏竖排同样保持 7px 间距 */
+ 
 body[data-palette="left"] .checkcontainer .brushcontainer,
 body[data-palette="right"] .checkcontainer .brushcontainer {
     gap: 7px !important;
 }
 
-/* 选中态：圆角实心块 + 图标保持可见 */
+ 
 .checkcontainer .brushcontainer c-sel.selected {
     border-radius: 13px !important;
     background-color: var(--flat-accent-fill, #3f6fe0) !important;
 }
 
-/* 行号（每 5 格一个）原本用 --mainbg 画了一条浅色渐变小标签，
-   深色主题下变成白底白字。改成透明底 + 次级文字色。 */
+
+
 #canvas c-tile:nth-child(5n+1)::after {
     background: none !important;
     color: var(--flat-ink-3) !important;
@@ -1620,7 +1620,7 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
 }
 
 
-/* ---------- 深色主题细节 ---------- */
+ 
 #startmenu input::placeholder,
 #asktile input::placeholder,
 #exportmenu input::placeholder,
@@ -1647,16 +1647,16 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
     background: var(--flat-line) !important;
 }
 
-/* 面板在深底上需要更明显的边界 */
+ 
 #exportmenu,
 #asktile .asktile-card {
     border: 1px solid var(--flat-line-2) !important;
     box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7) !important;
 }
 
-/* ============================================================
-   深浅色切换按钮
-   ============================================================ */
+
+
+
 .startmenu-theme,
 .toolbar-theme {
     width: 28px;
@@ -1701,7 +1701,7 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
     flex: 0 0 auto;
 }
 
-/* 浅色主题下，玻璃笔刷条与按钮片换回浅色配方 */
+ 
 html[data-theme="light"] .checkcontainer .brushcontainer {
     background: rgba(242, 239, 233, 0.94) !important;
     border-color: var(--flat-line-2) !important;
@@ -1724,9 +1724,9 @@ html[data-theme="light"] .checkcontainer .brushcontainer c-sel.selected {
 }
 
 
-/* ---------- 全站字体 ----------
-   Allo 只有 Bold 一个字重；等宽区域（导出数据、地编文件）保留等宽，
-   否则一屏数字对不齐反而难读。 */
+
+
+
 body,
 #startmenu,
 .startmenu-content,
@@ -1760,7 +1760,7 @@ pre {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
 }
 
-/* ---------- 导出页：GeoBuffers 区块 ---------- */
+ 
 #exportmenu .geo-desc {
     color: var(--flat-ink-2);
     font-size: 12.5px;
@@ -1814,7 +1814,7 @@ pre {
     color: #e07a72;
 }
 
-/* ---------- 编辑器轻提示 ---------- */
+ 
 #editor-toast {
     position: fixed;
     left: 50%;
@@ -1837,7 +1837,7 @@ pre {
     transform: translate(-50%, 0);
 }
 
-/* ---------- 可折叠地编分组 ---------- */
+ 
 #selmenuContent .tileGroup .tileGroupTitle {
     cursor: pointer;
     user-select: none;
@@ -1859,9 +1859,9 @@ pre {
     display: none !important;
 }
 
-/* ============================================================
-   手机竖屏适配
-   ============================================================ */
+
+
+
 @media (max-width: 760px) {
     html, body {
         max-width: 100%;
@@ -1874,7 +1874,7 @@ pre {
     #startmenu .startmenu-content h1 {
         font-size: 26px !important;
     }
-    /* 手机上没有“左侧 / 右侧地编栏”的可用空间，统一强制为底部地编栏 */
+     
     body[data-palette="right"] #selmenu,
     body[data-palette="left"] #selmenu,
     body[data-palette] #selmenu {
@@ -1946,7 +1946,7 @@ pre {
         flex-direction: row !important;
     }
 
-    /* 手机上隐藏地编栏位置切换，主题按钮靠右 */
+     
     .palfrom {
         display: none !important;
     }

@@ -1,4 +1,4 @@
-/* 主题生成器 — 平面风格 */
+ 
 
 .theme-layout {
   display: grid;
@@ -24,7 +24,7 @@
   white-space: nowrap;
 }
 
-/* 场景条目：保持 h2 / input / input / form / 3 buttons 的直接子元素顺序 */
+ 
 #list {
   list-style: none;
   margin: 0;
@@ -169,7 +169,7 @@
   text-decoration: none;
 }
 
-/* 代码区 */
+ 
 .theme-side {
   position: sticky;
   top: 72px;
@@ -187,7 +187,7 @@
   letter-spacing: 0.04em;
 }
 
-/* C# 语法高亮配色（深色主题） */
+ 
 .code-body .tok-kw { color: #8fb0ff; }
 .code-body .tok-type { color: #6fd3c2; }
 .code-body .tok-num { color: #e6bd7c; }
@@ -195,7 +195,7 @@
 .code-body .tok-com { color: #7d8797; font-style: italic; }
 .code-body .tok-punc { color: #a2acba; }
 
-/* 浅色主题：改用同一色系的深色版本，保证在暖底上的可读性 */
+ 
 html[data-theme="light"] .code-body .tok-kw { color: #2d4f9e; }
 html[data-theme="light"] .code-body .tok-type { color: #0f6b62; }
 html[data-theme="light"] .code-body .tok-num { color: #8a5200; }
@@ -236,10 +236,10 @@ html[data-theme="light"] .code-body .tok-punc { color: #55595f; }
 }
 
 
-/* 手机竖屏 */
+ 
 @media (max-width: 560px) {
   #list > li > input {
-    font-size: 16px; /* iOS 聚焦不放大 */
+    font-size: 16px;  
     padding: 9px 10px;
   }
   #list > li {

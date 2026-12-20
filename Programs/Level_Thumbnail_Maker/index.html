@@ -24,9 +24,9 @@
 
     <div class="page-head">
       <div>
-        <div class="eyebrow">1024 × 577 / PNG</div>
+        <div class="eyebrow" id="pageSize">1024 × 577 / PNG</div>
         <h1 class="page-title">关卡视频封面制作</h1>
-        <p class="page-sub">上传封面与背景图，调整名称、钻石与明度参数，实时预览并导出 PNG 或工程文件。</p>
+        <p class="page-sub">选择样式模板，上传封面与背景图，调整名称、皇冠、钻石、星级与背景明暗，实时预览并导出 PNG 或工程文件。</p>
       </div>
       <div class="page-actions">
         <span class="tag">实时预览</span>
@@ -41,92 +41,283 @@
             <span class="hint mono">PARAMETERS</span>
           </div>
           <div class="panel-body form-grid">
-            <div class="form-group">
-              <label for="cover">上传关卡封面图片 (325×512 PNG/JPEG)</label>
+            <div class="form-group form-group-full">
+              <label>样式模板</label>
+              <div class="template-picker" role="radiogroup" aria-label="样式模板">
+                <label class="template-option">
+                  <input type="radio" name="template" value="classic" checked>
+                  <span class="template-card">
+                    <span class="template-thumb template-thumb-classic" aria-hidden="true"></span>
+                    <span class="template-info">
+                      <strong>经典横幅</strong>
+                      <em>1024 × 577 · 默认</em>
+                    </span>
+                  </span>
+                </label>
+                <label class="template-option">
+                  <input type="radio" name="template" value="card">
+                  <span class="template-card">
+                    <span class="template-thumb template-thumb-card" aria-hidden="true"></span>
+                    <span class="template-info">
+                      <strong>关卡卡片</strong>
+                      <em>1024 × 768 · 4:3</em>
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-section">封面</div>
+            <div class="form-group" data-template="both">
+              <label for="cover">上传关卡封面图片</label>
               <input id="cover" type="file" accept="image/png, image/jpeg">
             </div>
-
-            <div class="form-group">
-              <label for="background">上传关卡背景图片 (512×512 PNG/JPEG)</label>
-              <input id="background" type="file" accept="image/png, image/jpeg">
+            <div class="form-group" data-template="both">
+              <label for="coverradius">封面圆角</label>
+              <div class="range-row">
+                <input id="coverradius" type="range" min="0" max="80" step="1" value="0" class="slider" oninput="syncCoverOutputs()">
+                <output class="output-neutral" id="coverradiusValue">0px</output>
+              </div>
+            </div>
+            <div class="form-group" data-template="classic">
+              <label>镜像</label>
+              <div class="toggle-group">
+                <div class="toggle-switch" id="flipcanvasToggle" onclick="toggleCheckbox(this, 'flipcanvas')"></div>
+                <span class="toggle-label-text">水平翻转封面</span>
+              </div>
+              <input id="flipcanvas" type="checkbox" style="display:none;">
+            </div>
+            <div class="form-group" data-template="classic">
+              <label>New 角标</label>
+              <div class="toggle-group">
+                <div class="toggle-switch" id="newlabelToggle" onclick="toggleCheckbox(this, 'newlabel')"></div>
+                <span class="toggle-label-text">在封面上显示 New</span>
+              </div>
+              <input id="newlabel" type="checkbox" checked style="display:none;">
+            </div>
+            <div class="form-group" data-template="card">
+              <label>封面角标</label>
+              <div class="badge-buttons">
+                <button type="button" class="badge-btn" id="cardbadgeNew" onclick="setCardBadge('new')" aria-pressed="false">
+                  <img id="cardbadgeNewIcon" alt="New" src="">
+                  <span>New</span>
+                </button>
+                <button type="button" class="badge-btn" id="cardbadgeLove" onclick="setCardBadge('love')" aria-pressed="false">
+                  <img id="cardbadgeLoveIcon" alt="Love" src="">
+                  <span>Love</span>
+                </button>
+              </div>
             </div>
 
-            <div class="form-group">
+            <div class="form-section">背景</div>
+            <div class="form-group" data-template="both">
+              <label for="background">上传关卡背景图片</label>
+              <input id="background" type="file" accept="image/png, image/jpeg">
+            </div>
+            <div class="form-group" data-template="classic">
+              <label for="bgdarkness">背景图片明度</label>
+              <div class="range-row">
+                <input id="bgdarkness" type="range" min="15" max="75" value="40" class="slider" oninput="this.nextElementSibling.value = this.value">
+                <output class="output-neutral">40</output>
+              </div>
+            </div>
+            <div class="form-group" data-template="card">
+              <label for="cardbrightness">背景明暗度</label>
+              <div class="range-row">
+                <input id="cardbrightness" type="range" min="30" max="130" step="1" value="65" class="slider" oninput="syncCardOutputs()">
+                <output class="output-neutral" id="cardbrightnessValue">65%</output>
+              </div>
+            </div>
+            <div class="form-group" data-template="card">
+              <label for="cardblur">背景模糊程度</label>
+              <div class="range-row">
+                <input id="cardblur" type="range" min="0" max="40" step="1" value="20" class="slider" oninput="syncCardOutputs()">
+                <output class="output-neutral" id="cardblurValue">20px</output>
+              </div>
+            </div>
+            <div class="form-group" data-template="classic">
+              <label for="padHoriz">长宽比</label>
+              <div class="range-row">
+                <input id="padHoriz" type="range" min="0" max="256" value="0" class="slider" oninput="this.nextElementSibling.value = this.value">
+                <output class="output-neutral">0</output>
+              </div>
+            </div>
+
+            <div class="form-section" data-template="card">卡片</div>
+            <div class="form-group" data-template="card">
+              <label for="cardwidth">卡片宽度</label>
+              <div class="range-row">
+                <input id="cardwidth" type="range" min="220" max="380" step="1" value="322" class="slider" oninput="syncCardOutputs()">
+                <output class="output-neutral" id="cardwidthValue">322px</output>
+              </div>
+            </div>
+            <div class="form-group" data-template="card">
+              <label for="cardheight">卡片高度</label>
+              <div class="range-row">
+                <input id="cardheight" type="range" min="150" max="420" step="1" value="266" class="slider" oninput="syncCardOutputs()">
+                <output class="output-neutral" id="cardheightValue">266px</output>
+              </div>
+            </div>
+            <div class="form-group" data-template="card">
+              <label for="cardbgcolor">卡片背景色</label>
+              <input id="cardbgcolor" type="color" value="#357f86">
+            </div>
+            <div class="form-group" data-template="card">
+              <label for="carddividercolor">分割线颜色</label>
+              <input id="carddividercolor" type="color" value="#ffffff">
+            </div>
+
+            <div class="form-section">皇冠</div>
+            <div class="form-group" data-template="classic">
+              <label>显示皇冠</label>
+              <div class="toggle-group">
+                <div class="toggle-switch" id="crownToggle" onclick="toggleCrown(this)"></div>
+                <span class="toggle-label-text">在封面上显示皇冠</span>
+              </div>
+              <input type="radio" id="opt_crown_yes" name="opt_crown" value="true" style="display:none;">
+              <input type="radio" id="opt_crown_no" name="opt_crown" value="false" checked style="display:none;">
+            </div>
+            <div class="form-group" data-template="card">
+              <label>显示皇冠</label>
+              <div class="toggle-group">
+                <div class="toggle-switch" id="cardcrownToggle" onclick="toggleCheckbox(this, 'cardcrown')"></div>
+                <span class="toggle-label-text">在卡片中显示皇冠</span>
+              </div>
+              <input id="cardcrown" type="checkbox" style="display:none;">
+            </div>
+            <div class="form-group" data-template="card">
+              <label for="cardcrowncount">皇冠数量</label>
+              <input id="cardcrowncount" type="number" min="1" max="3" step="1" value="3">
+            </div>
+
+            <div class="form-section">关卡名称</div>
+            <div class="form-group" data-template="both">
               <label for="levelname">关卡名称</label>
               <input id="levelname" type="text" value="Level Name">
             </div>
-
-            <div class="form-group">
-              <label for="fontFamily">文字字体</label>
-              <select id="fontFamily"></select>
+            <div class="form-group" data-template="classic">
+              <label for="levelnamecolor">关卡名称颜色</label>
+              <input id="levelnamecolor" type="color" value="#ecb766">
             </div>
-
-            <div class="form-group">
-              <label for="fontUpload">上传本地字体 (.ttf / .otf / .woff / .woff2)</label>
-              <input id="fontUpload" type="file" accept=".ttf,.otf,.woff,.woff2,font/*">
-              <span class="hint font-picker-status" id="fontStatus"></span>
-            </div>
-
-            <div class="form-group">
-              <label for="levelnamesize">封面大小</label>
+            <div class="form-group" data-template="classic">
+              <label for="levelnamesize">关卡名称字号</label>
               <div class="range-row">
                 <input id="levelnamesize" type="range" min="25" max="150" value="100" class="slider" oninput="this.nextElementSibling.value = this.value + '%'">
                 <output>100%</output>
               </div>
             </div>
-
-            <div class="form-group">
-              <label>是否添加皇冠</label>
-              <div class="toggle-group">
-                <div class="toggle-switch" id="crownToggle" onclick="toggleCrown(this)"></div>
-                <span class="toggle-label-text">在封面上显示皇冠图标</span>
+            <div class="form-group" data-template="card">
+              <label for="cardtitlecolor">关卡名称颜色</label>
+              <input id="cardtitlecolor" type="color" value="#ffffff">
+            </div>
+            <div class="form-group" data-template="card">
+              <label for="cardtitlesize">关卡名称字号</label>
+              <div class="range-row">
+                <input id="cardtitlesize" type="range" min="30" max="250" step="1" value="100" class="slider" oninput="syncCardOutputs()">
+                <output class="output-neutral" id="cardtitlesizeValue">100%</output>
               </div>
-              <input type="radio" id="opt_crown_yes" name="opt_crown" value="true" style="display:none;">
-              <input type="radio" id="opt_crown_no" name="opt_crown" value="false" checked style="display:none;">
             </div>
 
-            <div class="form-group">
+            <div class="form-section" data-template="card">作者名称</div>
+            <div class="form-group" data-template="card">
+              <label for="cardauthor">作者名称</label>
+              <input id="cardauthor" type="text" value="Tomori1221_">
+            </div>
+            <div class="form-group" data-template="card">
+              <label for="cardauthorcolor">作者名称颜色</label>
+              <input id="cardauthorcolor" type="color" value="#ffffff">
+            </div>
+            <div class="form-group" data-template="card">
+              <label for="cardauthorsize">作者名称字号</label>
+              <div class="range-row">
+                <input id="cardauthorsize" type="range" min="30" max="250" step="1" value="129" class="slider" oninput="syncCardOutputs()">
+                <output class="output-neutral" id="cardauthorsizeValue">129%</output>
+              </div>
+            </div>
+
+            <div class="form-section">钻石</div>
+            <div class="form-group" data-template="classic">
               <label for="gems">钻石数量</label>
               <input id="gems" type="number" value="10">
             </div>
-
-            <div class="form-group color-group">
-              <label for="levelnamecolor">关卡名称的颜色</label>
-              <input id="levelnamecolor" type="color" value="#ecb766">
-            </div>
-
-            <div class="form-group color-group">
+            <div class="form-group" data-template="classic">
               <label for="levelgemscolor">钻石数量颜色</label>
               <input id="levelgemscolor" type="color" value="#75cfdc">
             </div>
+            <div class="form-group" data-template="card">
+              <label for="cardgems">钻石数量</label>
+              <input id="cardgems" type="number" min="0" max="999" step="1" value="20">
+            </div>
+            <div class="form-group" data-template="card">
+              <label for="cardgemscolor">钻石图标颜色</label>
+              <input id="cardgemscolor" type="color" value="#ffffff">
+            </div>
 
-            <div class="form-group color-group">
+            <div class="form-section" data-template="classic">百分比</div>
+            <div class="form-group" data-template="classic">
               <label for="levelpercentcolor">百分比颜色</label>
               <input id="levelpercentcolor" type="color" value="#f8b74f">
             </div>
-
-            <div class="form-group color-group">
-              <label for="levelpercentshadowcolor">百分比(阴影)颜色</label>
+            <div class="form-group" data-template="classic">
+              <label for="levelpercentshadowcolor">百分比阴影颜色</label>
               <input id="levelpercentshadowcolor" type="color" value="#0b878b">
             </div>
-
-            <div class="form-group">
-              <label for="lpscalpha">百分比(阴影)透明度</label>
+            <div class="form-group" data-template="classic">
+              <label for="lpscalpha">百分比阴影透明度</label>
               <div class="range-row">
                 <input id="lpscalpha" type="range" min="0" max="100" value="100" class="slider" oninput="this.nextElementSibling.value = this.value">
                 <output class="output-neutral">100</output>
               </div>
             </div>
 
-            <div class="form-group">
+            <div class="form-section" data-template="card">星级</div>
+            <div class="form-group" data-template="card">
+              <label for="cardstars">星级数量</label>
+              <div class="range-row">
+                <input id="cardstars" type="range" min="1" max="10" step="1" value="3" class="slider" oninput="syncCardOutputs()">
+                <output class="output-neutral" id="cardstarsValue">3 星</output>
+              </div>
+            </div>
+            <div class="form-group" data-template="card">
+              <label for="cardstarscolor">星级图标颜色</label>
+              <input id="cardstarscolor" type="color" value="#ffffff">
+            </div>
+
+            <div class="form-section" data-template="card">标签文字</div>
+            <div class="form-group" data-template="card">
+              <label for="cardlabelcolor">标签文字颜色</label>
+              <input id="cardlabelcolor" type="color" value="#ffffff">
+            </div>
+            <div class="form-group" data-template="card">
+              <label for="cardlabelsize">标签文字字号</label>
+              <div class="range-row">
+                <input id="cardlabelsize" type="range" min="30" max="250" step="1" value="129" class="slider" oninput="syncCardOutputs()">
+                <output class="output-neutral" id="cardlabelsizeValue">129%</output>
+              </div>
+            </div>
+
+            <div class="form-section" data-template="card">钻石数值文字</div>
+            <div class="form-group" data-template="card">
+              <label for="cardvaluecolor">钻石数值文字颜色</label>
+              <input id="cardvaluecolor" type="color" value="#ffffff">
+            </div>
+            <div class="form-group" data-template="card">
+              <label for="cardvaluesize">钻石数值字号</label>
+              <div class="range-row">
+                <input id="cardvaluesize" type="range" min="30" max="250" step="1" value="100" class="slider" oninput="syncCardOutputs()">
+                <output class="output-neutral" id="cardvaluesizeValue">100%</output>
+              </div>
+            </div>
+
+            <div class="form-section" data-template="classic">方块</div>
+            <div class="form-group" data-template="classic">
               <label for="topdarkness">顶部方块明度</label>
               <div class="range-row">
                 <input id="topdarkness" type="range" min="0" max="50" value="10" class="slider" oninput="this.nextElementSibling.value = this.value">
                 <output class="output-neutral">10</output>
               </div>
             </div>
-
-            <div class="form-group">
+            <div class="form-group" data-template="classic">
               <label for="botdarkness">底部方块明度</label>
               <div class="range-row">
                 <input id="botdarkness" type="range" min="15" max="75" value="20" class="slider" oninput="this.nextElementSibling.value = this.value">
@@ -134,38 +325,15 @@
               </div>
             </div>
 
-            <div class="form-group">
-              <label for="bgdarkness">背景图片明度</label>
-              <div class="range-row">
-                <input id="bgdarkness" type="range" min="15" max="75" value="40" class="slider" oninput="this.nextElementSibling.value = this.value">
-                <output class="output-neutral">40</output>
-              </div>
+            <div class="form-section">文字字体</div>
+            <div class="form-group" data-template="both">
+              <label for="fontFamily">字体</label>
+              <select id="fontFamily"></select>
             </div>
-
-            <div class="form-group">
-              <label for="padHoriz">长款比</label>
-              <div class="range-row">
-                <input id="padHoriz" type="range" min="0" max="256" value="0" class="slider" oninput="this.nextElementSibling.value = this.value">
-                <output class="output-neutral">0</output>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label>显示 "New" 按钮</label>
-              <div class="toggle-group">
-                <div class="toggle-switch" id="newlabelToggle" onclick="toggleCheckbox(this, 'newlabel')"></div>
-                <span class="toggle-label-text">在封面上显示 "New" 标签</span>
-              </div>
-              <input id="newlabel" type="checkbox" checked style="display:none;">
-            </div>
-
-            <div class="form-group">
-              <label>镜像</label>
-              <div class="toggle-group">
-                <div class="toggle-switch" id="flipcanvasToggle" onclick="toggleCheckbox(this, 'flipcanvas')"></div>
-                <span class="toggle-label-text">水平翻转封面预览</span>
-              </div>
-              <input id="flipcanvas" type="checkbox" style="display:none;">
+            <div class="form-group" data-template="both">
+              <label for="fontUpload">上传本地字体</label>
+              <input id="fontUpload" type="file" accept=".ttf,.otf,.woff,.woff2,font/*">
+              <span class="hint font-picker-status" id="fontStatus"></span>
             </div>
           </div>
         </section>
@@ -188,7 +356,7 @@
         <section class="panel">
           <div class="panel-head">
             <span class="panel-title">实时预览</span>
-            <span class="hint mono">1024 × 577</span>
+            <span class="hint mono" id="previewSize">1024 × 577</span>
           </div>
           <div class="canvas-frame">
             <canvas id="canvas" width="1024" height="577"></canvas>
@@ -212,6 +380,7 @@
   </main>
 
   <script src="../font-picker.js"></script>
+  <script src="card-assets.js"></script>
   <script src="global.js"></script>
   <script src="index.js"></script>
   <script>
@@ -230,6 +399,17 @@
         target.dispatchEvent(new Event('change'));
     }
 
+    window.syncCardOutputs = function () {
+        if (typeof window.__syncCardOutputs === 'function') window.__syncCardOutputs();
+    };
+
+    window.setCardBadge = function (kind) {
+        if (typeof window.__setCardBadge === 'function') window.__setCardBadge(kind);
+    };
+
+    window.syncCoverOutputs = function () {
+        if (typeof window.__syncCoverOutputs === 'function') window.__syncCoverOutputs();
+    };
     document.addEventListener('DOMContentLoaded', function() {
         if (document.getElementById('newlabel').checked) {
             document.getElementById('newlabelToggle').classList.add('active');

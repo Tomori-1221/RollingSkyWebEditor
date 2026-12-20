@@ -8,7 +8,7 @@ var maxtile = RollingSky.maxtile,
   levellengthinput = document.getElementById("length"),
   isUsingTempEraser = !1;
 
-// 底部 tile 面板：滚轮直接滚动面板，不把页面滚走
+
 (function setupSelmenuWheel() {
   var selmenu = document.getElementById("selmenu");
   if (!selmenu) return;
@@ -30,7 +30,7 @@ var maxtile = RollingSky.maxtile,
   );
 })();
 
-// 地编栏位置：底部（默认）/ 右侧 / 左侧。选择写入 localStorage: editorPalettePos
+
 (function setupPalettePosition() {
   var KEY = "editorPalettePos";
   var buttons = [].slice.call(document.querySelectorAll(".palfrom .palpos"));
@@ -125,7 +125,7 @@ function detectRightButton(e) {
 }
 (document.onmousemove = function (e) {
   (e = e || window.event),
-    // 只在按住左键时绘制；滚动页面时的 mousemove 不再触发 draw() 与随之而来的样式重算
+    
     (evt = e),
     1 == (e.buttons !== undefined ? e.buttons : e.which || e.button) && draw(e);
 }),
@@ -161,20 +161,20 @@ function loadtourl() {
 }
 var touchHasMoved = !1;
 
-// 统一的 Tile 动画触发函数
+
 function triggerTileAnimation(tile, oldId, newId) {
   if (oldId === newId) return;
 
-  // 原来用 `void tile.offsetWidth` 强制同步重排来重启动画：
-  // 在 6000 格的画布里，每画一格都要让 Safari 重算一遍整页样式，
-  // 拖动笔刷时就是「越画越卡」。改成 rAF + classList 切换，
-  // 并且只有当前没有在播放同一动画时才重新触发。
+  
+  
+  
+  
   requestAnimationFrame(function () {
     var nextClass = newId === "0" ? "pop-out" : "pop-in";
     var prevClass = newId === "0" ? "pop-in" : "pop-out";
 
     if (tile.classList.contains(prevClass)) tile.classList.remove(prevClass);
-    if (tile.classList.contains(nextClass)) return; // 正在播，别打断
+    if (tile.classList.contains(nextClass)) return; 
 
     tile.classList.add(nextClass);
     var handleAnimationEnd = function () {
@@ -185,10 +185,10 @@ function triggerTileAnimation(tile, oldId, newId) {
   });
 }
 
-// 橡皮擦动画触发函数
-// 注意：原来用 `void el.offsetWidth` 强制同步重排来重启 CSS 动画。
-// 在 6000 格的关卡里，每擦一格都让浏览器重算一次布局（Safari 上单次 10ms+），
-// 连续拖动时帧率直接塌掉。改成下一帧切换 class，不再读取布局。
+
+
+
+
 var eraserAnimFrame = 0;
 function triggerEraserAnimation() {
   if (eraserAnimFrame) return;
@@ -401,7 +401,7 @@ function draw(e) {
       "C-TILE" == e.target.tagName &&
       !iscolorpicking
     ) {
-      // 记录修改前的 Tile ID
+      
       var oldId = e.target.className.trim().split(" ")[0];
 
       if (isGeoStartBrush) {
@@ -454,11 +454,11 @@ function draw(e) {
         }
       }
 
-      // 使用统一的动画函数
+      
       var newId = e.target.className.trim().split(" ")[0];
       triggerTileAnimation(e.target, oldId, newId);
 
-      // 如果使用的是橡皮擦，触发动画
+      
       if (isUsingTempEraser || tileselectval === 0) {
         triggerEraserAnimation();
       }
@@ -571,10 +571,10 @@ function updaterandomizermobile(e) {
     e.className = l;
   }
 }
-// 调色板里的地编按 class 名定位。
-// 旧实现拼的是 `#selmenu > c-sel.\\3x y`，但调色板早就被分组成
-// #selmenu > #selmenuContent > .tileGroup > .tilesContainer > c-sel，
-// 选择器永远匹配不到，所以「查找 Tile」一直是空的。
+
+
+
+
 function findPaletteTileById(id) {
   var items = document.querySelectorAll("#selmenu c-sel"),
     want = String(id);
@@ -602,7 +602,7 @@ function scrollToTile(id) {
   }
   tile.scrollIntoView({ block: "nearest", inline: "nearest" });
   tile.classList.remove("focused");
-  // 不读 offsetWidth（会强制重排），下一帧再加 class 让动画重新触发
+  
   requestAnimationFrame(function () {
     tile.classList.add("focused");
   });
@@ -612,7 +612,7 @@ function scrollToTile(id) {
   return true;
 }
 
-// 轻量提示条（不打断操作，也不依赖 alert）
+
 function editorToast(message) {
   var el = document.getElementById("editor-toast");
   if (!el) {
@@ -627,7 +627,7 @@ function editorToast(message) {
     el.classList.remove("show");
   }, 2200);
 }
-// 「输入地编值」笔刷：点按钮 → 输入 ID → 之后在画布上点击/拖动就是摆这个地编
+
 (function setupTypedTileBrush() {
   var dialog = document.getElementById("asktile"),
     input = document.getElementById("asktilein"),
@@ -690,9 +690,9 @@ function editorToast(message) {
     if (e.target === dialog) close();
   });
 
-  // 笔刷只能单选：任何一个笔刷获得 .selected 时，自动摘掉其余的。
-  // 用 MutationObserver 而不是拦截点击 —— 原来是 mousedown 时选中的，
-  // 在 click 阶段清理会把刚选中的那个也清掉（START 点了却不高亮）。
+  
+  
+  
   var tray = document.querySelector(".brushcontainer");
   if (tray && window.MutationObserver) {
     var brushCells = tray.querySelectorAll("c-sel"),
@@ -714,7 +714,7 @@ function editorToast(message) {
     for (var bi = 0; bi < brushCells.length; bi++)
       mo.observe(brushCells[bi], { attributes: !0, attributeFilter: ["class"] });
 
-    // 橡皮擦原本没有高亮逻辑，这里补上（其余笔刷由原代码加 .selected）
+    
     tray.addEventListener("click", function (e) {
       var t = e.target;
       while (t && t !== tray && "C-SEL" !== t.tagName) t = t.parentElement;
@@ -723,7 +723,7 @@ function editorToast(message) {
     });
   }
 
-  // 从调色板里重新挑一个地编时，取消这里的选中态
+  
   var pal = document.getElementById("selmenuContent");
   if (pal)
     pal.addEventListener("click", function (e) {
@@ -745,8 +745,8 @@ function ontoggleedit() {
     : ((allowdraw = !1), canvas.classList.remove("notouchaction"));
 }
 
-// 编辑模式默认开启（index.html 里 #check2 带 checked），
-// 但 allowdraw / canvas 的 touch-action 需要主动同步一次。
+
+
 check2.checked && ontoggleedit();
 function enable() {
   (allowscroll = !1),
@@ -1177,8 +1177,8 @@ setInterval(function () {
       isNumberBetween(e, 791, 795)) &&
       (showStencilWarning(), (isShownStencilsWarning = !0))),
     (function () {
-      // 只在值变化时写 DOM：原来每 100ms 无条件写 opacity/className，
-      // 会让 Safari 周期性地做样式重算 + 重绘（滚动时的「时不时卡一下」）
+      
+      
       var nextOpacity = allowdraw ? "1" : "0.5";
       if (tprev.style.opacity !== nextOpacity) tprev.style.opacity = nextOpacity;
 
@@ -1357,12 +1357,12 @@ const editor = {
         224, 225, 226, 227, 228, 229, 230, 231, 232, 334, 538, 707, 749, 761,
         767, 901, 1090,
       ],
-      // 分组默认展开状态：false = 默认折叠，true = 默认全部展开。
-      // 单个分组可用 expanded: true / false 单独覆盖（例如 { name: "Diamond", expanded: true, tiles: [...] }）。
+      
+      
       defaultGroupExpanded: false,
-      // 地编分组：可在此处自行新增/修改分组。
-      // 格式：{ name: "显示名称", expanded: true, tiles: [地编数值, 地编数值, ...] }
-      // expanded 可省略，省略时使用上面的 defaultGroupExpanded。
+      
+      
+      
       tileGroups: [
         {
           name: "Ground",
@@ -1878,13 +1878,13 @@ function onChangeLangFunc() {
 }),
   editor.TilePallet.set(1);
 var palletGet = editor.TilePallet.Favorites.get();
-//editor.TilePallet.Data.favorites[0].tiles =
-//  palletGet == [] || null == palletGet || null == palletGet
-//    ? (
-//        Lang.resolve("webeditor.tilepallet.favorites.tutorial") +
-//        "1,27,28,2,6,7,8,3,4,5,21,25,26,9,10,41,42,81,82,83,86,87,88,261,263,264,262,265,266,161,163,164,165,167,168,101,102,103,104,105,106,107,108,201,202,203,204,205,206"
-//      ).split(",")
-//    : palletGet[0].tiles;
+
+
+
+
+
+
+
 var GeoBuffer = {
   create: function (e) {
     for (var t = splitNewline(e), l = t, n = 0; n < t.length; n++)
@@ -1991,7 +1991,7 @@ const Obstacle = {
       return l.indexOf(e) == t;
     });
   },
-  // 生成并展示（附带 z 值校验与空结果提示）
+  
   renderGeoBuffers: function () {
     var zInput = document.getElementById("gbZv"),
       out = document.getElementById("gbOut"),
@@ -2024,7 +2024,7 @@ const Obstacle = {
     var out = document.getElementById("gbOut"),
       lines = out && out.value.trim() ? out.value.trim().split("\n") : [];
     if (!lines.length) lines = Obstacle.renderGeoBuffers() || [];
-    if (!lines.length) return; // 状态条已经给出原因
+    if (!lines.length) return; 
     copyTextToClipboard(lines.join("\n")).then(function (ok) {
       ok
         ? Obstacle.setGeoStatus("已复制 " + lines.length + " 行到剪贴板", false)
@@ -2032,8 +2032,8 @@ const Obstacle = {
     });
   },
 };
-// 兜底方案：textarea 必须是「可见但透明」的，
-// 原来设了 display:none，execCommand('copy') 在 Chrome/Safari 上必然失败。
+
+
 function fallbackCopyTextToClipboard(e) {
   var t = document.createElement("textarea");
   t.value = e;
@@ -2127,7 +2127,7 @@ if (
     tprevY = 0,
     tprevScheduled = !1;
   const Cd = (e) => {
-    // 每帧最多写一次，并且用 transform 而不是 left/top：合成阶段即可完成，不触发布局
+    
     (tprevX = e.clientX), (tprevY = e.clientY);
     if (tprevScheduled) return;
     tprevScheduled = !0;
@@ -2139,7 +2139,7 @@ if (
   };
   document.addEventListener("mousemove", Cd),
     (tprev.style.position = "fixed"),
-    // 预览默认放到屏幕外，等第一次 mousemove 再进入视口
+    
     (tprev.style.transform = "translate3d(-200px,-200px,0) scale(0.45)"),
     document.body.appendChild(tprev);
 }

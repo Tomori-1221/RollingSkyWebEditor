@@ -53,7 +53,7 @@ c-tile {
    outline-color: var(--tilegrid);
    background-color: var(--tileblank) !important;
    position: relative;
-   /* touch-action: none !important; */
+    
 }
 
 c-sel {
@@ -157,7 +157,7 @@ c-sel:active {
     margin-bottom: 32vh;
     margin-top: 50pt;
     user-select: none !important;
-    /* 添加透视效果以增强动画立体感 */
+     
     perspective: 1000px;
     transform-style: preserve-3d;
 }
@@ -321,7 +321,7 @@ c-sel:active {
     border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* macOS Sequoia Title Bar */
+ 
 .startmenu-titlebar {
     height: 52px;
     background: linear-gradient(
@@ -340,7 +340,7 @@ c-sel:active {
     flex-shrink: 0;
 }
 
-/* Traffic Light Buttons */
+ 
 .startmenu-controls {
     display: flex;
     gap: 8px;
@@ -373,7 +373,7 @@ c-sel:active {
     background: #28c840;
 }
 
-/* Show symbols on hover */
+ 
 .startmenu-controls:hover .startmenu-control.close::before {
     content: '×';
     position: absolute;
@@ -410,7 +410,7 @@ c-sel:active {
     line-height: 1;
 }
 
-/* Window Title */
+ 
 .startmenu-title {
     flex: 1;
     text-align: center;
@@ -422,7 +422,7 @@ c-sel:active {
     font-family: "Microsoft YaHei", "微软雅黑", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* Window Content */
+ 
 .startmenu-content {
     padding: 24px 28px;
     background: rgba(25, 25, 25, 0.6);
@@ -430,7 +430,7 @@ c-sel:active {
     max-height: calc(80vh - 52px);
 }
 
-/* macOS Style Divider */
+ 
 .startmenu-divider {
     height: 1px;
     background: linear-gradient(
@@ -442,7 +442,7 @@ c-sel:active {
     margin: 20px 0;
 }
 
-/* macOS Style Card */
+ 
 .startmenu-card {
     background: rgba(255, 255, 255, 0.04);
     backdrop-filter: blur(10px);
@@ -473,7 +473,7 @@ c-sel:active {
     line-height: 1.5;
 }
 
-/* macOS Style Input */
+ 
 .startmenu-input {
     width: 100%;
     box-sizing: border-box;
@@ -504,7 +504,7 @@ c-sel:active {
     cursor: pointer;
 }
 
-/* macOS Style Button */
+ 
 .startmenu-button {
     display: inline-block;
     background: linear-gradient(
@@ -564,7 +564,7 @@ c-sel:active {
     );
 }
 
-/* Scrollbar styling for startmenu */
+ 
 .startmenu-content::-webkit-scrollbar {
     width: 8px;
 }
@@ -582,12 +582,12 @@ c-sel:active {
     background: rgba(255, 255, 255, 0.25);
 }
 
-/* Override hr in startmenu */
+ 
 #startmenu hr {
     display: none;
 }
 
-/* Start menu heading styles */
+ 
 #startmenu h1 {
     margin-top: 0;
     font-size: 20px;
@@ -607,9 +607,9 @@ c-sel:active {
     font-style: italic;
 }
 
-/* ===== 编辑器界面 macOS Sequoia 风格 ===== */
+ 
 
-/* 顶部菜单栏 */
+ 
 .header {
     width: 100%;
     background: var(--header);
@@ -624,7 +624,7 @@ c-sel:active {
     z-index: 64;
 }
 
-/* 菜单项 */
+ 
 .menu {
     user-select: none;
     display: inline-block;
@@ -637,7 +637,7 @@ c-sel:active {
     cursor: default;
 }
 
-/* 下拉菜单 */
+ 
 .contents {
     display: none;
     position: absolute;
@@ -676,7 +676,7 @@ c-keybind {
     display: block;
 }
 
-/* 编辑模式开关容器 */
+ 
 .checkcontainer {
     user-select: none !important;
     bottom: 22%;
@@ -714,7 +714,7 @@ c-keybind {
     color: rgba(255, 255, 255, 0.85);
 }
 
-/* macOS 风格开关 */
+ 
 .checksubcontainer input[type="checkbox"] {
     appearance: none;
     -webkit-appearance: none;
@@ -749,7 +749,7 @@ c-keybind {
     left: 16px;
 }
 
-/* 底部 Tile 选择菜单 */
+ 
 #selmenu {
     width: 100%;
     height: 20%;
@@ -774,7 +774,7 @@ c-keybind {
     z-index: 64;
     box-shadow: 0 -2px 15px rgba(0, 0, 0, 0.3);
     visibility: inherit;
-    /* 防止滚动链 */
+     
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
 }
@@ -833,7 +833,7 @@ c-keybind {
     gap: 4px;
 }
 
-/* Tile 选择器样式 - macOS 风格优化 */
+ 
 c-sel {
     width: 64px;
     height: 64px;
@@ -858,7 +858,7 @@ c-sel.focused {
     box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.5), 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
-/* 导出菜单 macOS 窗口风格 */
+ 
 #exportmenu {
     width: 640px;
     height: auto;
@@ -1133,7 +1133,7 @@ c-sel.focused {
     display: none;
 }
 
-/* 画布区域优化 */
+ 
 #canvas {
     width: 320px;
     height: 100%;
@@ -1154,7 +1154,7 @@ c-sel.focused {
     border-radius: 8px;
 }
 
-/* Tile 网格样式 */
+ 
 c-tile {
     width: 20%;
     height: 0;
@@ -1164,21 +1164,21 @@ c-tile {
     outline-color: rgba(255, 255, 255, 0.08);
     background-color: rgba(255, 255, 255, 0.03) !important;
     position: relative;
-    /* 优化过渡效果，使用 GPU 加速 */
+     
     transition: transform 0.1s ease, opacity 0.1s ease, box-shadow 0.1s ease;
     will-change: transform, opacity;
-    transform: translateZ(0); /* 启用硬件加速 */
+    transform: translateZ(0);  
 }
 
-/* 放置动画 - 优化版 */
+ 
 c-tile.pop-in {
     animation: tilePopIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     animation-fill-mode: both;
 }
 
-/* 只动 transform / opacity（合成器可处理）。
-   原来还animate了 filter(brightness/saturate) 和 box-shadow：
-   拖动笔刷时每秒几十个 tile 一起跑滤镜动画，Safari 直接掉到十几帧。 */
+
+
+
 @keyframes tilePopIn {
     0% {
         transform: scale(0.72);
@@ -1194,7 +1194,7 @@ c-tile.pop-in {
     }
 }
 
-/* 擦除动画 - 优化版 */
+ 
 c-tile.pop-out {
     animation: tilePopOut 0.2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
     animation-fill-mode: both;
@@ -1214,8 +1214,8 @@ c-tile.pop-out {
 c-tile:hover {
     background-color: rgba(255, 255, 255, 0.08) !important;
     outline-color: rgba(255, 255, 255, 0.15);
-    /* 去掉 translateZ(0) 与 box-shadow：每 hover 一格就新建一个层并重绘阴影，
-       鼠标扫过整片画布时代价很高。只保留 1px 级的缩放。 */
+    
+
     transform: scale(1.02);
     z-index: 1;
     box-shadow: none;
@@ -1227,7 +1227,7 @@ c-tile:active {
     transition: transform 0.05s ease;
 }
 
-/* 滚动条全局样式 */
+ 
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -1361,15 +1361,15 @@ c-keybind {
     align-content: center;
     align-items: center;
     justify-content: flex-start;
-    /* height: 15pt; */
-    /* width: 220pt; */
+     
+     
     position: fixed;
     transform: translateX(-50%);
     z-index: 64;
     width: max-content;
     max-width: 80vw;
-    /* overflow-x: auto; */
-    /* overflow-y: hidden; */
+     
+     
     overflow: visible;
 }
 #level:not(.side) .checkcontainer {
@@ -1397,9 +1397,9 @@ c-keybind {
     align-content: center;
 }
 
-/*.brushcontainer > *:not(last-child) {
-	margin-bottom: 5pt;
-}*/
+
+
+
 
 #exportmenu {
 	height: 110vh;
@@ -1439,13 +1439,13 @@ c-sel.\30 {
     z-index: 500;
     background-size: 63% !important;
     background-color: #00000000 !important;
-    /* 橡皮擦动画 */
+     
     transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     animation: eraserFloat 3s ease-in-out infinite;
     position: relative;
 }
 
-/* 橡皮擦悬浮动画 */
+ 
 c-sel.\30::before {
     content: '';
     position: absolute;
@@ -1489,8 +1489,8 @@ c-sel.\30.erasing {
     }
 }
 
-/* 只保留 transform：原来每帧还animate `filter: brightness() drop-shadow()`,
-   drop-shadow 等于每帧重新做一次高斯模糊，橡皮连划时整页卡住。 */
+
+
 @keyframes eraserPulse {
     0% {
         transform: scale(1) rotate(0deg);
@@ -1555,7 +1555,7 @@ c-sel.\30.erasing {
 
 .georepl {
     background: url(geobrush.png) !important;
-    /* background: url(../../../eidtor_ASSETS/START_PEN.png) !important; */
+     
     background-position: center !important;
     background-repeat: no-repeat !important;
     background-size: 95% !important;
@@ -1576,7 +1576,7 @@ c-sel.\30.erasing {
 
 .georeplAlt {
     background: url(geobrushAlt.png) !important;
-    /* background: url(../../../eidtor_ASSETS/END_PEN.png) !important; */
+     
     background-position: center !important;
     background-repeat: no-repeat !important;
     background-size: 95% !important;
@@ -1651,59 +1651,59 @@ button:hover {
 	margin-top: 0;
 }
 
-/*c-tile.\33 01::after{
-	background: url(stencils/jumpquad.png) 0px 0px;
-	bottom: 1154px;
-	color: transparent;
-	content: '.';
-	height: 1216px;
-	opacity: 1;
-	pointer-events: none;
-	position: relative;
-	width: 100%;
-	z-index: 16;
-}*/
 
-/*#msgbox {
-    width: 70%;
-    height: 60%;
-    background: white;
-    z-index: 32768;
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    border-radius: 15pt;
-    box-shadow: 0 0 20px 0px #828282;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: stretch;
-    flex-wrap: wrap;
-    align-content: stretch;
-}
 
-#msgttl {
-    font-weight: 900;
-    font-size: 30pt;
-    border-top-left-radius: 15pt;
-    border-top-right-radius: 15pt;
-    background: #f1f1f1;
-    padding: 10pt 15pt;
-}
 
-#msgtxt {
-    margin: 15pt;
-    font-size: 16pt;
-}
 
-#msgimg {
-	display: block;
-    margin-left: auto;
-    margin-right: auto;
-    margin-top: 3.5%;
-    height: 70%;
-}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .autocomplete-items {
     border-bottom: none;
@@ -1748,7 +1748,7 @@ button:hover {
   counter-increment: number-rows -1;
 }
 
-/* Loader */
+ 
 
 #loader {
 	background: #000;
@@ -1911,7 +1911,7 @@ button:hover {
 	100% {transform: matrix(1, 0, 0, 1, 256, 256) rotate(-450deg);}
 }
 
-/* End Loader */
+ 
 
 #obstaclecount {
     position: fixed;
@@ -2099,7 +2099,7 @@ c-tile:nth-last-child(35n-4):not(.\31 81):not(.\31 82):not(.\31 83):not(.\31 84)
     width: 64px;
     max-height: 64px;
     padding-bottom: 64px;
-    /*background-color: var(--tileblank) !important;*/
+     
     transform: scale(0.45);
     right: -10pt;
     border: solid;
@@ -2176,7 +2176,7 @@ c-selcont.hide {
 	margin-top: 8pt;
 }
 
-/* Stencils */
+ 
 
 c-tile::after {
 	background-repeat: no-repeat !important;
@@ -2539,7 +2539,7 @@ c-tile.\31 58::after{
     opacity: 0.5;
 }
 
-/* Powerup Destinations */
+ 
 
 c-tile.\32 55::after, c-tile.\33 31::after{
     content: '.';

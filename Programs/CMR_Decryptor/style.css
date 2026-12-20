@@ -1,6 +1,6 @@
-/* ============================================================
-   CMR 查看器 — 平面风格样式（依赖 ../flat.css 的设计变量）
-   ============================================================ */
+
+
+
 
 body {
   min-height: 100vh;
@@ -8,7 +8,7 @@ body {
   flex-direction: column;
 }
 
-/* ---------- 顶栏 ---------- */
+ 
 
 .app-bar {
   position: sticky;
@@ -75,7 +75,7 @@ html.dark-mode .icon-moon {
   display: block;
 }
 
-/* ---------- 内容 ---------- */
+ 
 
 .content {
   width: 100%;
@@ -102,7 +102,7 @@ html.dark-mode .icon-moon {
   font-size: 13px;
 }
 
-/* 分段控件：下划线式，平面 */
+ 
 
 .segmented-control {
   display: inline-flex;
@@ -147,7 +147,7 @@ html.dark-mode .icon-moon {
   display: block;
 }
 
-/* ---------- 拖放区 ---------- */
+ 
 
 .drop-zone {
   display: flex;
@@ -207,7 +207,7 @@ html.dark-mode .icon-moon {
   display: none;
 }
 
-/* ---------- 预览 ---------- */
+ 
 
 .image-preview,
 .image-container {
@@ -260,7 +260,7 @@ html.dark-mode .icon-moon {
   border: 1px solid var(--line);
 }
 
-/* ---------- 按钮 ---------- */
+ 
 
 .button {
   display: inline-flex;
@@ -308,7 +308,7 @@ html.dark-mode .icon-moon {
   background: var(--surface);
 }
 
-/* ---------- 图像信息 ---------- */
+ 
 
 .image-metadata {
   display: flex;
@@ -358,7 +358,7 @@ html.dark-mode .icon-moon {
   background: var(--surface);
 }
 
-/* ---------- 状态提示 ---------- */
+ 
 
 .loading {
   display: none;
@@ -415,7 +415,7 @@ html.dark-mode .icon-moon {
   font-size: 12.5px;
 }
 
-/* ---------- 尺寸选择 ---------- */
+ 
 
 .dimension-selector {
   display: none;
@@ -467,7 +467,7 @@ html.dark-mode .icon-moon {
 }
 
 
-/* 手机竖屏：分段控件占满一行，拖放区与按钮更易点按 */
+ 
 @media (max-width: 640px) {
   .segmented-control {
     display: flex;

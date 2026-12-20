@@ -1,8 +1,8 @@
-﻿/* ==========================================================
-   Tileset 切割规则（共享：关卡编辑器 + Tile 查询）
-   图：Level_Tile_LookUP/tileset/TileSet.avif —— 2048×8000，32 列 × 64px
-   编号 0..2840；基础背景图/不重复只写一次，规则只保留 background-position。
-   ========================================================== */
+﻿
+
+
+
+
 :root {
   --tileset01: url("Level_Tile_LookUP/tileset/TileSet.avif");
 }

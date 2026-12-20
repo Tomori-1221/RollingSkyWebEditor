@@ -69,7 +69,7 @@
       logo: true,
       textBoard: false,
       text: TB.text,
-      font: window.RSFonts ? window.RSFonts.defaultKey : "allo",
+      font: TB.fontKey || (window.RSFonts ? window.RSFonts.defaultKey : "allo"),
       textColor: TB.color,
       fontSize: TB.fontSize,
       panelW: TB.w,
@@ -1061,8 +1061,8 @@
 
     window.addEventListener("resize", fitStage);
     if (window.ResizeObserver) {
-      // 在 RO 回调里直接改尺寸会触发 "ResizeObserver loop" 警告，
-      // 用 rAF 把重排推到下一帧
+      
+      
       let raf = 0;
       new ResizeObserver(function () {
         cancelAnimationFrame(raf);

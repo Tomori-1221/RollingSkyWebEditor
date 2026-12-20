@@ -1,9 +1,9 @@
-/* ============================================================
-   Rolling Sky WebEditor — 字体选择器（封面生成器 / 图标编辑器共用）
-   - 内置字体走 Assets/font，默认与站点一致使用 Allo-Bold.otf
-   - 支持从本地选择 .ttf / .otf / .woff / .woff2 并立即使用
-   - 通过 FontFace API 注册，Canvas 与 SVG 都能直接引用
-   ============================================================ */
+
+
+
+
+
+
 (function () {
   "use strict";
 
@@ -17,7 +17,7 @@
     '"Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif';
 
   var BUILTINS = [
-    { key: "allo", label: "Allo Bold（默认）", file: "Allo-Bold.otf", family: "RS Allo" },
+    { key: "allo", label: "Allo Bold", file: "Allo-Bold.otf", family: "RS Allo" },
     { key: "outfit", label: "Outfit Variable", file: "Outfit-Variable.ttf", family: "RS Outfit" },
     { key: "urbanist", label: "Urbanist Bold", file: "Urbanist-Bold.ttf", family: "RS Urbanist" }
   ];

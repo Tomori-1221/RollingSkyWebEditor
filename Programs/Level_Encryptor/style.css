@@ -1,4 +1,4 @@
-/* Level Encryptor — 平面风格 */
+ 
 
 .encryptor-page {
   max-width: 980px;
@@ -42,7 +42,7 @@
   border-top: 1px solid var(--line);
 }
 
-/* 顶栏主题按钮 */
+ 
 .theme-toggle {
   width: 32px;
   height: 32px;
@@ -78,7 +78,7 @@ body.dark-mode .theme-toggle .icon-moon {
   display: block;
 }
 
-/* 通知 */
+ 
 .notification {
   position: fixed;
   top: 20px;
@@ -129,7 +129,7 @@ body.dark-mode .theme-toggle .icon-moon {
   }
   .io-panel .textarea {
     min-height: 180px;
-    font-size: 16px; /* iOS 聚焦不放大 */
+    font-size: 16px;  
   }
 }
 
@@ -142,7 +142,7 @@ body.dark-mode .theme-toggle .icon-moon {
   }
 }
 
-/* 加解密提示 */
+ 
 .io-actions .hint.is-error {
   color: var(--danger);
 }

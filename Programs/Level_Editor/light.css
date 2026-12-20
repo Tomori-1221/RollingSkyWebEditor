@@ -1,4 +1,4 @@
-/* 平面浅色主题（默认） */
+ 
 :root {
     color-scheme: light;
     --tileset02: url(tileset_custom/tileset02.png);
@@ -23,7 +23,7 @@
     --buttonbg-def: #e5e1d8;
     --buttonbg-hov: #d9d4c9;
 
-    /* 平面设计补充变量（低亮度浅灰，避免纯白刺眼） */
+     
     --flat-bg: #23272e;
     --flat-surface: #2a2f37;
     --flat-surface-alt: #313843;
@@ -41,13 +41,13 @@
     --flat-radius: 4px;
 }
 
-/* ---------- 浅色主题（html[data-theme="light"]） ----------
-   默认是柔和深色；这里只需要把 --flat-* 换成原来的浅色值，
-   index.css 里的 --mainbg 等基础变量本来就是浅色，不用动。 */
+
+
+
 html[data-theme="light"] {
     color-scheme: light;
 
-    /* 暖纸色浅色主题：与 flat.css 的浅色令牌保持一致 */
+     
     --flat-bg: #e8e4dc;
     --flat-surface: #f2efe9;
     --flat-surface-alt: #e5e1d8;

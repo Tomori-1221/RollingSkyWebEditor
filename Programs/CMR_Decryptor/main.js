@@ -8,7 +8,7 @@ const canvas = document.getElementById('imageCanvas');
 const ctx = canvas.getContext('2d');
 const downloadBtn = document.getElementById('downloadBtn');
 
-// 转换器相关元素
+
 const imageDropZone = document.getElementById('imageDropZone');
 const imageFileInput = document.getElementById('imageFileInput');
 const imagePreview = document.getElementById('imagePreview');
@@ -20,7 +20,7 @@ const convertBtn = document.getElementById('convertBtn');
 let currentFileName = 'image';
 let currentImageFile = null;
 
-// Tab 切换
+
 const segments = document.querySelectorAll('.segment');
 const tabPanels = document.querySelectorAll('.tab-panel');
 const pageTitle = document.getElementById('pageTitle');
@@ -37,7 +37,7 @@ segments.forEach(segment => {
         segment.classList.add('active');
         document.getElementById(`${tabName}Tab`).classList.add('active');
         
-        // 切换标题
+        
         if (tabName === 'viewer') {
             pageTitle.textContent = 'CMR 查看器';
             pageSubtitle.textContent = '上传 .cmr 文件，解码并预览 PNG RGBA 数据';
@@ -48,13 +48,13 @@ segments.forEach(segment => {
             titlebarTitle.textContent = 'CMR 转换';
         }
         
-        // 隐藏错误和加载状态
+        
         hideError();
         loading.style.display = 'none';
     });
 });
 
-// 点击上传
+
 dropZone.addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', (e) => {
     if (e.target.files.length > 0) {
@@ -62,7 +62,7 @@ fileInput.addEventListener('change', (e) => {
     }
 });
 
-// 拖拽上传
+
 dropZone.addEventListener('dragover', (e) => {
     e.preventDefault();
     dropZone.classList.add('drag-over');
@@ -80,7 +80,7 @@ dropZone.addEventListener('drop', (e) => {
     }
 });
 
-// 图像转换器 - 点击上传
+
 imageDropZone.addEventListener('click', () => imageFileInput.click());
 imageFileInput.addEventListener('change', (e) => {
     if (e.target.files.length > 0) {
@@ -88,7 +88,7 @@ imageFileInput.addEventListener('change', (e) => {
     }
 });
 
-// 图像转换器 - 拖拽上传
+
 imageDropZone.addEventListener('dragover', (e) => {
     e.preventDefault();
     imageDropZone.classList.add('drag-over');
@@ -106,10 +106,10 @@ imageDropZone.addEventListener('drop', (e) => {
     }
 });
 
-// 转换按钮
+
 convertBtn.addEventListener('click', convertToCMR);
 
-// 下载 PNG
+
 downloadBtn.addEventListener('click', () => {
     const link = document.createElement('a');
     link.download = `${currentFileName}.png`;
@@ -133,7 +133,7 @@ function formatFileSize(bytes) {
     return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
 }
 
-// 处理图像文件用于转换
+
 function handleImageFile(file) {
     if (!file.type.startsWith('image/')) {
         showError('请上传图像文件');
@@ -149,7 +149,7 @@ function handleImageFile(file) {
         previewImage.hidden = false;
         previewFileName.textContent = file.name;
         
-        // 获取图像尺寸
+        
         const img = new Image();
         img.onload = () => {
             previewImageSize.textContent = `${img.width} × ${img.height}`;
@@ -161,7 +161,7 @@ function handleImageFile(file) {
     reader.readAsDataURL(file);
 }
 
-// 转换为 CMR 文件
+
 async function convertToCMR() {
     if (!currentImageFile) {
         showError('请先选择图像文件');
@@ -173,29 +173,29 @@ async function convertToCMR() {
     convertBtn.disabled = true;
 
     try {
-        // 加载图像
+        
         const img = new Image();
         img.onload = async () => {
             try {
-                // 创建 Canvas 并绘制图像（上下翻转）
+                
                 const tempCanvas = document.createElement('canvas');
                 tempCanvas.width = img.width;
                 tempCanvas.height = img.height;
                 const tempCtx = tempCanvas.getContext('2d');
 
-                // 上下翻转图像（与查看器相反）
+                
                 tempCtx.translate(0, img.height);
                 tempCtx.scale(1, -1);
                 tempCtx.drawImage(img, 0, 0);
 
-                // 获取 RGBA 数据
+                
                 const imageData = tempCtx.getImageData(0, 0, img.width, img.height);
                 const rgbaData = imageData.data;
 
-                // 使用 pako 压缩
+                
                 const compressed = pako.deflate(rgbaData);
 
-                // 下载 .cmr 文件
+                
                 const blob = new Blob([compressed], { type: 'application/octet-stream' });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
@@ -208,7 +208,7 @@ async function convertToCMR() {
                 loading.style.display = 'none';
                 convertBtn.disabled = false;
                 
-                // 显示成功消息
+                
                 showSuccess(`转换成功！文件大小: ${formatFileSize(compressed.length)}`);
             } catch (error) {
                 showError(`转换失败: ${error.message}`);
@@ -244,14 +244,14 @@ function showSuccess(message) {
     }, 3000);
 }
 
-// 自动识别图像尺寸
+
 function findImageDimensions(pixelCount) {
     if (pixelCount <= 0) return [];
 
     const results = [];
     const maxDimension = 10000;
 
-    // 常见图像尺寸列表
+    
     const commonSizes = [
         [256, 256], [512, 512], [1024, 1024], [2048, 2048], [4096, 4096],
         [640, 480], [800, 600], [1024, 768], [1280, 720], [1280, 800],
@@ -261,14 +261,14 @@ function findImageDimensions(pixelCount) {
         [128, 128], [64, 64], [32, 32], [16, 16],
     ];
 
-    // 先检查常见尺寸
+    
     for (const [w, h] of commonSizes) {
         if (w * h === pixelCount && w <= maxDimension && h <= maxDimension) {
             results.push({ width: w, height: h, score: 1000 });
         }
     }
 
-    // 尝试因数分解
+    
     const sqrt = Math.floor(Math.sqrt(pixelCount));
     for (let w = sqrt; w >= 1; w--) {
         if (pixelCount % w === 0) {
@@ -301,7 +301,7 @@ async function handleFile(file) {
         const arrayBuffer = await file.arrayBuffer();
         const uint8Array = new Uint8Array(arrayBuffer);
         
-        // 解压 zlib 数据
+        
         const decompressed = pako.inflate(uint8Array);
 
         if (decompressed.length % 4 !== 0) {
@@ -317,7 +317,7 @@ async function handleFile(file) {
             return;
         }
 
-        // 多个可能尺寸时让用户选择
+        
         if (dimensions.length > 1 && dimensions[0].score < 1000 && dimensions.length > 5) {
             showDimensionSelector(dimensions.slice(0, 5), decompressed, file);
         } else {
@@ -370,7 +370,7 @@ function renderImage(rgbaData, width, height) {
 
     const imageData = ctx.createImageData(width, height);
 
-    // 上下翻转图像
+    
     for (let y = 0; y < height; y++) {
         const srcRow = (height - 1 - y) * width * 4;
         const dstRow = y * width * 4;
