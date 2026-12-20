@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -147,6 +147,17 @@
             <input type="text" id="textInput" maxlength="60" spellcheck="false">
           </label>
           <div class="row">
+            <label class="field half">
+              <span>字体</span>
+              <select id="fontSelect"></select>
+            </label>
+            <label class="field half">
+              <span>上传字体文件</span>
+              <input type="file" id="fontUpload" accept=".ttf,.otf,.woff,.woff2,font/*">
+            </label>
+          </div>
+          <p class="hint font-status" id="fontStatus"></p>
+          <div class="row">
             <div class="field half">
               <span>文字颜色</span>
               <div class="color-field-host" id="textColorField"></div>
@@ -213,6 +224,7 @@
 </div>
 
 <canvas id="exportCanvas" width="1024" height="1024"></canvas>
+<script src="../font-picker.js"></script>
 <script src="data.js?v=20261212b"></script>
 <script src="app.js?v=20261212b"></script>
 </body>

@@ -27,6 +27,9 @@
     textboardControls: document.getElementById("textboardControls"),
     textboardOffHint: document.getElementById("textboardOffHint"),
     textInput: document.getElementById("textInput"),
+    fontSelect: document.getElementById("fontSelect"),
+    fontUpload: document.getElementById("fontUpload"),
+    fontStatus: document.getElementById("fontStatus"),
     fontSize: document.getElementById("fontSize"),
     fontSizeValue: document.getElementById("fontSizeValue"),
     panelW: document.getElementById("panelW"),
@@ -66,6 +69,7 @@
       logo: true,
       textBoard: false,
       text: TB.text,
+      font: window.RSFonts ? window.RSFonts.defaultKey : "allo",
       textColor: TB.color,
       fontSize: TB.fontSize,
       panelW: TB.w,
@@ -81,6 +85,7 @@
   }
 
   let state = defaultState();
+  let fontPicker = null;
   let backgroundObjectUrl = null;
   let bgImage = null;
 
@@ -696,6 +701,10 @@
     els.tbText.setAttribute("x", textX);
     els.tbText.setAttribute("y", textY);
     els.tbText.style.fontSize = state.fontSize + "px";
+    els.tbText.style.fontFamily = window.RSFonts
+      ? window.RSFonts.familyOf(state.font)
+      : '"Urbanist", "PingFang SC", sans-serif';
+    els.tbText.style.fontWeight = "700";
     els.tbText.setAttribute("fill", state.textColor);
     els.tbText.textContent = state.text || " ";
   }
@@ -714,6 +723,7 @@
     updateTextBoardVisibility();
 
     els.textInput.value = state.text;
+    if (els.fontSelect) els.fontSelect.value = state.font;
     els.fontSize.value = state.fontSize;
     els.fontSizeValue.textContent = state.fontSize + "px";
     els.panelW.value = state.panelW;
@@ -825,7 +835,9 @@
       context.fill();
     }
 
-    context.font = "700 " + state.fontSize + "px Urbanist, 'PingFang SC', sans-serif";
+    context.font = window.RSFonts
+      ? window.RSFonts.fontString(state.font, state.fontSize)
+      : "700 " + state.fontSize + "px Urbanist, 'PingFang SC', sans-serif";
     context.textBaseline = "alphabetic";
     context.textAlign = "center";
     context.fillStyle = state.textColor;
@@ -834,10 +846,14 @@
   }
 
   async function drawExport() {
-    if (document.fonts && document.fonts.load) {
+    if (window.RSFonts) {
+      try {
+        await window.RSFonts.ensure(state.font);
+      } catch (err) {
+      }
+    } else if (document.fonts && document.fonts.load) {
       try {
         await document.fonts.load("700 " + state.fontSize + "px Urbanist");
-        await document.fonts.load("700 57px Urbanist");
       } catch (err) {
       }
     }
@@ -994,12 +1010,27 @@
       renderTextBoard();
     });
 
+    if (window.RSFonts) {
+      fontPicker = window.RSFonts.attach({
+        select: els.fontSelect,
+        upload: els.fontUpload,
+        status: els.fontStatus,
+        defaultKey: state.font,
+        notifyInitial: true,
+        onChange: function (def) {
+          state.font = def.key;
+          renderTextBoard();
+        }
+      });
+    }
+
     els.resetBtn.addEventListener("click", function () {
       if (backgroundObjectUrl) {
         URL.revokeObjectURL(backgroundObjectUrl);
         backgroundObjectUrl = null;
       }
       state = defaultState();
+      if (fontPicker) fontPicker.selectKey(state.font, false);
       setBackground(D.background.default, null);
       applyAll();
     });
@@ -1049,6 +1080,7 @@
     if (params.get("logo") === "0") state.logo = false;
     if (params.get("ball")) state.ball = params.get("ball");
     if (params.get("text")) state.text = params.get("text");
+    if (params.get("font")) state.font = params.get("font");
     if (params.get("textcolor")) state.textColor = "#" + params.get("textcolor");
     if (params.get("panelw")) state.panelW = Number(params.get("panelw"));
     if (params.get("panelh")) state.panelH = Number(params.get("panelh"));

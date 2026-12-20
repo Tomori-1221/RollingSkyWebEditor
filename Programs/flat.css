@@ -1,7 +1,7 @@
-﻿/* 站点字体：Assets/font/Allo-Bold.woff2（单字重，全局用它） */
+/* 站点字体：Assets/font/Allo-Bold.otf（单字重，全局用它） */
 @font-face {
   font-family: "Allo";
-  src: url("../Assets/font/Allo-Bold.woff2") format("woff2");
+  src: url("../Assets/font/Allo-Bold.otf") format("opentype");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;

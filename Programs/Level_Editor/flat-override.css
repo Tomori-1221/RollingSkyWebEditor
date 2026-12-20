@@ -1,8 +1,8 @@
-﻿/* ---------- 站点字体 ----------
+/* ---------- 站点字体 ----------
    编辑器不加载 Programs/flat.css，这里单独定义一次 */
 @font-face {
     font-family: "Allo";
-    src: url("../../Assets/font/Allo-Bold.woff2") format("woff2");
+    src: url("../../Assets/font/Allo-Bold.otf") format("opentype");
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;

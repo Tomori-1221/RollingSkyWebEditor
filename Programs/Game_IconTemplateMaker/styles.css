@@ -267,7 +267,7 @@ canvas.layer-canvas {
 }
 
 #tbText {
-  font-family: "Urbanist", "PingFang SC", sans-serif;
+  font-family: "RS Allo", "Urbanist", "PingFang SC", sans-serif;
   font-weight: 700;
   font-size: 57px;
   letter-spacing: 0;
@@ -399,6 +399,61 @@ canvas.layer-canvas {
   border-color: var(--app-ink);
   box-shadow: inset 0 0 0 1px var(--app-ink);
 }
+
+.field select {
+  width: 100%;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: var(--app-radius);
+  border: 1px solid var(--app-line-2);
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+.field select:hover { border-color: var(--app-ink-3); }
+.field select:focus {
+  outline: none;
+  border-color: var(--app-ink);
+  box-shadow: inset 0 0 0 1px var(--app-ink);
+}
+
+.field input[type="file"] {
+  width: 100%;
+  height: 34px;
+  padding: 5px 6px;
+  border-radius: var(--app-radius);
+  border: 1px solid var(--app-line-2);
+  background: var(--app-surface);
+  color: var(--app-ink-2);
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+.field input[type="file"]::file-selector-button {
+  margin-right: 7px;
+  padding: 3px 7px;
+  border: 1px solid var(--app-line-2);
+  border-radius: var(--app-radius);
+  background: var(--app-wash);
+  color: var(--app-ink);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.font-status {
+  margin: -2px 0 2px;
+  min-height: 16px;
+  line-height: 1.4;
+}
+
+.font-status.is-error { color: var(--danger); }
 
 input[type="color"] {
   appearance: none;

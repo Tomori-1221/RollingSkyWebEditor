@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -54,6 +54,17 @@
             <div class="form-group">
               <label for="levelname">关卡名称</label>
               <input id="levelname" type="text" value="Level Name">
+            </div>
+
+            <div class="form-group">
+              <label for="fontFamily">文字字体</label>
+              <select id="fontFamily"></select>
+            </div>
+
+            <div class="form-group">
+              <label for="fontUpload">上传本地字体 (.ttf / .otf / .woff / .woff2)</label>
+              <input id="fontUpload" type="file" accept=".ttf,.otf,.woff,.woff2,font/*">
+              <span class="hint font-picker-status" id="fontStatus"></span>
             </div>
 
             <div class="form-group">
@@ -200,6 +211,7 @@
     </div>
   </main>
 
+  <script src="../font-picker.js"></script>
   <script src="global.js"></script>
   <script src="index.js"></script>
   <script>

@@ -1,4 +1,55 @@
-﻿function main() {
+function main() {
+  var fontKey = "allo";
+  var fontPicker = null;
+
+  function fontSpec(size) {
+    if (window.RSFonts) return window.RSFonts.fontString(fontKey, size);
+    return "700 " + size + "px sans-serif";
+  }
+
+  function projectImagePart(src) {
+    return String(src || "").replace(/^data:image\/[a-z0-9.+-]+;base64,/i, "");
+  }
+
+  function projectImageSrc(part) {
+    part = String(part || "");
+    return /^data:image\//i.test(part) ? part : "data:image/png;base64," + part;
+  }
+
+  function restoreFont(savedKey, savedLabel, savedDataUrl) {
+    if (!window.RSFonts || !fontPicker) return;
+    if (savedDataUrl) {
+      try {
+        savedLabel = savedLabel ? decodeURIComponent(savedLabel) : "自定义字体";
+      } catch (err) {
+        savedLabel = "自定义字体";
+      }
+      fontPicker.addDataUrl(savedDataUrl, savedLabel).then(function (def) {
+        return fontPicker.selectKey(def.key, false);
+      }).then(function (def) {
+        fontKey = def.key;
+      }).catch(function () {
+        fontKey = "allo";
+        return fontPicker.selectKey("allo", false);
+      }).then(function () {
+        e();
+      });
+    } else if (savedKey) {
+      fontPicker.selectKey(savedKey, false).then(function (def) {
+        fontKey = def.key;
+      }).catch(function () {
+        fontKey = "allo";
+        return fontPicker.selectKey("allo", false);
+      }).then(function () {
+        e();
+      });
+    } else {
+      fontKey = "allo";
+      fontPicker.selectKey(fontKey, false);
+      e();
+    }
+  }
+
   function e() {
     function e(e, A) {
       if (!0 == h) {
@@ -53,9 +104,9 @@
       u.fillRect(e(33, 600), 33, 600, 239),
       (u.globalAlpha = 1),
       12 < document.getElementById("levelname").value.length && !s && (s = !0),
-      (u.font =
-        70 * (document.getElementById("levelnamesize").value / 100) +
-        "px bold"),
+      (u.font = fontSpec(
+        70 * (document.getElementById("levelnamesize").value / 100)
+      )),
       (u.textBaseline = "middle"),
       (u.textAlign = "center"),
       (u.fillStyle = document.getElementById("levelnamecolor").value),
@@ -70,14 +121,14 @@
       u.fillRect(e(33, 600), 305, 600, 239),
       (u.globalAlpha = 1);
     var l = h ? 392 : 54;
-    (u.font = "64px bold"),
+    (u.font = fontSpec(64)),
       (u.textBaseline = "hanging"),
       (u.textAlign = "center"),
       (u.fillStyle = document.getElementById("levelgemscolor").value),
       u.fillText(document.getElementById("gems").value, 290 + l, 450),
-      (u.font = "50px bold"),
+      (u.font = fontSpec(50)),
       u.fillText("/", 340 + l, 460),
-      (u.font = "48px bold"),
+      (u.font = fontSpec(48)),
       u.fillText(document.getElementById("gems").value, 380 + l, 460),
       d.save(),
       (d.fillStyle = document.getElementById("levelgemscolor").value),
@@ -102,7 +153,7 @@
       64,
       56
     ),
-      (u.font = "110px bold"),
+      (u.font = fontSpec(110)),
       (u.textBaseline = "hanging"),
       (u.textAlign = "center"),
       (u.globalAlpha = document.getElementById("lpscalpha").value / 100),
@@ -199,9 +250,9 @@
         );
     } catch {}
     var A =
-      p.src.replaceAll("data:image/png;base64,", "") +
+      projectImagePart(p.src) +
       "{:}" +
-      W.src.replaceAll("data:image/png;base64,", "") +
+      projectImagePart(W.src) +
       "{:}" +
       document.getElementById("levelname").value.replaceAll("{:}", "") +
       "{:}" +
@@ -231,7 +282,13 @@
       "{:}" +
       document.getElementById("levelnamesize").value +
       "{:}" +
-      document.getElementById("padHoriz").value;
+      document.getElementById("padHoriz").value +
+      "{:}" +
+      fontKey +
+      "{:}" +
+      (window.RSFonts ? encodeURIComponent(window.RSFonts.labelOf(fontKey)) : "") +
+      "{:}" +
+      (window.RSFonts ? window.RSFonts.dataUrlOf(fontKey) : "");
     g("thumbnailProject-" + e + ".rsthumbnail", btoa(A));
   }
   function g(e, A) {
@@ -267,8 +324,8 @@
                 )
               ).split("{:}")),
               (L = z),
-              (p.src = "data:image/png;base64," + L[0]),
-              (W.src = "data:image/png;base64," + L[1]),
+              (p.src = projectImageSrc(L[0])),
+              (W.src = projectImageSrc(L[1])),
               (document.getElementById("levelname").value = L[2]),
               console.log("true" == L[3]),
               e(document.getElementById("opt_crown_yes"), L[3]),
@@ -286,6 +343,7 @@
               e(document.getElementById("flipcanvas"), L[14]),
               (document.getElementById("levelnamesize").value = L[15]),
               (document.getElementById("padHoriz").value = L[16]);
+            restoreFont(L[17], L[18], L[19]);
           }
           w();
         });
@@ -382,6 +440,17 @@
       .addEventListener("change", function () {
         n();
       }),
+    window.RSFonts &&
+      (fontPicker = window.RSFonts.attach({
+        select: document.getElementById("fontFamily"),
+        upload: document.getElementById("fontUpload"),
+        status: document.getElementById("fontStatus"),
+        defaultKey: fontKey,
+        onChange: function (def) {
+          fontKey = def.key;
+          e();
+        },
+      })),
     (v = setInterval(function () {
       e();
     }, 10)),

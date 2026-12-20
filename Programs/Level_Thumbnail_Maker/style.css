@@ -38,6 +38,7 @@
 
 .form-group input[type="text"],
 .form-group input[type="number"],
+.form-group select,
 .form-group input[type="file"] {
   width: 100%;
   padding: 7px 9px;
@@ -68,7 +69,8 @@
 }
 
 .form-group input[type="text"]:focus,
-.form-group input[type="number"]:focus {
+.form-group input[type="number"]:focus,
+.form-group select:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
@@ -296,4 +298,15 @@
   .thumb-preview {
     gap: 14px;
   }
+}
+
+.font-picker-status {
+  display: block;
+  min-height: 16px;
+  line-height: 1.4;
+}
+
+.font-picker-status.is-error,
+.font-status.is-error {
+  color: var(--danger);
 }
