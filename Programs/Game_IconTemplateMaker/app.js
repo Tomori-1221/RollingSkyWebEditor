@@ -65,9 +65,9 @@
     return {
       background: D.background.default,
       ball: D.defaultBall,
-      pop: false,
-      logo: true,
-      textBoard: false,
+      pop: D.popEffect.visible === true,
+      logo: D.logo.visible !== false,
+      textBoard: TB.visible === true,
       text: TB.text,
       font: TB.fontKey || (window.RSFonts ? window.RSFonts.defaultKey : "allo"),
       textColor: TB.color,
@@ -695,9 +695,9 @@
       els.tbPanel.style.backgroundColor = state.fillColor;
     }
 
-    const textX = TB.x + w / 2;
+    const textX = TB.align === "left" ? TB.x + TB.paddingLeft : TB.x + w / 2;
     const textY = top + h / 2 + state.fontSize * 0.35;
-    els.tbText.setAttribute("text-anchor", "middle");
+    els.tbText.setAttribute("text-anchor", TB.align === "left" ? "start" : "middle");
     els.tbText.setAttribute("x", textX);
     els.tbText.setAttribute("y", textY);
     els.tbText.style.fontSize = state.fontSize + "px";
@@ -839,9 +839,13 @@
       ? window.RSFonts.fontString(state.font, state.fontSize)
       : "700 " + state.fontSize + "px Urbanist, 'PingFang SC', sans-serif";
     context.textBaseline = "alphabetic";
-    context.textAlign = "center";
+    context.textAlign = TB.align === "left" ? "left" : "center";
     context.fillStyle = state.textColor;
-    context.fillText(state.text, TB.x + w / 2, top + h / 2 + state.fontSize * 0.35);
+    context.fillText(
+      state.text,
+      TB.align === "left" ? TB.x + TB.paddingLeft : TB.x + w / 2,
+      top + h / 2 + state.fontSize * 0.35
+    );
     context.textAlign = "start";
   }
 

@@ -24,7 +24,7 @@
 
     <div class="page-head">
       <div>
-        <div class="eyebrow" id="pageSize">1024 × 577 / PNG</div>
+        <div class="eyebrow" id="pageSize">1024 × 576 / PNG</div>
         <h1 class="page-title">关卡视频封面制作</h1>
         <p class="page-sub">选择样式模板，上传封面与背景图，调整名称、皇冠、钻石、星级与背景明暗，实时预览并导出 PNG 或工程文件。</p>
       </div>
@@ -49,8 +49,8 @@
                   <span class="template-card">
                     <span class="template-thumb template-thumb-classic" aria-hidden="true"></span>
                     <span class="template-info">
-                      <strong>经典横幅</strong>
-                      <em>1024 × 577 · 默认</em>
+                      <strong>模板一</strong>
+                      <em>经典横幅 · 默认</em>
                     </span>
                   </span>
                 </label>
@@ -59,11 +59,39 @@
                   <span class="template-card">
                     <span class="template-thumb template-thumb-card" aria-hidden="true"></span>
                     <span class="template-info">
-                      <strong>关卡卡片</strong>
-                      <em>1024 × 768 · 4:3</em>
+                      <strong>模板二</strong>
+                      <em>左右分栏</em>
                     </span>
                   </span>
                 </label>
+                <label class="template-option">
+                  <input type="radio" name="template" value="poster">
+                  <span class="template-card">
+                    <span class="template-thumb template-thumb-poster" aria-hidden="true"></span>
+                    <span class="template-info">
+                      <strong>模板三</strong>
+                      <em>主视觉</em>
+                    </span>
+                  </span>
+                </label>
+                <label class="template-option">
+                  <input type="radio" name="template" value="plate">
+                  <span class="template-card">
+                    <span class="template-thumb template-thumb-plate" aria-hidden="true"></span>
+                    <span class="template-info">
+                      <strong>模板四</strong>
+                      <em>白蓝铭牌</em>
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group form-group-full">
+              <label>画布比例</label>
+              <div class="ratio-picker" role="radiogroup" aria-label="画布比例">
+                <button type="button" class="ratio-btn active" data-ratio="169">16:9<em>1024 × 576</em></button>
+                <button type="button" class="ratio-btn" data-ratio="43">4:3<em>1024 × 768</em></button>
               </div>
             </div>
 
@@ -72,7 +100,7 @@
               <label for="cover">上传关卡封面图片</label>
               <input id="cover" type="file" accept="image/png, image/jpeg">
             </div>
-            <div class="form-group" data-template="both">
+            <div class="form-group" data-template="classic card poster">
               <label for="coverradius">封面圆角</label>
               <div class="range-row">
                 <input id="coverradius" type="range" min="0" max="80" step="1" value="0" class="slider" oninput="syncCoverOutputs()">
@@ -95,7 +123,7 @@
               </div>
               <input id="newlabel" type="checkbox" checked style="display:none;">
             </div>
-            <div class="form-group" data-template="card">
+            <div class="form-group" data-template="card poster plate">
               <label>封面角标</label>
               <div class="badge-buttons">
                 <button type="button" class="badge-btn" id="cardbadgeNew" onclick="setCardBadge('new')" aria-pressed="false">
@@ -109,8 +137,8 @@
               </div>
             </div>
 
-            <div class="form-section">背景</div>
-            <div class="form-group" data-template="both">
+            <div class="form-section" data-template="classic card poster plate">背景</div>
+            <div class="form-group" data-template="classic card plate">
               <label for="background">上传关卡背景图片</label>
               <input id="background" type="file" accept="image/png, image/jpeg">
             </div>
@@ -135,12 +163,20 @@
                 <output class="output-neutral" id="cardblurValue">20px</output>
               </div>
             </div>
-            <div class="form-group" data-template="classic">
+            <div class="form-group" data-template="classic" hidden>
               <label for="padHoriz">长宽比</label>
               <div class="range-row">
                 <input id="padHoriz" type="range" min="0" max="256" value="0" class="slider" oninput="this.nextElementSibling.value = this.value">
                 <output class="output-neutral">0</output>
               </div>
+            </div>
+            <div class="form-group" data-template="poster">
+              <label for="posteraccent">背景主题色</label>
+              <input id="posteraccent" type="color" value="#5b4bff">
+            </div>
+            <div class="form-group" data-template="plate">
+              <label for="plateaccent">背景主题色</label>
+              <input id="plateaccent" type="color" value="#2f80d2">
             </div>
 
             <div class="form-section" data-template="card">卡片</div>
@@ -177,15 +213,15 @@
               <input type="radio" id="opt_crown_yes" name="opt_crown" value="true" style="display:none;">
               <input type="radio" id="opt_crown_no" name="opt_crown" value="false" checked style="display:none;">
             </div>
-            <div class="form-group" data-template="card">
+            <div class="form-group" data-template="card poster plate">
               <label>显示皇冠</label>
               <div class="toggle-group">
                 <div class="toggle-switch" id="cardcrownToggle" onclick="toggleCheckbox(this, 'cardcrown')"></div>
-                <span class="toggle-label-text">在卡片中显示皇冠</span>
+                <span class="toggle-label-text">显示皇冠图标</span>
               </div>
               <input id="cardcrown" type="checkbox" style="display:none;">
             </div>
-            <div class="form-group" data-template="card">
+            <div class="form-group" data-template="card poster plate">
               <label for="cardcrowncount">皇冠数量</label>
               <input id="cardcrowncount" type="number" min="1" max="3" step="1" value="3">
             </div>
@@ -206,11 +242,11 @@
                 <output>100%</output>
               </div>
             </div>
-            <div class="form-group" data-template="card">
+            <div class="form-group" data-template="card poster plate">
               <label for="cardtitlecolor">关卡名称颜色</label>
               <input id="cardtitlecolor" type="color" value="#ffffff">
             </div>
-            <div class="form-group" data-template="card">
+            <div class="form-group" data-template="card poster plate">
               <label for="cardtitlesize">关卡名称字号</label>
               <div class="range-row">
                 <input id="cardtitlesize" type="range" min="30" max="250" step="1" value="100" class="slider" oninput="syncCardOutputs()">
@@ -218,16 +254,16 @@
               </div>
             </div>
 
-            <div class="form-section" data-template="card">作者名称</div>
-            <div class="form-group" data-template="card">
+            <div class="form-section" data-template="card poster">作者名称</div>
+            <div class="form-group" data-template="card poster">
               <label for="cardauthor">作者名称</label>
               <input id="cardauthor" type="text" value="Tomori1221_">
             </div>
-            <div class="form-group" data-template="card">
+            <div class="form-group" data-template="card poster">
               <label for="cardauthorcolor">作者名称颜色</label>
               <input id="cardauthorcolor" type="color" value="#ffffff">
             </div>
-            <div class="form-group" data-template="card">
+            <div class="form-group" data-template="card poster">
               <label for="cardauthorsize">作者名称字号</label>
               <div class="range-row">
                 <input id="cardauthorsize" type="range" min="30" max="250" step="1" value="129" class="slider" oninput="syncCardOutputs()">
@@ -244,11 +280,11 @@
               <label for="levelgemscolor">钻石数量颜色</label>
               <input id="levelgemscolor" type="color" value="#75cfdc">
             </div>
-            <div class="form-group" data-template="card">
+            <div class="form-group" data-template="card poster plate">
               <label for="cardgems">钻石数量</label>
               <input id="cardgems" type="number" min="0" max="999" step="1" value="20">
             </div>
-            <div class="form-group" data-template="card">
+            <div class="form-group" data-template="card poster plate">
               <label for="cardgemscolor">钻石图标颜色</label>
               <input id="cardgemscolor" type="color" value="#ffffff">
             </div>
@@ -270,15 +306,15 @@
               </div>
             </div>
 
-            <div class="form-section" data-template="card">星级</div>
-            <div class="form-group" data-template="card">
+            <div class="form-section" data-template="card poster plate">星级</div>
+            <div class="form-group" data-template="card poster plate">
               <label for="cardstars">星级数量</label>
               <div class="range-row">
                 <input id="cardstars" type="range" min="1" max="10" step="1" value="3" class="slider" oninput="syncCardOutputs()">
                 <output class="output-neutral" id="cardstarsValue">3 星</output>
               </div>
             </div>
-            <div class="form-group" data-template="card">
+            <div class="form-group" data-template="card poster plate">
               <label for="cardstarscolor">星级图标颜色</label>
               <input id="cardstarscolor" type="color" value="#ffffff">
             </div>
@@ -296,17 +332,38 @@
               </div>
             </div>
 
-            <div class="form-section" data-template="card">钻石数值文字</div>
-            <div class="form-group" data-template="card">
+            <div class="form-section" data-template="card poster plate">钻石数值文字</div>
+            <div class="form-group" data-template="card poster plate">
               <label for="cardvaluecolor">钻石数值文字颜色</label>
               <input id="cardvaluecolor" type="color" value="#ffffff">
             </div>
-            <div class="form-group" data-template="card">
+            <div class="form-group" data-template="card poster plate">
               <label for="cardvaluesize">钻石数值字号</label>
               <div class="range-row">
                 <input id="cardvaluesize" type="range" min="30" max="250" step="1" value="100" class="slider" oninput="syncCardOutputs()">
                 <output class="output-neutral" id="cardvaluesizeValue">100%</output>
               </div>
+            </div>
+
+            <div class="form-section" data-template="plate">联合作者</div>
+            <div class="form-group" data-template="plate">
+              <label>开启联合作者</label>
+              <div class="toggle-group">
+                <div class="toggle-switch" id="platejointToggle" onclick="toggleCheckbox(this, 'platejoint')"></div>
+                <span class="toggle-label-text">在封面下方显示联合作者</span>
+              </div>
+              <input id="platejoint" type="checkbox" style="display:none;" onchange="syncPlateJoint()">
+            </div>
+            <div class="form-group" data-template="plate" id="platejointcountGroup" hidden>
+              <label for="platejointcount">联合人数</label>
+              <div class="range-row">
+                <input id="platejointcount" type="range" min="1" max="5" step="1" value="3" class="slider" oninput="syncPlateJoint()">
+                <output class="output-neutral" id="platejointcountValue">3 人</output>
+              </div>
+            </div>
+            <div class="form-group form-group-full" data-template="plate" id="platejointlistGroup" hidden>
+              <label>联合作者名称与头像</label>
+              <div class="joint-list" id="plateJointList"></div>
             </div>
 
             <div class="form-section" data-template="classic">方块</div>
@@ -356,11 +413,11 @@
         <section class="panel">
           <div class="panel-head">
             <span class="panel-title">实时预览</span>
-            <span class="hint mono" id="previewSize">1024 × 577</span>
+            <span class="hint mono" id="previewSize">1024 × 576</span>
           </div>
           <div class="canvas-frame">
-            <canvas id="canvas" width="1024" height="577"></canvas>
-            <canvas id="canvasAlt" width="1024" height="577"></canvas>
+            <canvas id="canvas" width="1024" height="576"></canvas>
+            <canvas id="canvasAlt" width="1024" height="576"></canvas>
           </div>
         </section>
 
@@ -409,6 +466,10 @@
 
     window.syncCoverOutputs = function () {
         if (typeof window.__syncCoverOutputs === 'function') window.__syncCoverOutputs();
+    };
+
+    window.syncPlateJoint = function () {
+        if (typeof window.__syncPlateJoint === 'function') window.__syncPlateJoint();
     };
     document.addEventListener('DOMContentLoaded', function() {
         if (document.getElementById('newlabel').checked) {

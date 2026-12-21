@@ -4,13 +4,83 @@ function main() {
   var template = "classic";
   var templateFontSeq = 0;
   var cardAssets = window.RSCardAssets || {};
-  var TEMPLATE_DEFAULT_NAME = { classic: "Level Name", card: "Massif" };
+  var TEMPLATE_DEFAULT_NAME = { classic: "Level Name", card: "Massif", poster: "Massif", plate: "Massif" };
+  var COLOR_INPUTS = [
+    ["cardtitlecolor", "title", "#1c63b5"],
+    ["cardauthorcolor", "author", "#2a78c4"],
+    ["cardvaluecolor", "value", "#1c63b5"],
+    ["cardgemscolor", "gems", "#2f80d2"],
+    ["cardstarscolor", "star", "#2f80d2"],
+  ];
+  var ACCENT_INPUTS = { poster: ["posteraccent", "#5b4bff"], plate: ["plateaccent", "#2f80d2"] };
+  function rgba(hex, a) {
+    var h = String(hex || "").replace("#", "");
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    if (isNaN(n)) n = 0x2f80d2;
+    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+  }
+  function makeColors(v) {
+    return { title: v[0], author: v[1], value: v[2], gems: v[3], star: v[4] };
+  }
+  function makeJointItems() {
+    var arr = [];
+    for (var i = 0; i < 5; i++) arr.push({ name: "", src: "", img: null });
+    return arr;
+  }
   var templateState = {
     classic: { cover: "", bg: "", fontKey: "allo", radius: 0 },
-    card: { cover: "", bg: "", fontKey: "outfit", radius: 5 },
+    card: {
+      cover: "",
+      bg: "",
+      fontKey: "outfit",
+      radius: 5,
+      colors: makeColors(["#ffffff", "#ffffff", "#ffffff", "#ffffff", "#ffffff"]),
+    },
+    poster: {
+      cover: "",
+      bg: "",
+      fontKey: "outfit",
+      radius: 12,
+      accent: "#5b4bff",
+      colors: makeColors(["#ffffff", "#ffffff", "#ffffff", "#ffffff", "#ffffff"]),
+    },
+    plate: {
+      cover: "",
+      bg: "",
+      fontKey: "outfit",
+      radius: 0,
+      accent: "#2f80d2",
+      colors: makeColors(["#1c63b5", "#2a78c4", "#1c63b5", "#2f80d2", "#2f80d2"]),
+      joint: { on: false, count: 3, items: makeJointItems() },
+    },
   };
   
   var cardBadge = "";
+  // 画布比例：169 = 1024×576，43 = 1024×768
+  var canvasRatio = "169";
+  function ratioH() {
+    return canvasRatio === "43" ? 768 : 576;
+  }
+  function applyRatioUI() {
+    var btns = document.querySelectorAll(".ratio-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-ratio") === canvasRatio);
+    }
+  }
+  function syncRatioLabels() {
+    var sizeLabel = "1024 × " + ratioH();
+    var pv = document.getElementById("previewSize");
+    if (pv) pv.textContent = sizeLabel;
+    var ps = document.getElementById("pageSize");
+    if (ps) ps.textContent = sizeLabel + " / PNG";
+  }
+  function setCanvasRatio(r) {
+    canvasRatio = r === "43" ? "43" : "169";
+    applyRatioUI();
+    syncRatioLabels();
+    e();
+  }
 
   function applyBadgeUI() {
     var map = [
@@ -202,7 +272,7 @@ function main() {
   
   function renderCard() {
     var Wd = 1024,
-      Hd = 768;
+      Hd = ratioH();
     if (b.width !== Wd || b.height !== Hd) {
       b.width = Wd;
       b.height = Hd;
@@ -246,7 +316,16 @@ function main() {
 
     
     var coverColor = "#2a1c2d";
-    var coverX = R(879), coverY = R(795), coverW = R(1592), coverH = R(2504), coverRad = coverRadiusPx();
+    var coverRad = coverRadiusPx();
+    // 16:9 布局：封面按画布高度缩放，并与卡片一起整体水平居中
+    var cardWpx = clamp(numVal("cardwidth", 322), 220, 380);
+    var cardHpx = clamp(numVal("cardheight", 266), 150, 420);
+    var coverH = Math.round(Hd * 0.611);
+    var coverW = Math.round(coverH * (1592 / 2504));
+    var coverGap = Math.round(Hd * 0.105);
+    var left0 = Math.round((Wd - (coverW + coverGap + cardWpx)) / 2);
+    var coverX = left0,
+      coverY = Math.round((Hd - coverH) / 2);
     g.save();
     g.shadowColor = "rgba(8, 3, 12, 0.55)";
     g.shadowBlur = 24;
@@ -278,15 +357,8 @@ function main() {
     
     var cardColor = document.getElementById("cardbgcolor").value || "#357f86";
     var cardBorder = mixHex(cardColor, "#ffffff", 0.19);
-    var cardWpx = clamp(numVal("cardwidth", 322), 220, 380);
-    var cardHpx = clamp(numVal("cardheight", 266), 150, 420);
-    
-    var coverRight = R(879 + 1592);
-    var freeX = Math.max(0, Wd - coverRight - cardWpx);
-    var gapRef = R(4548) - coverRight - 319;
-    var gapRefSpan = Math.max(1, Wd - coverRight - 319);
-    var ox = coverRight + freeX * (gapRef / gapRefSpan),
-      oy = Hd / 2 - cardHpx / 2,
+    var ox = left0 + coverW + coverGap,
+      oy = Math.round(Hd / 2 - cardHpx / 2),
       ow = cardWpx,
       oh = cardHpx,
       bd = R(8),
@@ -368,7 +440,8 @@ function main() {
       stW = (stH * 34) / 30,
       stPitch = R(76);
     if (stars > 1) {
-      var maxPitch = (maxTextW - stW) / (stars - 1);
+      var starsAvail = maxTextW - trackedWidth(g, "Difficulty", labelSize, -0.01, labelW) - R(20);
+      var maxPitch = (Math.max(stW * 2, starsAvail) - stW) / (stars - 1);
       if (stPitch > maxPitch) {
         var sfr = Math.max(0.4, maxPitch / stPitch);
         stPitch = Math.max(1, maxPitch);
@@ -510,6 +583,784 @@ function main() {
     syncCardOutputs();
   }
 
+  function renderPoster() {
+    var Wd = 1024,
+      Hd = ratioH();
+    if (b.width !== Wd || b.height !== Hd) {
+      b.width = Wd;
+      b.height = Hd;
+    }
+    var g = b.getContext("2d");
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = "source-over";
+    g.shadowBlur = 0;
+    g.shadowOffsetX = 0;
+    g.shadowOffsetY = 0;
+    g.shadowColor = "rgba(0,0,0,0)";
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = "high";
+
+    var accent = document.getElementById("posteraccent").value || "#5b4bff";
+    var titleColor = document.getElementById("cardtitlecolor").value || "#ffffff";
+    var authorColor = document.getElementById("cardauthorcolor").value || "#ffffff";
+    var valueColor = document.getElementById("cardvaluecolor").value || "#ffffff";
+    var gemsColor = document.getElementById("cardgemscolor").value || "#ffffff";
+    var starColor = document.getElementById("cardstarscolor").value || "#ffffff";
+    var titleScale = clamp(numVal("cardtitlesize", 100), 30, 250) / 100;
+    var authorScale = clamp(numVal("cardauthorsize", 129), 30, 250) / 100;
+    var valueScale = clamp(numVal("cardvaluesize", 100), 30, 250) / 100;
+    var gems = Math.max(0, Math.min(999, Math.round(numVal("cardgems", 20))));
+    var stars = clamp(Math.round(numVal("cardstars", 3)), 1, 10);
+    var crowns = clamp(Math.round(numVal("cardcrowncount", 3)), 1, 3);
+    var showCrown = document.getElementById("cardcrown").checked;
+    var titleText = (document.getElementById("levelname").value || "").trim() || TEMPLATE_DEFAULT_NAME.poster;
+    var authorText = (document.getElementById("cardauthor").value || "").trim();
+
+    // ---------- 背景：主题色渐变 + 光晕 + 斜向光带 + 暗角 ----------
+    var baseGrad = g.createLinearGradient(0, 0, Wd * 0.4, Hd);
+    baseGrad.addColorStop(0, mixHex(accent, "#1c1244", 0.3));
+    baseGrad.addColorStop(0.5, mixHex(accent, "#0e0826", 0.66));
+    baseGrad.addColorStop(1, mixHex(accent, "#07040f", 0.9));
+    g.fillStyle = baseGrad;
+    g.fillRect(0, 0, Wd, Hd);
+
+    var glow = g.createRadialGradient(Wd * 0.2, Hd * 0.04, 0, Wd * 0.2, Hd * 0.04, Wd * 0.92);
+    glow.addColorStop(0, "rgba(255,255,255,0.30)");
+    glow.addColorStop(0.42, "rgba(255,255,255,0.07)");
+    glow.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = glow;
+    g.fillRect(0, 0, Wd, Hd);
+
+    g.save();
+    g.translate(Wd * 0.55, Hd * 0.5);
+    g.rotate(-0.45);
+    g.fillStyle = "rgba(255,255,255,0.05)";
+    g.fillRect(-Wd * 1.2, -Hd * 0.64, Wd * 2.4, Hd * 0.2);
+    g.fillStyle = "rgba(255,255,255,0.035)";
+    g.fillRect(-Wd * 1.2, -Hd * 0.27, Wd * 2.4, Hd * 0.08);
+    g.fillStyle = "rgba(255,255,255,0.028)";
+    g.fillRect(-Wd * 1.2, Hd * 0.2, Wd * 2.4, Hd * 0.14);
+    g.restore();
+
+    // ---------- 封面几何 ----------
+    var coverImg = p && p.complete && (p.naturalWidth || p.width) ? p : null;
+    var aspect = coverImg
+      ? (coverImg.naturalWidth || coverImg.width) / (coverImg.naturalHeight || coverImg.height)
+      : 0.635;
+    if (!aspect || !isFinite(aspect)) aspect = 0.635;
+    var coverH = Math.min(540, Hd * 0.72),
+      coverW = coverH * aspect;
+    if (coverW > 380) {
+      coverW = 380;
+      coverH = coverW / aspect;
+    }
+    if (coverW < 200) {
+      coverW = 200;
+      coverH = coverW / aspect;
+    }
+    var maxCoverH = Hd - 48;
+    if (coverH > maxCoverH) {
+      coverH = maxCoverH;
+      coverW = coverH * aspect;
+    }
+    var framePad = 12;
+    var frameW = coverW + framePad * 2;
+    var frameH = coverH + framePad * 2;
+    var frameX = 84;
+    var frameY = (Hd - frameH) / 2;
+    var coverX = frameX + framePad;
+    var coverY = frameY + framePad;
+    var coverR = clamp(coverRadiusPx(), 0, Math.min(coverW, coverH) / 2);
+    var frameR = Math.min(coverR + framePad, Math.min(frameW, frameH) / 2);
+
+    // 圆环装饰
+    var ringCx = frameX + frameW / 2,
+      ringCy = frameY + frameH / 2;
+    g.strokeStyle = "rgba(255,255,255,0.10)";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(ringCx, ringCy, Math.max(frameW, frameH) * 0.64, 0, Math.PI * 2);
+    g.stroke();
+    g.strokeStyle = "rgba(255,255,255,0.055)";
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.arc(ringCx, ringCy, Math.max(frameW, frameH) * 0.8, 0, Math.PI * 2);
+    g.stroke();
+
+    // 暗角与底部压暗
+    var vig = g.createRadialGradient(Wd * 0.5, Hd * 0.5, Hd * 0.42, Wd * 0.5, Hd * 0.5, Wd * 0.78);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(4,1,12,0.42)");
+    g.fillStyle = vig;
+    g.fillRect(0, 0, Wd, Hd);
+    var bottomShade = g.createLinearGradient(0, Hd * 0.55, 0, Hd);
+    bottomShade.addColorStop(0, "rgba(0,0,0,0)");
+    bottomShade.addColorStop(1, "rgba(4,1,12,0.34)");
+    g.fillStyle = bottomShade;
+    g.fillRect(0, 0, Wd, Hd);
+
+    // 错位色块
+    g.save();
+    g.globalAlpha = 0.92;
+    g.fillStyle = mixHex(accent, "#ffffff", 0.42);
+    roundRect(g, frameX + 20, frameY + 22, frameW, frameH, frameR);
+    g.fill();
+    g.restore();
+
+    // 白色相框 + 投影
+    g.save();
+    g.shadowColor = "rgba(4,1,12,0.55)";
+    g.shadowBlur = 44;
+    g.shadowOffsetX = 0;
+    g.shadowOffsetY = 20;
+    g.fillStyle = "#f6f2ff";
+    roundRect(g, frameX, frameY, frameW, frameH, frameR);
+    g.fill();
+    g.restore();
+
+    // 封面
+    if (coverImg) {
+      g.save();
+      roundRect(g, coverX, coverY, coverW, coverH, coverR);
+      g.clip();
+      drawCoverFit(g, coverImg, coverX, coverY, coverW, coverH);
+      g.restore();
+    } else {
+      g.fillStyle = "#20182e";
+      roundRect(g, coverX, coverY, coverW, coverH, coverR);
+      g.fill();
+    }
+
+    // 封面角标
+    var badgeImg =
+      cardBadge === "new"
+        ? getRectImg(cardImages, "newBadge")
+        : cardBadge === "love"
+        ? getRectImg(cardImages, "loveBadge")
+        : null;
+    if (badgeImg) {
+      var badgeW = Math.min(coverW, 420) * (90 / 325);
+      var badgeH = badgeW * ((badgeImg.naturalHeight || badgeImg.height) / (badgeImg.naturalWidth || badgeImg.width));
+      g.drawImage(badgeImg, coverX - badgeW * 0.26, coverY - badgeW * 0.26, badgeW, badgeH);
+    }
+
+    // ---------- 右侧文字区 ----------
+    var colX = frameX + frameW + 64;
+    var colRight = Wd - 84;
+    var colW = Math.max(180, colRight - colX);
+
+    var s = 1,
+      mCrownH,
+      mCrownGap,
+      mTitleSize,
+      mAuthorSize,
+      mValueSize,
+      mGemH,
+      mStarH,
+      mStarPitch,
+      mGapCT,
+      mGapTA,
+      mGapAS,
+      mTileLH,
+      mAuthorLH,
+      mStatsH,
+      mBlockH;
+
+    function measure() {
+      mCrownH = 46 * s;
+      mCrownGap = 12 * s;
+      mGapCT = 20 * s;
+      mGapTA = 8 * s;
+      mGapAS = 44 * s;
+      mTitleSize = fitTracked(g, titleText, colW, 66 * titleScale * s, 700, -0.005, 12);
+      mAuthorSize = authorText ? fitTracked(g, authorText, colW, 22 * authorScale * s, 500, 0, 10) : 0;
+      mValueSize = 26 * valueScale * s;
+      mGemH = 26 * s;
+      mStarH = 22 * s;
+      mStarPitch = 31 * s;
+      mTileLH = mTitleSize * 1.16;
+      mAuthorLH = mAuthorSize * 1.42;
+      mStatsH = Math.max(mGemH, mStarH, mValueSize * 1.15);
+      mBlockH =
+        (showCrown ? mCrownH + mGapCT : 0) +
+        mTileLH +
+        (authorText ? mGapTA + mAuthorLH : 0) +
+        mGapAS +
+        mStatsH;
+    }
+    measure();
+    if (mBlockH > Hd - 140) {
+      s = (Hd - 140) / mBlockH;
+      measure();
+    }
+
+    var y = (Hd - mBlockH) / 2;
+
+    // 皇冠
+    if (showCrown) {
+      var crownImg = getRectImg(cardImages, "crown");
+      if (crownImg) {
+        var crH = mCrownH;
+        var crW = crH * ((crownImg.naturalWidth || crownImg.width) / (crownImg.naturalHeight || crownImg.height));
+        var crownTotal = crowns * crW + (crowns - 1) * mCrownGap;
+        if (crownTotal > colW) {
+          var ck = colW / crownTotal;
+          crW *= ck;
+          crH *= ck;
+        }
+        for (var ci = 0; ci < crowns; ci++) {
+          g.drawImage(crownImg, colX + ci * (crW + mCrownGap), y + (mCrownH - crH) / 2, crW, crH);
+        }
+      }
+      y += mCrownH + mGapCT;
+    }
+
+    // 关卡名称
+    g.textBaseline = "middle";
+    g.fillStyle = titleColor;
+    g.font = fontSpec(mTitleSize, 700);
+    trackedText(g, titleText, colX, y + mTileLH / 2, mTitleSize, -0.005, "left");
+    y += mTileLH;
+
+    // 作者名称
+    if (authorText) {
+      y += mGapTA;
+      g.fillStyle = authorColor;
+      g.font = fontSpec(mAuthorSize, 500);
+      trackedText(g, authorText, colX, y + mAuthorLH / 2, mAuthorSize, 0, "left");
+      y += mAuthorLH;
+    }
+
+    // 钻石 + 星级
+    y += mGapAS;
+    var rowCenter = y + mStatsH / 2;
+    var gemImg = tintedImage(getRectImg(cardImages, "diamond"), gemsColor);
+    var gemW = 0;
+    if (gemImg) {
+      gemW = mGemH * ((gemImg.naturalWidth || gemImg.width) / (gemImg.naturalHeight || gemImg.height));
+      g.drawImage(gemImg, colX, rowCenter - mGemH / 2, gemW, mGemH);
+    }
+    var gemsText = gems + " / " + gems;
+    var gemsTextW = trackedWidth(g, gemsText, mValueSize, 0, 700);
+    g.fillStyle = valueColor;
+    g.font = fontSpec(mValueSize, 700);
+    g.textBaseline = "middle";
+    trackedText(g, gemsText, colX + gemW + 10 * s, rowCenter + mValueSize * 0.04, mValueSize, 0, "left");
+
+    var starImg = tintedImage(getRectImg(cardImages, "star"), starColor);
+    if (starImg) {
+      var starW = mStarH * 34 / 30;
+      var pitch = mStarPitch;
+      if (stars > 1) {
+        var avail = colW - (gemW + 10 * s + gemsTextW) - 22 * s;
+        pitch = Math.min(pitch, (Math.max(starW * 2, avail) - starW) / (stars - 1));
+      }
+      pitch = Math.max(pitch, starW * 0.86);
+      var starsTotal = (stars - 1) * pitch + starW;
+      var starX = colRight - starsTotal;
+      for (var si = 0; si < stars; si++) {
+        g.drawImage(starImg, starX + si * pitch, rowCenter - mStarH / 2, starW, mStarH);
+      }
+    }
+
+    g.restore();
+    syncCardOutputs();
+  }
+
+  // ===== 蓝图铭牌（plate）：白蓝科技铭牌风格 =====
+
+  function chamferPath(g, x, y, w, h, c) {
+    c = c || {};
+    var tl = c.tl || 0,
+      tr = c.tr || 0,
+      br = c.br || 0,
+      bl = c.bl || 0;
+    g.beginPath();
+    g.moveTo(x + tl, y);
+    g.lineTo(x + w - tr, y);
+    if (tr) g.lineTo(x + w, y + tr);
+    g.lineTo(x + w, y + h - br);
+    if (br) g.lineTo(x + w - br, y + h);
+    g.lineTo(x + bl, y + h);
+    if (bl) g.lineTo(x, y + h - bl);
+    g.lineTo(x, y + tl);
+    if (tl) g.lineTo(x + tl, y);
+    g.closePath();
+  }
+
+  function cornerBracket(g, x, y, w, h, corner, len, color, lw) {
+    var o = 5;
+    g.save();
+    g.strokeStyle = color || "#2f7fd0";
+    g.lineWidth = lw || 3;
+    g.lineCap = "butt";
+    g.lineJoin = "miter";
+    g.beginPath();
+    if (corner === "tr") {
+      g.moveTo(x + w - len, y - o);
+      g.lineTo(x + w + o, y - o);
+      g.lineTo(x + w + o, y + len);
+    } else if (corner === "tl") {
+      g.moveTo(x + len, y - o);
+      g.lineTo(x - o, y - o);
+      g.lineTo(x - o, y + len);
+    } else if (corner === "br") {
+      g.moveTo(x + w - len, y + h + o);
+      g.lineTo(x + w + o, y + h + o);
+      g.lineTo(x + w + o, y + h - len);
+    } else {
+      g.moveTo(x + len, y + h + o);
+      g.lineTo(x - o, y + h + o);
+      g.lineTo(x - o, y + h - len);
+    }
+    g.stroke();
+    g.restore();
+  }
+
+  // 贴合切角的角括号：横线 → 与切角平行的斜线 → 竖线
+  function cornerBracketCut(g, x, y, w, h, corner, cut, len, color, lw, off) {
+    var o = off == null ? 4 : off;
+    var e = Math.max(4, cut - o * 0.4142);
+    var sideLen = Math.max(10, len * 0.55);
+    g.save();
+    g.strokeStyle = color || "#2f7fd0";
+    g.lineWidth = lw || 3;
+    g.lineCap = "butt";
+    g.lineJoin = "miter";
+    g.beginPath();
+    if (corner === "tr") {
+      g.moveTo(x + w - e - len, y - o);
+      g.lineTo(x + w - e, y - o);
+      g.lineTo(x + w + o, y + e);
+      g.lineTo(x + w + o, y + e + sideLen);
+    } else if (corner === "tl") {
+      g.moveTo(x + e + len, y - o);
+      g.lineTo(x + e, y - o);
+      g.lineTo(x - o, y + e);
+      g.lineTo(x - o, y + e + sideLen);
+    } else if (corner === "br") {
+      g.moveTo(x + w - e - len, y + h + o);
+      g.lineTo(x + w - e, y + h + o);
+      g.lineTo(x + w + o, y + h - e);
+      g.lineTo(x + w + o, y + h - e - sideLen);
+    } else {
+      g.moveTo(x + e + len, y + h + o);
+      g.lineTo(x + e, y + h + o);
+      g.lineTo(x - o, y + h - e);
+      g.lineTo(x - o, y + h - e - sideLen);
+    }
+    g.stroke();
+    g.restore();
+  }
+
+  function drawPlate(g, x, y, w, h, cut) {
+    g.save();
+    g.shadowColor = "rgba(54,120,192,0.30)";
+    g.shadowBlur = 18;
+    g.shadowOffsetX = 0;
+    g.shadowOffsetY = 6;
+    var grd = g.createLinearGradient(0, y, 0, y + h);
+    grd.addColorStop(0, "rgba(255,255,255,0.98)");
+    grd.addColorStop(0.55, "rgba(240,247,255,0.97)");
+    grd.addColorStop(1, "rgba(214,229,247,0.97)");
+    g.fillStyle = grd;
+    chamferPath(g, x, y, w, h, cut);
+    g.fill();
+    g.restore();
+    g.save();
+    chamferPath(g, x, y, w, h, cut);
+    g.clip();
+    var gloss = g.createLinearGradient(x, y, x, y + h);
+    gloss.addColorStop(0, "rgba(255,255,255,0.6)");
+    gloss.addColorStop(0.42, "rgba(255,255,255,0)");
+    gloss.addColorStop(1, "rgba(146,184,228,0.26)");
+    g.fillStyle = gloss;
+    g.fillRect(x, y, w, h);
+    g.fillStyle = "rgba(255,255,255,0.95)";
+    g.fillRect(x + 8, y + 1, w - 16, 1.5);
+    g.restore();
+    g.save();
+    g.strokeStyle = "rgba(255,255,255,0.95)";
+    g.lineWidth = 1.5;
+    chamferPath(g, x + 0.75, y + 0.75, w - 1.5, h - 1.5, cut);
+    g.stroke();
+    g.strokeStyle = "rgba(122,172,226,0.5)";
+    g.lineWidth = 1;
+    chamferPath(g, x + 1.75, y + 1.75, w - 3.5, h - 3.5, cut);
+    g.stroke();
+    g.restore();
+  }
+
+  function renderPlate() {
+    var Wd = 1024,
+      Hd = ratioH();
+    if (b.width !== Wd || b.height !== Hd) {
+      b.width = Wd;
+      b.height = Hd;
+    }
+    var g = b.getContext("2d");
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = "source-over";
+    g.shadowBlur = 0;
+    g.shadowOffsetX = 0;
+    g.shadowOffsetY = 0;
+    g.shadowColor = "rgba(0,0,0,0)";
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = "high";
+    g.textBaseline = "alphabetic";
+
+    var plateColor = (document.getElementById("plateaccent") && document.getElementById("plateaccent").value) || "#2f80d2";
+    var titleColor = document.getElementById("cardtitlecolor").value || "#1c63b5";
+    var valueColor = document.getElementById("cardvaluecolor").value || "#1c63b5";
+    var gemsColor = document.getElementById("cardgemscolor").value || "#2f80d2";
+    var starColor = document.getElementById("cardstarscolor").value || "#2f80d2";
+    var titleScale = clamp(numVal("cardtitlesize", 100), 30, 250) / 100;
+    var valueScale = clamp(numVal("cardvaluesize", 100), 30, 250) / 100;
+    var gems = Math.max(0, Math.min(999, Math.round(numVal("cardgems", 20))));
+    var stars = clamp(Math.round(numVal("cardstars", 3)), 1, 10);
+    var crowns = clamp(Math.round(numVal("cardcrowncount", 3)), 1, 3);
+    var showCrown = document.getElementById("cardcrown").checked;
+    var titleText = (document.getElementById("levelname").value || "").trim() || TEMPLATE_DEFAULT_NAME.plate;
+    var jointOn = document.getElementById("platejoint").checked;
+    var jointN = clamp(Math.round(numVal("platejointcount", 3)), 1, 5);
+
+    // ---------- 背景：主题色白蓝渐变 + 可选背景图 + 光晕 + 斜向光带 + 点阵 ----------
+    var bg = g.createLinearGradient(0, 0, Wd, Hd);
+    bg.addColorStop(0, "#ffffff");
+    bg.addColorStop(0.42, mixHex("#ffffff", plateColor, 0.1));
+    bg.addColorStop(1, mixHex("#ffffff", plateColor, 0.34));
+    g.fillStyle = bg;
+    g.fillRect(0, 0, Wd, Hd);
+
+    // 自定义背景图（默认 Massif.png），虚化后叠加白/主题色罩，保证铭牌可读
+    var plateBg = cardImages.background;
+    if (plateBg && plateBg.complete && plateBg.naturalWidth && plateBg.naturalHeight) {
+      g.save();
+      g.filter = "blur(7px) saturate(1)";
+      var bsc = Math.max(Wd / plateBg.naturalWidth, Hd / plateBg.naturalHeight) * 1.05;
+      var bdw = plateBg.naturalWidth * bsc,
+        bdh = plateBg.naturalHeight * bsc;
+      g.drawImage(plateBg, (Wd - bdw) / 2, (Hd - bdh) / 2, bdw, bdh);
+      g.restore();
+      var wash = g.createLinearGradient(0, 0, Wd, Hd);
+      wash.addColorStop(0, "rgba(255,255,255,0.8)");
+      wash.addColorStop(0.5, "rgba(255,255,255,0.62)");
+      wash.addColorStop(1, "rgba(255,255,255,0.4)");
+      g.fillStyle = wash;
+      g.fillRect(0, 0, Wd, Hd);
+      var tint = g.createLinearGradient(0, 0, Wd, Hd);
+      tint.addColorStop(0, "rgba(255,255,255,0)");
+      tint.addColorStop(1, rgba(plateColor, 0.24));
+      g.fillStyle = tint;
+      g.fillRect(0, 0, Wd, Hd);
+    }
+
+    var glow1 = g.createRadialGradient(Wd * 0.16, Hd * 0.04, 0, Wd * 0.16, Hd * 0.04, Wd * 0.72);
+    glow1.addColorStop(0, "rgba(255,255,255,0.96)");
+    glow1.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = glow1;
+    g.fillRect(0, 0, Wd, Hd);
+
+    var glow2 = g.createRadialGradient(Wd * 0.9, Hd * 0.98, 0, Wd * 0.9, Hd * 0.98, Wd * 0.55);
+    glow2.addColorStop(0, rgba(plateColor, 0.5));
+    glow2.addColorStop(1, rgba(plateColor, 0));
+    g.fillStyle = glow2;
+    g.fillRect(0, 0, Wd, Hd);
+
+    g.save();
+    g.translate(Wd * 0.58, Hd * 0.5);
+    g.rotate(-0.6);
+    g.fillStyle = "rgba(255,255,255,0.6)";
+    g.fillRect(-Wd, -Hd * 0.5, Wd * 2, Hd * 0.09);
+    g.fillRect(-Wd, -Hd * 0.24, Wd * 2, Hd * 0.035);
+    g.fillStyle = "rgba(255,255,255,0.36)";
+    g.fillRect(-Wd, Hd * 0.2, Wd * 2, Hd * 0.16);
+    g.restore();
+
+    g.fillStyle = rgba(plateColor, 0.18);
+    for (var dx = Math.round(Wd * 0.47); dx < Wd - 6; dx += 17) {
+      for (var dy = Math.round(Hd * 0.48); dy < Hd - 6; dy += 17) {
+        g.beginPath();
+        g.arc(dx, dy, 1.7, 0, 6.2832);
+        g.fill();
+      }
+    }
+
+    // ---------- 布局 ----------
+    var aspect = 0.635;
+    if (p && p.naturalWidth && p.naturalHeight) aspect = p.naturalWidth / p.naturalHeight;
+    var marginX = 56;
+    var coverH = Hd * 0.844;
+    var coverW = coverH * aspect;
+    if (coverW > 336) {
+      coverW = 336;
+      coverH = coverW / aspect;
+    }
+    if (coverW < 212) {
+      coverW = 212;
+      coverH = coverW / aspect;
+    }
+    var maxPlateCoverH = Hd - 76;
+    if (coverH > maxPlateCoverH) {
+      coverH = maxPlateCoverH;
+      coverW = coverH * aspect;
+    }
+    var coverX = marginX,
+      coverY = (Hd - coverH) / 2;
+    var colX = coverX + coverW + 44;
+    var colRight = Wd - marginX;
+    if (colRight - colX < 430) colRight = Math.min(Wd - 20, colX + 430);
+    var colW = Math.max(320, colRight - colX);
+
+    // ---------- 左侧：切角封面（白框 + 投影） ----------
+    var cut = 42,
+      pad = 9;
+    var fx = coverX - pad,
+      fy = coverY - pad,
+      fw = coverW + pad * 2,
+      fh = coverH + pad * 2;
+    g.save();
+    g.shadowColor = rgba(plateColor, 0.38);
+    g.shadowBlur = 30;
+    g.shadowOffsetY = 12;
+    g.fillStyle = "#ffffff";
+    chamferPath(g, fx, fy, fw, fh, { tr: cut + 5, bl: cut + 5 });
+    g.fill();
+    g.restore();
+    g.save();
+    g.strokeStyle = mixHex(plateColor, "#ffffff", 0.52);
+    g.lineWidth = 2;
+    chamferPath(g, fx + 1, fy + 1, fw - 2, fh - 2, { tr: cut + 4, bl: cut + 4 });
+    g.stroke();
+    g.restore();
+
+    g.save();
+    chamferPath(g, coverX, coverY, coverW, coverH, { tr: cut, bl: cut });
+    g.clip();
+    if (p && p.complete && p.naturalWidth) {
+      drawCoverFit(g, p, coverX, coverY, coverW, coverH);
+    } else {
+      g.fillStyle = mixHex(plateColor, "#ffffff", 0.82);
+      g.fillRect(coverX, coverY, coverW, coverH);
+    }
+    var topTint = g.createLinearGradient(0, coverY, 0, coverY + coverH * 0.42);
+    topTint.addColorStop(0, rgba(plateColor, 0.3));
+    topTint.addColorStop(1, rgba(plateColor, 0));
+    g.fillStyle = topTint;
+    g.fillRect(coverX, coverY, coverW, coverH * 0.42);
+    g.restore();
+
+    cornerBracketCut(g, fx, fy, fw, fh, "tr", cut + 5, 44, plateColor, 3, 4);
+
+    // 封面角标
+    var badgeImg =
+      cardBadge === "new"
+        ? getRectImg(cardImages, "newBadge")
+        : cardBadge === "love"
+        ? getRectImg(cardImages, "loveBadge")
+        : null;
+    if (badgeImg) {
+      var badgeW = Math.min(coverW, 420) * (90 / 325);
+      var badgeH = badgeW * ((badgeImg.naturalHeight || badgeImg.height) / (badgeImg.naturalWidth || badgeImg.width));
+      g.drawImage(badgeImg, coverX - badgeW * 0.26, coverY - badgeW * 0.26, badgeW, badgeH);
+    }
+
+    // ---------- 右侧铭牌堆叠 ----------
+    var titleH = 74,
+      row2H = 50,
+      crownH = 62,
+      gemH = 62,
+      cardW0 = 76,
+      cardH0 = 104,
+      nameGap = 24,
+      jointH = cardH0 + nameGap;
+    var gapA = 15,
+      gapB = 15,
+      gapC = 14,
+      gapD = 16;
+
+    var stackH = titleH + gapA + row2H;
+    stackH += showCrown ? gapB + crownH + gapC : gapB;
+    stackH += gemH;
+    if (jointOn) stackH += gapD + jointH;
+    var curY = (Hd - stackH) / 2;
+
+    // —— 标题牌 ——
+    drawPlate(g, colX, curY, colW, titleH, { tr: 24, bl: 14 });
+    cornerBracketCut(g, colX, curY, colW, titleH, "tr", 24, 46, plateColor, 3, 4);
+    var titleSize = fitTracked(g, titleText, colW - 96, 44 * titleScale, 800, -0.012, 16);
+    g.font = fontSpec(titleSize, 800);
+    g.fillStyle = titleColor;
+    g.textAlign = "left";
+    trackedText(g, titleText, colX + colW / 2, curY + titleH / 2 + titleSize * 0.34, titleSize, -0.012, "center");
+    curY += titleH + gapA;
+
+    // —— 第二行：星级牌（通栏） ——
+    drawPlate(g, colX, curY, colW, row2H, { bl: 12 });
+    var starImg = tintedImage(getRectImg(cardImages, "star"), starColor);
+    var stH = 22,
+      stW = (stH * 34) / 30,
+      stPitch = 27;
+    if (stars > 1) {
+      var maxPitch = (colW - 72 - stW) / (stars - 1);
+      stPitch = Math.min(stPitch, Math.max(stW * 0.9, maxPitch));
+    }
+    var starsTotal = (stars - 1) * stPitch + stW;
+    var sx = colX + (colW - starsTotal) / 2;
+    if (starImg) {
+      for (var si = 0; si < stars; si++) {
+        g.drawImage(starImg, sx + si * stPitch, curY + (row2H - stH) / 2, stW, stH);
+      }
+    }
+    curY += row2H + gapB;
+
+    // —— 皇冠牌 ——
+    if (showCrown) {
+      drawPlate(g, colX, curY, colW, crownH, { tr: 20, bl: 12 });
+      cornerBracketCut(g, colX, curY, colW, crownH, "tr", 20, 40, plateColor, 3, 4);
+      var crownImg = getRectImg(cardImages, "crown");
+      if (crownImg) {
+        var crH = 32,
+          crW = crH * 1.16,
+          crGap = 10;
+        var cwTotal = crowns * crW + (crowns - 1) * crGap;
+        var cx = colX + (colW - cwTotal) / 2;
+        for (var ci = 0; ci < crowns; ci++) {
+          g.drawImage(crownImg, cx + ci * (crW + crGap), curY + (crownH - crH) / 2, crW, crH);
+        }
+      }
+      curY += crownH + gapC;
+    }
+
+    // —— 钻石牌 ——
+    drawPlate(g, colX, curY, colW, gemH, { bl: 14 });
+    cornerBracket(g, colX, curY, colW, gemH, "tl", 26, plateColor, 3);
+    cornerBracket(g, colX, curY, colW, gemH, "tr", 26, plateColor, 3);
+    var gemText = gems + " / " + gems;
+    var gemIconH = 26,
+      gemIconW = 28;
+    var gemImg = getRectImg(cardImages, "diamond");
+    var gemDraw = tintedImage(gemImg, gemsColor);
+    var gemRowW =
+      (gemDraw ? gemIconW + 9 : 0) + trackedWidth(g, gemText, 27 * valueScale, -0.01, 800);
+    var gx = colX + (colW - gemRowW) / 2;
+    if (gemDraw) {
+      g.drawImage(gemDraw, gx, curY + (gemH - gemIconH) / 2, gemIconW, gemIconH);
+      gx += gemIconW + 9;
+    }
+    var valueSize = fitTracked(g, gemText, colW - 100, 27 * valueScale, 800, -0.01, 10);
+    g.font = fontSpec(valueSize, 800);
+    g.fillStyle = valueColor;
+    g.textAlign = "left";
+    trackedText(g, gemText, gx, curY + gemH / 2 + valueSize * 0.34, valueSize, -0.01, "left");
+    curY += gemH;
+    if (jointOn) curY += gapD;
+
+    // —— 联合作者头像卡 ——
+    if (jointOn) {
+      var cw = cardW0,
+        ch = cardH0,
+        cgap = 14;
+      var rowW = jointN * cw + (jointN - 1) * cgap;
+      if (rowW > colW) {
+        cgap = 10;
+        rowW = jointN * cw + (jointN - 1) * cgap;
+        if (rowW > colW) {
+          cw = Math.max(48, Math.floor((colW - (jointN - 1) * cgap) / jointN));
+          rowW = jointN * cw + (jointN - 1) * cgap;
+        }
+      }
+      ch = Math.min(ch, cw * 1.38);
+      var rx = colX + (colW - rowW) / 2;
+      var items = templateState.plate.joint.items;
+
+
+      for (var cj = 0; cj < jointN; cj++) {
+        var item = items[cj] || { name: "", src: "", img: null };
+        var bx = rx + cj * (cw + cgap);
+        var bcut = Math.round(cw * 0.17);
+        g.save();
+        g.shadowColor = rgba(plateColor, 0.42);
+        g.shadowBlur = 22;
+        g.shadowOffsetY = 8;
+        g.fillStyle = "#ffffff";
+        chamferPath(g, bx, curY, cw, ch, { tl: bcut, tr: bcut, br: bcut, bl: bcut });
+        g.fill();
+        g.restore();
+
+        g.save();
+        chamferPath(g, bx + 3, curY + 3, cw - 6, ch - 6, { tl: bcut - 1, tr: bcut - 1, br: bcut - 1, bl: bcut - 1 });
+        g.clip();
+        if (item.img && item.img.complete && item.img.naturalWidth) {
+          drawCoverFit(g, item.img, bx + 3, curY + 3, cw - 6, ch - 6);
+        } else {
+          var ph = g.createLinearGradient(0, curY, 0, curY + ch);
+          ph.addColorStop(0, mixHex("#ffffff", plateColor, 0.08));
+          ph.addColorStop(1, mixHex("#ffffff", plateColor, 0.4));
+          g.fillStyle = ph;
+          g.fillRect(bx + 3, curY + 3, cw - 6, ch - 6);
+          g.fillStyle = "rgba(255,255,255,0.92)";
+          g.beginPath();
+          g.arc(bx + cw / 2, curY + ch * 0.4, cw * 0.16, 0, 6.2832);
+          g.fill();
+          g.beginPath();
+          g.ellipse(bx + cw / 2, curY + ch * 0.82, cw * 0.28, ch * 0.22, 0, Math.PI, 0);
+          g.fill();
+        }
+        g.restore();
+
+        g.save();
+        g.strokeStyle = "rgba(120,175,230,0.8)";
+        g.lineWidth = 1.5;
+        chamferPath(g, bx + 0.75, curY + 0.75, cw - 1.5, ch - 1.5, { tl: bcut, tr: bcut, br: bcut, bl: bcut });
+        g.stroke();
+        g.restore();
+
+        if (item.name) {
+          var nSize = 13.5;
+          g.font = fontSpec(nSize, 600);
+          var nmW = g.measureText(item.name).width;
+          if (nmW > cw + 4 && nmW > 0) {
+            nSize = Math.max(8, nSize * (cw + 4) / nmW);
+            g.font = fontSpec(nSize, 600);
+          }
+          g.fillStyle = valueColor;
+          g.textAlign = "center";
+          g.fillText(item.name, bx + cw / 2, curY + ch + 17);
+        }
+      }
+
+      // 联合作者之间的分割线（画在头像卡之上，避免被卡片阴影冲淡）
+      for (var dv = 1; dv < jointN; dv++) {
+        var lx = rx + dv * (cw + cgap) - cgap / 2;
+        var ly0 = curY - 4,
+          ly1 = curY + ch + 6;
+        var lg = g.createLinearGradient(0, ly0, 0, ly1);
+        lg.addColorStop(0, rgba(plateColor, 0));
+        lg.addColorStop(0.14, rgba(plateColor, 0.58));
+        lg.addColorStop(0.86, rgba(plateColor, 0.58));
+        lg.addColorStop(1, rgba(plateColor, 0));
+        g.save();
+        g.shadowColor = rgba(plateColor, 0.35);
+        g.shadowBlur = 8;
+        g.strokeStyle = lg;
+        g.lineWidth = 2.5;
+        g.lineCap = "round";
+        g.beginPath();
+        g.moveTo(lx, ly0);
+        g.lineTo(lx, ly1);
+        g.stroke();
+        g.restore();
+      }
+    }
+
+    g.restore();
+  }
+
   function setText(id, text) {
     var el = document.getElementById(id);
     if (el && el.textContent !== text) el.textContent = text;
@@ -525,6 +1376,93 @@ function main() {
     setText("cardauthorsizeValue", Math.round(numVal("cardauthorsize", 129)) + "%");
     setText("cardlabelsizeValue", Math.round(numVal("cardlabelsize", 129)) + "%");
     setText("cardvaluesizeValue", Math.round(numVal("cardvaluesize", 100)) + "%");
+  }
+
+  function saveColorState(tpl) {
+    var st = templateState[tpl];
+    if (!st || !st.colors) return;
+    for (var i = 0; i < COLOR_INPUTS.length; i++) {
+      var el = document.getElementById(COLOR_INPUTS[i][0]);
+      if (el) st.colors[COLOR_INPUTS[i][1]] = el.value;
+    }
+    if (ACCENT_INPUTS[tpl]) {
+      var ae = document.getElementById(ACCENT_INPUTS[tpl][0]);
+      st.accent = ae ? ae.value : ACCENT_INPUTS[tpl][1];
+    }
+  }
+
+  function loadColorState(tpl) {
+    var st = templateState[tpl];
+    if (!st || !st.colors) return;
+    for (var i = 0; i < COLOR_INPUTS.length; i++) {
+      var el = document.getElementById(COLOR_INPUTS[i][0]);
+      if (el) el.value = st.colors[COLOR_INPUTS[i][1]] || COLOR_INPUTS[i][2];
+    }
+    if (ACCENT_INPUTS[tpl]) {
+      var ae = document.getElementById(ACCENT_INPUTS[tpl][0]);
+      if (ae) ae.value = st.accent || ACCENT_INPUTS[tpl][1];
+    }
+  }
+
+  function buildPlateJointRows() {
+    var box = document.getElementById("plateJointList");
+    if (!box) return;
+    var html = "";
+    for (var i = 0; i < 5; i++) {
+      html +=
+        '<div class="joint-row" data-joint="' + i + '">' +
+        '<span class="joint-index">' + (i + 1) + "</span>" +
+        '<label class="joint-avatar" title="选择头像">' +
+        '<span class="joint-avatar-preview" id="jointAvatarPreview' + i + '">头像</span>' +
+        '<input type="file" id="jointAvatar' + i + '" accept="image/png, image/jpeg" class="joint-avatar-input">' +
+        "</label>" +
+        '<input type="text" class="joint-name" id="jointName' + i + '" maxlength="24" placeholder="联合作者名称">' +
+        "</div>";
+    }
+    box.innerHTML = html;
+  }
+
+  function loadJointAvatar(idx, src, rerender) {
+    var item = templateState.plate.joint.items[idx];
+    if (!item) return;
+    item.src = src || "";
+    item.img = null;
+    var pv = document.getElementById("jointAvatarPreview" + idx);
+    if (pv) pv.style.backgroundImage = item.src ? 'url("' + item.src + '")' : "";
+    if (!item.src) {
+      if (rerender) e();
+      return;
+    }
+    var img = new Image();
+    img.onload = function () {
+      item.img = img;
+      if (rerender) e();
+    };
+    img.src = item.src;
+  }
+
+  function syncPlateJoint() {
+    var cb = document.getElementById("platejoint");
+    var cnt = document.getElementById("platejointcount");
+    var on = !!(cb && cb.checked);
+    var n = clamp(Math.round(cnt ? Number(cnt.value) || 3 : 3), 1, 5);
+    if (cnt) cnt.value = n;
+    setText("platejointcountValue", n + " 人");
+    var cg = document.getElementById("platejointcountGroup");
+    var lg = document.getElementById("platejointlistGroup");
+    if (cg) cg.hidden = !on;
+    if (lg) lg.hidden = !on;
+    var rows = document.querySelectorAll("#plateJointList .joint-row");
+    for (var i = 0; i < rows.length; i++) rows[i].hidden = i >= n;
+    var items = templateState.plate.joint.items;
+    for (var j = 0; j < 5; j++) {
+      var ne = document.getElementById("jointName" + j);
+      if (ne && document.activeElement !== ne) ne.value = items[j].name || "";
+      var pv = document.getElementById("jointAvatarPreview" + j);
+      if (pv) pv.style.backgroundImage = items[j].src ? 'url("' + items[j].src + '")' : "";
+    }
+    templateState.plate.joint.on = on;
+    templateState.plate.joint.count = n;
   }
 
   function coverRadiusPx() {
@@ -545,20 +1483,20 @@ function main() {
   }
 
   function currentBgSrc(tpl) {
-    return (templateState[tpl] && templateState[tpl].bg) || DEFAULT_BG[tpl];
+    return (templateState[tpl] && templateState[tpl].bg) || DEFAULT_BG[tpl] || "";
   }
 
   function applyCardImages(tpl) {
     p.src = currentCoverSrc(tpl);
     if (tpl === "classic") {
       W.src = currentBgSrc("classic");
-    } else {
-      cardImages.background.src = currentBgSrc("card");
+    } else if (cardImages.background) {
+      cardImages.background.src = currentBgSrc(tpl);
     }
   }
 
   function selectTemplateFont(tpl) {
-    var key = templateState[tpl].fontKey || (tpl === "card" ? "outfit" : "allo");
+    var key = templateState[tpl].fontKey || (tpl === "classic" ? "allo" : "outfit");
     if (!window.RSFonts || !fontPicker) {
       fontKey = key;
       return;
@@ -575,11 +1513,12 @@ function main() {
   function applyTemplate(tpl, opts) {
     opts = opts || {};
     var prev = template;
-    template = tpl === "card" ? "card" : "classic";
+    saveColorState(prev);
+    template = tpl === "card" || tpl === "poster" || tpl === "plate" ? tpl : "classic";
     var groups = document.querySelectorAll("[data-template]");
     for (var i = 0; i < groups.length; i++) {
       var want = groups[i].getAttribute("data-template");
-      groups[i].hidden = !(want === "both" || want === template);
+      groups[i].hidden = !(want === "both" || want.split(/\s+/).indexOf(template) >= 0);
     }
     var radios = document.getElementsByName("template");
     for (var j = 0; j < radios.length; j++) radios[j].checked = radios[j].value === template;
@@ -590,16 +1529,14 @@ function main() {
       }
     }
     applyCardImages(template);
+    loadColorState(template);
     var radiusEl = document.getElementById("coverradius");
     if (radiusEl) radiusEl.value = templateState[template].radius;
     syncCoverOutputs();
     if (!opts.skipFont) selectTemplateFont(template);
-    var sizeLabel = template === "classic" ? "1024 × 577" : "1024 × 768";
-    var pv = document.getElementById("previewSize");
-    if (pv) pv.textContent = sizeLabel;
-    var ps = document.getElementById("pageSize");
-    if (ps) ps.textContent = sizeLabel + " / PNG";
-    if (template === "classic" && b.height !== 577) b.height = 577;
+    syncRatioLabels();
+    if (b.height !== ratioH()) b.height = ratioH();
+    if (template === "plate") syncPlateJoint();
     e();
   }
 
@@ -650,6 +1587,14 @@ function main() {
   }
 
   function e() {
+    if (template === "plate") {
+      renderPlate();
+      return;
+    }
+    if (template === "poster") {
+      renderPoster();
+      return;
+    }
     if (template === "card") {
       renderCard();
       return;
@@ -661,8 +1606,11 @@ function main() {
       }
       return e;
     }
-    var A = parseInt(document.getElementById("padHoriz").value),
-      t = 1024 + A;
+    // 经典模板不再扩宽（长宽比滑杆已隐藏），高度跟随画布比例
+    var A = 0,
+      t = 1024,
+      Hd = ratioH();
+    if (b.height !== Hd) b.height = Hd;
     (b.width = t),
       G.save(),
       G.scale(2, 2),
@@ -696,7 +1644,7 @@ function main() {
       (G.globalAlpha = document.getElementById("bgdarkness").value / 100),
       G.fillRect(0, 0, b.width, b.height),
       (G.globalAlpha = 1),
-      G.drawImage(O, 0, 0, O.width, O.height, A / 2, 0, O.width, O.height),
+      G.drawImage(O, 0, 0, O.width, O.height, A / 2, (Hd - O.height) / 2, O.width, O.height),
       u.clearRect(0, 0, O.width, O.height),
       (M = document.getElementById("newlabel").checked),
       (h = document.getElementById("flipcanvas").checked),
@@ -809,7 +1757,7 @@ function main() {
           img = new Image();
         img.src = result;
         img.onload = function () {
-          templateState[template].cover = result;
+          if (templateState[template]) templateState[template].cover = result;
           p.src = result;
         };
       });
@@ -845,14 +1793,16 @@ function main() {
       reader.readAsDataURL(file);
       reader.addEventListener("load", function () {
         var result = this.result;
-        if (template === "card") {
-          templateState.card.bg = result;
-          cardImages.background.src = result;
-        } else {
+        if (!templateState[template]) {
+          return;
+        } else if (template === "classic") {
           t(result, 512, 512, function (dataUrl) {
             templateState.classic.bg = dataUrl;
             if (template === "classic") W.src = dataUrl;
           });
+        } else {
+          templateState[template].bg = result;
+          if (cardImages.background) cardImages.background.src = result;
         }
       });
     }
@@ -869,6 +1819,7 @@ function main() {
         t &&
           "OUTPUT" == t.tagName &&
           "coverradius" !== e[A].id &&
+          "platejointcount" !== e[A].id &&
           !/^card/.test(e[A].id || "") &&
           (t.innerHTML = e[A].value);
   }
@@ -979,7 +1930,69 @@ function main() {
       "{:}" +
       templateState.classic.radius +
       "{:}" +
-      templateState.card.radius;
+      templateState.card.radius +
+      "{:}" +
+      templateState.poster.radius +
+      "{:}" +
+      projectImagePart(templateState.poster.cover) +
+      "{:}" +
+      projectImagePart(templateState.poster.bg) +
+      "{:}" +
+      (document.getElementById("posteraccent").value || "#5b4bff") +
+      "{:}" +
+      encodeBase64Utf8(
+        JSON.stringify({
+          on: !!document.getElementById("platejoint").checked,
+          count: clamp(Math.round(Number(document.getElementById("platejointcount").value) || 3), 1, 5),
+          names: (function () {
+            var a = [];
+            for (var i = 0; i < 5; i++) a.push(templateState.plate.joint.items[i].name || "");
+            return a;
+          })(),
+        })
+      ) +
+      "{:}" +
+      projectImagePart(templateState.plate.joint.items[0].src) +
+      "{:}" +
+      projectImagePart(templateState.plate.joint.items[1].src) +
+      "{:}" +
+      projectImagePart(templateState.plate.joint.items[2].src) +
+      "{:}" +
+      projectImagePart(templateState.plate.joint.items[3].src) +
+      "{:}" +
+      projectImagePart(templateState.plate.joint.items[4].src) +
+      "{:}" +
+      [
+        templateState.plate.colors.title,
+        templateState.plate.colors.author,
+        templateState.plate.colors.value,
+        templateState.plate.colors.gems,
+        templateState.plate.colors.star,
+      ].join(",") +
+      "{:}" +
+      [
+        templateState.card.colors.title,
+        templateState.card.colors.author,
+        templateState.card.colors.value,
+        templateState.card.colors.gems,
+        templateState.card.colors.star,
+      ].join(",") +
+      "{:}" +
+      [
+        templateState.poster.colors.title,
+        templateState.poster.colors.author,
+        templateState.poster.colors.value,
+        templateState.poster.colors.gems,
+        templateState.poster.colors.star,
+      ].join(",") +
+      "{:}" +
+      projectImagePart(templateState.plate.cover) +
+      "{:}" +
+      projectImagePart(templateState.plate.bg) +
+      "{:}" +
+      (document.getElementById("plateaccent").value || "#2f80d2") +
+      "{:}" +
+      canvasRatio;
     g("thumbnailProject-" + e + ".rsthumbnail", encodeBase64Utf8(A));
   }
   function g(e, A) {
@@ -1027,7 +2040,7 @@ function main() {
               e(document.getElementById("flipcanvas"), L[14]),
               (document.getElementById("levelnamesize").value = L[15]),
               (document.getElementById("padHoriz").value = L[16]);
-            var savedTemplate = L[20] === "card" ? "card" : "classic";
+            var savedTemplate = L[20] === "card" || L[20] === "poster" || L[20] === "plate" ? L[20] : "classic";
             if (L.length > 20) {
               document.getElementById("cardauthor").value = L[21] || "";
               document.getElementById("cardcrown").checked = "true" == L[22];
@@ -1075,11 +2088,77 @@ function main() {
                 templateState.classic.radius = clamp(Number(L[47]) || 0, 0, 80);
               if ("" !== L[48] && undefined !== L[48])
                 templateState.card.radius = clamp(Number(L[48]) || 0, 0, 80);
+              if ("" !== L[49] && undefined !== L[49])
+                templateState.poster.radius = clamp(Number(L[49]) || 0, 0, 80);
+              templateState.poster.cover = L[50] ? projectImageSrc(L[50]) : "";
+              templateState.poster.bg = L[51] ? projectImageSrc(L[51]) : "";
+              if (L[52]) {
+                document.getElementById("posteraccent").value = L[52];
+                templateState.poster.accent = String(L[52]);
+              }
+              if (L[53]) {
+                try {
+                  var jd = JSON.parse(decodeBase64Utf8(L[53]));
+                  if (jd) {
+                    templateState.plate.joint.on = !!jd.on;
+                    templateState.plate.joint.count = clamp(Number(jd.count) || 3, 1, 5);
+                    for (var jn = 0; jn < 5; jn++) {
+                      templateState.plate.joint.items[jn].name = (jd.names && jd.names[jn]) || "";
+                    }
+                  }
+                } catch (jerr) {}
+              }
+              for (var ja = 0; ja < 5; ja++) {
+                loadJointAvatar(ja, L[54 + ja] ? projectImageSrc(L[54 + ja]) : "", false);
+              }
+              if (L[59]) {
+                var pcol = String(L[59]).split(",");
+                var pkeys = ["title", "author", "value", "gems", "star"];
+                for (var pk = 0; pk < pkeys.length; pk++) {
+                  if (/^#[0-9a-f]{6}$/i.test(pcol[pk] || "")) templateState.plate.colors[pkeys[pk]] = pcol[pk];
+                }
+              }
+              document.getElementById("platejoint").checked = templateState.plate.joint.on;
+              document
+                .getElementById("platejointToggle")
+                .classList.toggle("active", templateState.plate.joint.on);
+              document.getElementById("platejointcount").value = templateState.plate.joint.count;
+              var legacyColors = [
+                document.getElementById("cardtitlecolor").value,
+                document.getElementById("cardauthorcolor").value,
+                document.getElementById("cardvaluecolor").value,
+                document.getElementById("cardgemscolor").value,
+                document.getElementById("cardstarscolor").value,
+              ];
+              templateState.card.colors = makeColors(legacyColors);
+              templateState.poster.colors = makeColors(legacyColors);
+              var ckeys = ["title", "author", "value", "gems", "star"];
+              if (L[62]) templateState.plate.cover = projectImageSrc(L[62]);
+              if (L[63]) templateState.plate.bg = projectImageSrc(L[63]);
+              if (L[64] && /^#[0-9a-f]{6}$/i.test(String(L[64]))) {
+                templateState.plate.accent = String(L[64]);
+                document.getElementById("plateaccent").value = String(L[64]);
+              }
+              if (L[60]) {
+                var c60 = String(L[60]).split(",");
+                for (var ck = 0; ck < ckeys.length; ck++) {
+                  if (/^#[0-9a-f]{6}$/i.test(c60[ck] || "")) templateState.card.colors[ckeys[ck]] = c60[ck];
+                }
+              }
+              if (L[61]) {
+                var c61 = String(L[61]).split(",");
+                for (var cl = 0; cl < ckeys.length; cl++) {
+                  if (/^#[0-9a-f]{6}$/i.test(c61[cl] || "")) templateState.poster.colors[ckeys[cl]] = c61[cl];
+                }
+              }
             }
+            canvasRatio = L[65] === "43" ? "43" : "169";
+            applyRatioUI();
             applyTemplate(savedTemplate, { keepName: !0, skipFont: !0 });
             restoreFont(L[17], L[18], L[19]);
             applyBadgeUI();
             syncCardOutputs();
+            syncPlateJoint();
           }
           w();
         });
@@ -1089,7 +2168,7 @@ function main() {
     var e = b.toDataURL("image/png"),
       A = document.createElement("a"),
       t = "world1";
-    if (template === "card") {
+    if (template !== "classic") {
       t =
         (document.getElementById("levelname").value || "")
           .trim()
@@ -1128,7 +2207,14 @@ function main() {
     B = document.getElementById("gemrecolor"),
     d = B.getContext("2d");
   var y = document.getElementById("form");
-  y.addEventListener("change", function () {
+  y.addEventListener("change", function (ev) {
+    var tid = ev && ev.target ? ev.target.id : "";
+    for (var ci = 0; ci < COLOR_INPUTS.length; ci++) {
+      if (COLOR_INPUTS[ci][0] === tid) {
+        saveColorState(template);
+        break;
+      }
+    }
     e();
   }),
     document
@@ -1172,10 +2258,14 @@ function main() {
   var DEFAULT_COVER = {
     classic: p.src,
     card: cardAssets.cover || p.src,
+    poster: cardAssets.cover || p.src,
+    plate: cardAssets.cover || p.src,
   };
   var DEFAULT_BG = {
     classic: W.src,
     card: cardAssets.background || "",
+    poster: cardAssets.background || "",
+    plate: cardAssets.cover || "",
   };
   var c = new Image();
   c.src =
@@ -1233,10 +2323,50 @@ function main() {
       if (this.checked) applyTemplate(this.value);
     });
   }
+  var ratioBtns = document.querySelectorAll(".ratio-btn");
+  for (var rb = 0; rb < ratioBtns.length; rb++) {
+    ratioBtns[rb].addEventListener("click", function () {
+      setCanvasRatio(this.getAttribute("data-ratio"));
+    });
+  }
+  applyRatioUI();
+  buildPlateJointRows();
+  for (var ji = 0; ji < 5; ji++) {
+    (function (idx) {
+      var nameEl = document.getElementById("jointName" + idx);
+      if (nameEl) {
+        nameEl.addEventListener("input", function () {
+          templateState.plate.joint.items[idx].name = nameEl.value;
+          e();
+        });
+      }
+      var fileEl = document.getElementById("jointAvatar" + idx);
+      if (fileEl) {
+        fileEl.addEventListener("change", function () {
+          var file = fileEl.files[0];
+          if (!file) return;
+          var fr = new FileReader();
+          fr.readAsDataURL(file);
+          fr.addEventListener("load", function () {
+            loadJointAvatar(idx, fr.result, true);
+          });
+        });
+      }
+    })(ji);
+  }
   window.__syncCardOutputs = syncCardOutputs;
   window.__setCardBadge = setCardBadge;
   window.__syncCoverOutputs = syncCoverOutputs;
+  window.__syncPlateJoint = syncPlateJoint;
   applyBadgeUI();
-  applyTemplate(/(?:^|[#&])card(?:$|[&])/i.test(location.hash) ? "card" : "classic");
+  applyTemplate(
+    /(?:^|[#&])plate(?:$|[&])/i.test(location.hash)
+      ? "plate"
+      : /(?:^|[#&])poster(?:$|[&])/i.test(location.hash)
+      ? "poster"
+      : /(?:^|[#&])card(?:$|[&])/i.test(location.hash)
+      ? "card"
+      : "classic"
+  );
 }
 main();
