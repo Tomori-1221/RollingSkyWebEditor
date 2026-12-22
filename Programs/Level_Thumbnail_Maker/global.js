@@ -94,20 +94,23 @@ const sqdldev = {
         });
     },
   };
+// 本工具不使用 Google Analytics（缩略图生成器为纯本地工具），设为 false 停止注入
+const ANALYTICS_ENABLED = !1;
 try {
-  sqdldev.runjs(
-    "https://www.googletagmanager.com/gtag/js?id=G-E48XX6KB6H",
-    !1,
-    !1,
-    !0
-  );
+  ANALYTICS_ENABLED &&
+    sqdldev.runjs(
+      "https://www.googletagmanager.com/gtag/js?id=G-E48XX6KB6H",
+      !1,
+      !1,
+      !0
+    );
 } catch {}
 function gtag() {
   dataLayer.push(arguments);
 }
 (window.dataLayer = window.dataLayer || []),
-  gtag("js", new Date()),
-  gtag("config", "G-E48XX6KB6H");
+  ANALYTICS_ENABLED &&
+    (gtag("js", new Date()), gtag("config", "G-E48XX6KB6H"));
 const date = new Date();
 let month = date.getMonth();
 var isUseFestiveDecoration = !0,

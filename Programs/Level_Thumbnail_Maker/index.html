@@ -7,8 +7,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="pagename" content="Rolling Sky Thumbnail Generator">
   <meta name="description" content="A tool to help generate thumbnails for Rolling Sky that can be used on websites like Youtube or BiliBili.">
-  <meta property="og:image" content="https://sqdldev.github.io/rolling-sky/thumbnail-maker/webicon.png">
-  <link rel="image_src" href="https://sqdldev.github.io/rolling-sky/thumbnail-maker/webicon.png">
+  <meta property="og:image" content="webicon.png">
+  <link rel="image_src" href="webicon.png">
   <link rel="stylesheet" href="../flat.css">
   <script src="../theme.js"></script>
   <link rel="stylesheet" href="style.css">
@@ -430,8 +430,6 @@
             <button type="button" id="buttonProj" class="btn">下载工程 (RSTHUMBNAIL)</button>
           </div>
         </section>
-
-        <canvas id="gemrecolor" width="64" height="54" style="display:none;"></canvas>
       </aside>
     </div>
   </main>
@@ -446,14 +444,14 @@
         const isActive = element.classList.contains('active');
         document.getElementById('opt_crown_yes').checked = isActive;
         document.getElementById('opt_crown_no').checked = !isActive;
-        document.getElementById('opt_crown_yes').dispatchEvent(new Event('change'));
+        document.getElementById('opt_crown_yes').dispatchEvent(new Event('change', { bubbles: true }));
     }
 
     function toggleCheckbox(element, targetId) {
         element.classList.toggle('active');
         const target = document.getElementById(targetId);
         target.checked = element.classList.contains('active');
-        target.dispatchEvent(new Event('change'));
+        target.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
     window.syncCardOutputs = function () {

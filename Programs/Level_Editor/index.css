@@ -1166,8 +1166,6 @@ c-tile {
     position: relative;
      
     transition: transform 0.1s ease, opacity 0.1s ease, box-shadow 0.1s ease;
-    will-change: transform, opacity;
-    transform: translateZ(0);  
 }
 
  
@@ -1225,6 +1223,19 @@ c-tile:hover {
 c-tile:active {
     transform: scale(0.97) translateZ(0);
     transition: transform 0.05s ease;
+}
+
+/* 拖动绘制期间：屏蔽 hover 的 transform/z-index/box-shadow 与过渡。
+   鼠标掠过大量瓦片时，:hover 轮流触发 scale 过渡和层叠重排，
+   在 Safari 上是地编绘制卡顿的主因。背景/描边提亮保留，观感不变。 */
+#canvas.tilepainting c-tile {
+    transition: none;
+}
+#canvas.tilepainting c-tile:hover {
+    transform: none;
+    z-index: auto;
+    box-shadow: none;
+    transition: none;
 }
 
  

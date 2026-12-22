@@ -99,6 +99,7 @@ function main() {
     var next = kind === "new" || kind === "love" ? kind : "";
     cardBadge = cardBadge === next ? "" : next;
     applyBadgeUI();
+    e();
   }
 
   function fontSpec(size, weight) {
@@ -1376,6 +1377,7 @@ function main() {
     setText("cardauthorsizeValue", Math.round(numVal("cardauthorsize", 129)) + "%");
     setText("cardlabelsizeValue", Math.round(numVal("cardlabelsize", 129)) + "%");
     setText("cardvaluesizeValue", Math.round(numVal("cardvaluesize", 100)) + "%");
+    e();
   }
 
   function saveColorState(tpl) {
@@ -1463,6 +1465,7 @@ function main() {
     }
     templateState.plate.joint.on = on;
     templateState.plate.joint.count = n;
+    e();
   }
 
   function coverRadiusPx() {
@@ -1476,6 +1479,7 @@ function main() {
     var v = clamp(Math.round(Number(el.value) || 0), 0, 80);
     if (templateState[template]) templateState[template].radius = v;
     setText("coverradiusValue", v + "px");
+    e();
   }
 
   function currentCoverSrc(tpl) {
@@ -1487,11 +1491,14 @@ function main() {
   }
 
   function applyCardImages(tpl) {
-    p.src = currentCoverSrc(tpl);
+    var coverSrc = currentCoverSrc(tpl);
+    if (p.src !== coverSrc) p.src = coverSrc; // 同 src 跳过，避免重复解码触发重绘
     if (tpl === "classic") {
-      W.src = currentBgSrc("classic");
+      var bgSrc = currentBgSrc("classic");
+      if (W.src !== bgSrc) W.src = bgSrc;
     } else if (cardImages.background) {
-      cardImages.background.src = currentBgSrc(tpl);
+      var cardBg = currentBgSrc(tpl);
+      if (cardImages.background.src !== cardBg) cardImages.background.src = cardBg;
     }
   }
 
@@ -1504,7 +1511,10 @@ function main() {
     var seq = ++templateFontSeq;
     fontPicker.selectKey(key, false).then(
       function (def) {
-        if (seq === templateFontSeq) fontKey = def.key;
+        if (seq === templateFontSeq) {
+          fontKey = def.key;
+          e();
+        }
       },
       function () {}
     );
@@ -1586,7 +1596,17 @@ function main() {
     }
   }
 
+  // 渲染入口：合并同一帧内的多次请求（模板切换/批量状态变更只渲染一次）
+  var renderPending = !1;
   function e() {
+    if (renderPending) return;
+    renderPending = !0;
+    requestAnimationFrame(function () {
+      renderPending = !1;
+      renderNow();
+    });
+  }
+  function renderNow() {
     if (template === "plate") {
       renderPlate();
       return;
@@ -1691,18 +1711,10 @@ function main() {
       (u.font = fontSpec(50)),
       u.fillText("/", 340 + l, 460),
       (u.font = fontSpec(48)),
-      u.fillText(document.getElementById("gems").value, 380 + l, 460),
-      d.save(),
-      (d.fillStyle = document.getElementById("levelgemscolor").value),
-      d.fillRect(0, 0, E.width, E.height),
-      (d.globalCompositeOperation = "destination-in"),
-      d.drawImage(E, 0, 0),
-      d.restore(),
-      (d.globalCompositeOperation = "source-over"),
-      (j.src = B.toDataURL("image/png")),
-      (j.onload = function () {
-        D.src = j.src;
-      });
+      u.fillText(document.getElementById("gems").value, 380 + l, 460);
+      // 宝石染色：复用按色缓存（tintedImage），避免每帧 toDataURL 往返
+      var gemTinted = tintedImage(E, document.getElementById("levelgemscolor").value);
+      if (gemTinted) D = gemTinted;
     var w = r();
     u.drawImage(
       D,
@@ -1996,16 +2008,7 @@ function main() {
     g("thumbnailProject-" + e + ".rsthumbnail", encodeBase64Utf8(A));
   }
   function g(e, A) {
-    var t = document.createElement("a");
-    t.setAttribute(
-      "href",
-      "data:text/plain;charset=utf-8," + encodeURIComponent(A)
-    ),
-      t.setAttribute("download", e),
-      (t.style.display = "none"),
-      document.body.appendChild(t),
-      t.click(),
-      document.body.removeChild(t);
+    Downloader.text(e, A); // 复用 global.js 的下载助手
   }
   function n() {
     const e = document.getElementById("uploadpreset").files[0];
@@ -2165,6 +2168,7 @@ function main() {
     }
   }
   function f() {
+    renderNow(); // 下载前确保画布为最新状态（渲染已改为 rAF 合并调度）
     var e = b.toDataURL("image/png"),
       A = document.createElement("a"),
       t = "world1";
@@ -2198,15 +2202,15 @@ function main() {
       (navigator.userAgent.includes("Mac") && "ontouchend" in document)
     );
   }
-  var s = !1,
-    v;
+  var s = !1;
   const b = document.getElementById("canvas"),
     G = b.getContext("2d"),
     O = document.getElementById("canvasAlt"),
-    u = O.getContext("2d"),
-    B = document.getElementById("gemrecolor"),
-    d = B.getContext("2d");
+    u = O.getContext("2d");
   var y = document.getElementById("form");
+  y.addEventListener("input", function () {
+    e();
+  });
   y.addEventListener("change", function (ev) {
     var tid = ev && ev.target ? ev.target.id : "";
     for (var ci = 0; ci < COLOR_INPUTS.length; ci++) {
@@ -2231,8 +2235,6 @@ function main() {
   var E = new Image();
   E.src =
     "data:image/webp;base64,UklGRoADAABXRUJQVlA4WAoAAAAQAAAAPwAANwAAQUxQSBEDAAABoAVr2yFJev7S2J5Z27Zt27Zt27Zt27ZtszI6xlPRyPjjvcg/v/wreyP2NiImgP/S+tdJM9xxHND/t6QZTH6qAxcmzeC/vzznYn0u41jgHhkvBOaV8d1IV8t4NzBM1rQv8IpBF0XZWEbfD3jWpJuBERZtGGGct1wFjJXdDwIetfiZCtUmy5g2gHcL6FFgoDdoer3IB7KeAcyhwiOAmy36usBFsnZWgS+LvQL09RbdZlpH5kOBhRVxJuAik3Y1jPKm6Q74JcYnQK3bpPlyKhNl3gVYWVHnBY6zdfYPvS3zRAc043wPVFom/eEyV8m+EbCjIq8J7GvTmw5GN83JmwBPJ82oyT2A+yRpWicuzf/AsTttZt16NDBym80ibzcUmGXrzazbLQqjZP8JWFzRZwES2VcG1rRpEDA51l/AONnPJnun7TDgqljHARfZviXoEtNvwCyxhgITTd39Q4zxFg0HOuL8Aswm82rk72E6ETgvzkHAdaYbsb5u+QcYHWcAMNXylzPVWgaNAf6J8TUwn4x+BPaFLOcDx8fYFbjTsg1FzzFMBIZF8H3BtQxPUfyHPM0K/FLsE2AJ5U+uRBiY5l0NHFpsa+BRw6zEXDdvMjCwkK9DpTPvMOLel6N5gO+LvA0sr9wPiOw6cm4D9iiyLvB8Tqsei/E+1HLQz9vSKlTTnEWJv19IiwKf214C1lH4fNr5bugBYBvbqsCboR9oa70V6HTQ8JbuCtTTQDqwPSwa0HLAu5YngM0UXIt2XxR4FtjQsgTwUeBO2v9TprsCtTSv5aCPzzRdCQalkrQW8ErePcBOkuRHUcaNMq8Bq+UtAHyd2YlyPiwprUGlOzTdQX8v6XlKWpkoaWPgqdCNwH6SplbLwkySPgCWDs0B/CBpTsp7qOQb4DozE4HBko6lzB9I2wMPZC4FjpY+odSNTn0JLJyZCfhDnY1ysZR8P3DTpQQYKS1F2a/QPsDN0hnAabqc8if/AHNKI4Hp/9ALR6QjgFYHMIcf2hvY9zTgvkuAG3end27lYPRQqO5KL3WOYNW1BQBWUDggSAAAAPADAJ0BKkAAOAA+MRaJQyIhIRYEACADBLSAAC49gtRrgXQXWJfvQsgA/v5V0LX7pD//7h///t73//9v7iv//ky1v//yZUAAAA==";
-  var j = new Image();
-  j.src = E.src;
   var D = new Image(),
     o = new Image();
   o.src =
@@ -2311,11 +2313,17 @@ function main() {
           e();
         },
       })),
-    (v = setInterval(function () {
-      e();
-    }, 10)),
-    (Math.percentOf = function (e, A) {
-      return (e / 100) * A;
+    // 内置素材为异步 data URL，加载完成后触发一次重绘
+    // （取代原先 10ms 全画布轮询重绘；所有交互路径均已显式调用 e()）
+    [p, W, E, o, c, bgCardImg, cardImages.background, cardImages.crown, cardImages.diamond, cardImages.star, cardImages.newBadge, cardImages.loveBadge].forEach(function (im) {
+      var prev = im.onload;
+      im.onload = function (ev) {
+        if (typeof prev === "function") prev(ev);
+        e();
+      };
+      // data URL 加载可能早于本包装的挂载（load 事件已错过），
+      // 已完成的图片立即补一次渲染，否则首次进入会停留在半渲染状态
+      if (im.complete && (im.naturalWidth || im.width)) e();
     });
   var tplRadios = document.getElementsByName("template");
   for (var ri = 0; ri < tplRadios.length; ri++) {

@@ -1,5 +1,3 @@
-console.log('== Hey... Whats up? ==')
-
 function tuneSwatchText() {
 document.querySelectorAll('tbody td[style*="background-color"]').forEach((td) => {
   const rgb = getComputedStyle(td).backgroundColor.match(/\d+/g);
@@ -19,7 +17,6 @@ var rgbCopy
 window.onclick = e => {
     rgbCopy = e.target.style.backgroundColor;
 	if (rgbCopy != '') {
-		console.log(rgbCopy);
-		navigator.clipboard.writeText(rgbCopy)
+		navigator.clipboard.writeText(rgbCopy).catch(function () {})
 	}
 }

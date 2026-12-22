@@ -1,8 +1,7 @@
 ﻿var cst1 = window.location.search,
   cst2 = new URLSearchParams(cst1),
   cst3 = cst2.get("key");
-const cst4 = "BO0DlcDEGaLyAvBil2ONkvLvbbxnvlbOVBNHAe9R",
-  discord = "https://discord.gg/HWcxZfes2H";
+const discord = "https://discord.gg/HWcxZfes2H";
 var newurl = "https://sqdldev.github.io/rolling-sky/";
 function LOGIN() {
   function A(A, e) {

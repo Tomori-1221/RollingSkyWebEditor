@@ -183,7 +183,7 @@ tileset=../tileset/tileset01.png,64,64,0,0
 
 **加密**：`CryptoJS.TripleDES` + CBC，key `20150528`、iv `12345678`，输出 Base64。编辑器与加密器页共用同一实现，可互相解密。
 
-**技术栈**：原生 HTML / CSS / JavaScript（无构建步骤），jQuery 3.6（编辑器）、CryptoJS 4.0（编辑器 / 加密器）、pako 2.1（CMR）、Canvas API。没有框架，也没有打包器 —— 改完刷新即可看到效果。
+**技术栈**：原生 HTML / CSS / JavaScript（无构建步骤；编辑器不使用 jQuery），CryptoJS 4.1.1（编辑器 / 加密器 / 缩略图生成器按需加载）、pako 2.1（CMR）、Canvas API。没有框架，也没有打包器 —— 改完刷新即可看到效果。
 
 **性能约定**：画布格子不使用 `will-change` / `transition`，浮层避免大面积模糊，笔刷落子不做强制重排。当前 1200 行（6000 格）关卡在 1440×900 下滚动约 17 ms/帧。
 

@@ -112,11 +112,38 @@ var firstselectobj,
   tileselectval = 0;
 function changeval() {
   tileselectval = parseInt(tileselectinput.value);
+  editorTick();
 }
 function detectLeftButton(e) {
   return "buttons" in (e = e || window.event)
     ? 1 == e.buttons
     : 1 == (e.which || e.button);
+}
+// 地编笔刷映射（原三处重复的 switch 合并）：mode "start" 起点砖 / "end" 终点砖。
+// classKey 由调用方传入（桌面/移动路径分别按整串、首 class 匹配，保持原行为）。
+function applyGeoBrush(el, classKey, mode) {
+  var isStart = "start" === mode;
+  switch (classKey) {
+    case "0":
+      el.className = isStart ? "181" : "185";
+      break;
+    case "1":
+      el.className = isStart ? "182" : "186";
+      break;
+    case "2":
+      el.className = isStart ? "184" : "188";
+      break;
+    case "3":
+    case "4":
+    case "5":
+    case "6":
+    case "7":
+    case "8":
+      el.className = isStart ? "183" : "187";
+      break;
+    case "586":
+      isStart && (el.className = "589");
+  }
 }
 function detectRightButton(e) {
   return "buttons" in (e = e || window.event)
@@ -125,16 +152,27 @@ function detectRightButton(e) {
 }
 (document.onmousemove = function (e) {
   (e = e || window.event),
-    
     (evt = e),
-    1 == (e.buttons !== undefined ? e.buttons : e.which || e.button) && draw(e);
+    // rAF 节流拖动绘制：每个动画帧最多执行一次 draw
+    1 == (e.buttons !== undefined ? e.buttons : e.which || e.button) &&
+      (mouseDrawPending || ((mouseDrawPending = !0), requestAnimationFrame(function () { (mouseDrawPending = !1), draw(evt); })));
 }),
   (document.onmousedown = function (e) {
-    (e = e || window.event), draw((evt = e));
+    (e = e || window.event),
+      // 绘制期间屏蔽瓦片 hover 的 scale/z-index 过渡（见 index.css 的 tilepainting 规则）
+      1 == (e.buttons !== undefined ? e.buttons : e.which || e.button) &&
+        canvas.classList.add("tilepainting"),
+      draw((evt = e));
   }),
   (document.onmouseup = function (e) {
-    (e = e || window.event), (evt = e);
+    (e = e || window.event),
+      (evt = e),
+      canvas.classList.remove("tilepainting");
+  }),
+  (window.onblur = function () {
+    canvas.classList.remove("tilepainting");
   });
+var mouseDrawPending = !1;
 const queryString = window.location.search,
   urlParams = new URLSearchParams(queryString),
   leveldata = urlParams.get("l");
@@ -162,27 +200,42 @@ function loadtourl() {
 var touchHasMoved = !1;
 
 
+// 一次拖动往往跨多个瓦片，为每个瓦片单独安排 rAF 会在 Safari 下产生
+// 大量回调；这里合并为一个共享 rAF，同一帧内的所有动画一次性 flush。
+var tileAnimQueue = [],
+  tileAnimScheduled = !1;
+function flushTileAnimations() {
+  tileAnimScheduled = !1;
+  var queue = tileAnimQueue;
+  tileAnimQueue = [];
+  for (var i = 0; i < queue.length; i++) {
+    (function (tile, newId) {
+      var nextClass = newId === "0" ? "pop-out" : "pop-in";
+      var prevClass = newId === "0" ? "pop-in" : "pop-out";
+
+      if (tile.classList.contains(prevClass)) tile.classList.remove(prevClass);
+      if (tile.classList.contains(nextClass)) return;
+
+      tile.classList.add(nextClass);
+      var cleanup = function () {
+        tile.classList.remove(nextClass);
+        tile.removeEventListener("animationend", cleanup);
+        tile.removeEventListener("animationcancel", cleanup);
+      };
+      // Safari：动画被新绘制打断时触发 animationcancel，一并清理防止监听残留
+      tile.addEventListener("animationend", cleanup);
+      tile.addEventListener("animationcancel", cleanup);
+    })(queue[i][0], queue[i][1]);
+  }
+}
 function triggerTileAnimation(tile, oldId, newId) {
   if (oldId === newId) return;
 
-  
-  
-  
-  
-  requestAnimationFrame(function () {
-    var nextClass = newId === "0" ? "pop-out" : "pop-in";
-    var prevClass = newId === "0" ? "pop-in" : "pop-out";
-
-    if (tile.classList.contains(prevClass)) tile.classList.remove(prevClass);
-    if (tile.classList.contains(nextClass)) return; 
-
-    tile.classList.add(nextClass);
-    var handleAnimationEnd = function () {
-      tile.classList.remove(nextClass);
-      tile.removeEventListener("animationend", handleAnimationEnd);
-    };
-    tile.addEventListener("animationend", handleAnimationEnd);
-  });
+  tileAnimQueue.push([tile, newId]);
+  if (!tileAnimScheduled) {
+    tileAnimScheduled = !0;
+    requestAnimationFrame(flushTileAnimations);
+  }
 }
 
 
@@ -217,48 +270,11 @@ function mobiledraw(e) {
     var oldId = e.target.className.trim().split(" ")[0];
 
     if (isGeoStartBrush) {
-      switch (elem.className) {
-        case "0":
-          elem.className = "181";
-          break;
-        case "1":
-          elem.className = "182";
-          break;
-        case "2":
-          elem.className = "184";
-          break;
-        case "3":
-        case "4":
-        case "5":
-        case "6":
-        case "7":
-        case "8":
-          elem.className = "183";
-          break;
-        case "586":
-          elem.className = "589";
-      }
+      applyGeoBrush(elem, elem.className, "start");
       return;
     }
     if (isGeoEndBrush) {
-      switch (elem.className) {
-        case "0":
-          elem.className = "185";
-          break;
-        case "1":
-          elem.className = "186";
-          break;
-        case "2":
-          elem.className = "188";
-          break;
-        case "3":
-        case "4":
-        case "5":
-        case "6":
-        case "7":
-        case "8":
-          elem.className = "187";
-      }
+      applyGeoBrush(elem, elem.className, "end");
       return;
     }
     isUsingRandomizer && updaterandomizer(e),
@@ -320,48 +336,11 @@ function mobiledragdraw(e) {
       );
     if (allowdraw && "C-TILE" == t.tagName && !iscolorpicking) {
       if (isGeoStartBrush) {
-        switch (t.className) {
-          case "0":
-            t.className = "181";
-            break;
-          case "1":
-            t.className = "182";
-            break;
-          case "2":
-            t.className = "184";
-            break;
-          case "3":
-          case "4":
-          case "5":
-          case "6":
-          case "7":
-          case "8":
-            t.className = "183";
-            break;
-          case "586":
-            t.className = "589";
-        }
+        applyGeoBrush(t, t.className, "start");
         return;
       }
       if (isGeoEndBrush) {
-        switch (t.className) {
-          case "0":
-            t.className = "185";
-            break;
-          case "1":
-            t.className = "186";
-            break;
-          case "2":
-            t.className = "188";
-            break;
-          case "3":
-          case "4":
-          case "5":
-          case "6":
-          case "7":
-          case "8":
-            t.className = "187";
-        }
+        applyGeoBrush(t, t.className, "end");
         return;
       }
       isUsingRandomizer && updaterandomizermobile(t),
@@ -405,56 +384,20 @@ function draw(e) {
       var oldId = e.target.className.trim().split(" ")[0];
 
       if (isGeoStartBrush) {
-        switch (e.target.className.split(" ")[0]) {
-          case "0":
-            e.target.className = "181";
-            break;
-          case "1":
-            e.target.className = "182";
-            break;
-          case "2":
-            e.target.className = "184";
-            break;
-          case "3":
-          case "4":
-          case "5":
-          case "6":
-          case "7":
-          case "8":
-            e.target.className = "183";
-            break;
-          case "586":
-            e.target.className = "589";
-        }
+        applyGeoBrush(e.target, e.target.className.split(" ")[0], "start");
       } else if (isGeoEndBrush) {
-        switch (e.target.className.split(" ")[0]) {
-          case "0":
-            e.target.className = "185";
-            break;
-          case "1":
-            e.target.className = "186";
-            break;
-          case "2":
-            e.target.className = "188";
-            break;
-          case "3":
-          case "4":
-          case "5":
-          case "6":
-          case "7":
-          case "8":
-            e.target.className = "187";
-        }
+        applyGeoBrush(e.target, e.target.className.split(" ")[0], "end");
       } else {
         isUsingRandomizer && updaterandomizer(e);
         if (!isGeoStartBrush && !isUsingRandomizer) {
-          e.target.className = isUsingTempEraser
-            ? "0"
-            : tileselectval.toString();
+          // 仅在目标瓦片 id 实际变化时才写 className（Safari 下重复写属性
+          // 会触发样式重算；拖动回扫已画区域时这里原本每次都在写）
+          var wanted = isUsingTempEraser ? "0" : tileselectval.toString();
+          if (oldId !== wanted) e.target.className = wanted;
         }
       }
 
-      
+
       var newId = e.target.className.trim().split(" ")[0];
       triggerTileAnimation(e.target, oldId, newId);
 
@@ -495,6 +438,7 @@ function checkcolorpicker(e) {
     (isNaN(parseInt(e.target.className)) ||
       ((tileselectval = parseInt(e.target.className)), colorpickeroff())),
     "clp" == e.target.className && colorpickeron();
+  editorTick();
 }
 function preventNaNval() {
   isNaN(tileselectval) && (tileselectval = 0);
@@ -503,10 +447,13 @@ function colorpickeron() {
   (iscolorpicking = !0),
     geostartbrushoff(),
     geoendbrushoff(),
-    colorpickerbutton.classList.add("selected");
+    colorpickerbutton.classList.add("selected"),
+    editorTick();
 }
 function colorpickeroff() {
-  (iscolorpicking = !1), colorpickerbutton.classList.remove("selected");
+  (iscolorpicking = !1),
+    colorpickerbutton.classList.remove("selected"),
+    editorTick();
 }
 var geostartbrushbutton = document.getElementById("geobrush"),
   geoendbrushbutton = document.getElementById("geobrushAlt");
@@ -518,19 +465,25 @@ function geostartbrushon() {
   (isGeoStartBrush = !0),
     colorpickeroff(),
     geostartbrushbutton.classList.add("selected"),
-    geoendbrushoff();
+    geoendbrushoff(),
+    editorTick();
 }
 function geostartbrushoff() {
-  (isGeoStartBrush = !1), geostartbrushbutton.classList.remove("selected");
+  (isGeoStartBrush = !1),
+    geostartbrushbutton.classList.remove("selected"),
+    editorTick();
 }
 function geoendbrushon() {
   (isGeoEndBrush = !0),
     colorpickeroff(),
     geoendbrushbutton.classList.add("selected"),
-    geostartbrushoff();
+    geostartbrushoff(),
+    editorTick();
 }
 function geoendbrushoff() {
-  (isGeoEndBrush = !1), geoendbrushbutton.classList.remove("selected");
+  (isGeoEndBrush = !1),
+    geoendbrushbutton.classList.remove("selected"),
+    editorTick();
 }
 var trgt,
   CMath = {
@@ -558,18 +511,7 @@ function updaterandomizer(e) {
   }
 }
 function updaterandomizermobile(e) {
-  if (
-    0 <
-    (randomizerChoices = splitNewline(
-      document.getElementById("askrandomin").value
-    )).length &&
-    "" != randomizerChoices[0]
-  ) {
-    for (var t = 0; t < randomizerChoices.length; t++)
-      randomizerChoices[t] > maxtile && (randomizerChoices[t] = 0);
-    var l = randomizerChoices[CMath.intRandom(0, randomizerChoices.length)];
-    e.className = l;
-  }
+  updaterandomizer({ target: e });
 }
 
 
@@ -743,6 +685,7 @@ function ontoggleedit() {
   check2.checked
     ? ((allowdraw = !0), canvas.classList.add("notouchaction"))
     : ((allowdraw = !1), canvas.classList.remove("notouchaction"));
+  editorTick();
 }
 
 
@@ -1136,9 +1079,12 @@ function autocomplete(o, r) {
           ? (s--, l(t))
           : 13 == e.keyCode && (e.preventDefault(), -1 < s && t && t[s].click());
     }),
-    document.addEventListener("click", function (e) {
+    // 防止重复注册：先移除旧监听再添加
+    document.removeEventListener("click", autocomplete._docClick),
+    (autocomplete._docClick = function (e) {
       i(e.target);
-    });
+    }),
+    document.addEventListener("click", autocomplete._docClick);
 }
 function checkInput(e) {
   var t = /[^0-9\n\r]/gi;
@@ -1161,11 +1107,12 @@ var tprev = document.getElementById("tprev"),
 function isNumberBetween(e, t, l) {
   return t <= e && e <= l;
 }
-setInterval(function () {
+// 取代原先的 100ms 轮询：仅在笔刷状态/瓦片选择变化时同步预览与警告。
+// tprev 在脚本靠后位置才赋值（顶层早期可能触发 ontoggleedit），未就绪时直接跳过。
+function editorTick() {
+  if (!tprev) return;
   var e;
-  checkInput(inputrandomin),
-    (isUsingRandomizer = brushrandom.checked),
-    isShownTranslationWarning ||
+  isShownTranslationWarning ||
     ((document.documentElement.classList.contains("translated-ltr") ||
       document.documentElement.classList.contains("translated-rtl")) &&
       ((isShownTranslationWarning = !0),
@@ -1177,8 +1124,8 @@ setInterval(function () {
       isNumberBetween(e, 791, 795)) &&
       (showStencilWarning(), (isShownStencilsWarning = !0))),
     (function () {
-      
-      
+
+
       var nextOpacity = allowdraw ? "1" : "0.5";
       if (tprev.style.opacity !== nextOpacity) tprev.style.opacity = nextOpacity;
 
@@ -1194,7 +1141,19 @@ setInterval(function () {
 
       if (tprev.className !== String(nextClass)) tprev.className = nextClass;
     })();
-}, 100),
+}
+function syncRandomizerState() {
+  checkInput(inputrandomin), (isUsingRandomizer = brushrandom.checked);
+}
+brushrandom.addEventListener("change", syncRandomizerState),
+  inputrandomin.addEventListener("input", function () {
+    checkInput(inputrandomin);
+  }),
+  new MutationObserver(editorTick).observe(document.documentElement, {
+    attributes: !0,
+    attributeFilter: ["class"],
+  }),
+  editorTick(),
   PopupManager.setupPopup();
 var isAlwaysHideStencilWarning =
   "1" == localStorage.getItem("isAlwaysHideStencilWarning");
@@ -1815,9 +1774,7 @@ const editor = {
       get: function () {
         try {
           var e = localStorage.getItem("webeditorTilePalletFavorites");
-          return "[object Array]" === Object.prototype.toString.call(e)
-            ? e
-            : JSON.parse(e);
+          return Array.isArray(e) ? e : JSON.parse(e);
         } catch {
           return [];
         }
@@ -2078,7 +2035,6 @@ const Level = {
       for (var n = 0; n < 5; n++)
         if ("0" != e[5 * l + n].className) return t - l;
   },
-  getScrollPercent: function () { },
   getSpeedAtRow: function (e, t, l, n = null) {
     return lerp(e, t, percentage(l / 100, null == n ? loadedlength : n));
   },

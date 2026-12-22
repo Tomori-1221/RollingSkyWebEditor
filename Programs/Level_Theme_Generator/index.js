@@ -13,7 +13,7 @@ function drag() {
       if ("list" == f.parentElement.id && f.id !== b) {
         a.remove(a);
         for (let a = 0; a < e.length; a += 1) e[a] === f && (d = a);
-        console.log(c, d), c > d ? f.before(a) : f.after(a);
+        c > d ? f.before(a) : f.after(a);
       }
     });
 }
@@ -26,24 +26,8 @@ var list = document.getElementById("list"),
   template = list.innerHTML;
 const offset = 1;
 var id, pos;
-setInterval(function () {
-  for (var a, b = 0; b < list.children.length; b++)
-    (a = list.children[b]),
-      0 < a.children[2].value.length
-        ? ((pos = "0"),
-          0 < a.children[1].value.length
-            ? (0 > parseInt(a.children[0].value) && (a.children[1].value = "0"),
-              (pos = a.children[1].value),
-              (a.children[1].value = parseInt(a.children[1].value)))
-            : (a.children[1].value = 0),
-          (id = 1),
-          116 < parseInt(a.children[2].value) && (a.children[2].value = "116"),
-          0 > parseInt(a.children[2].value) && (a.children[2].value = "0"),
-          (id = a.children[2].value),
-          (a.children[2].value = parseInt(a.children[2].value)),
-          (a.children[0].innerText = themesdata.themename[parseInt(id)]))
-        : (a.children[2].value = "0");
-});
+// 输入归一化已由 update() 在每个 input 的 onchange 中完成，
+// 移除了原先持续扫描 DOM 的 setInterval
 function update() {
   
   var scenes = [];
@@ -261,7 +245,7 @@ var Theme = {
         a +
         "-" +
         parseInt(Math.random().toString().replace(".", ""));
-      return (s.id = u), list.appendChild(s), Organization.updateButtons(), u;
+      return (s.id = u), list.appendChild(s), Organization.updateButtons(), update(), u;
     },
     addFromInput() {
       var a = document.getElementById("rsuinp");
