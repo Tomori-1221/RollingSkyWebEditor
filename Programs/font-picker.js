@@ -133,6 +133,8 @@
 
     if (!select) throw new Error("RSFonts.attach: select 元素必填");
 
+    var selectToken = 0;
+
     function setStatus(text, isError) {
       if (!status) return;
       status.textContent = text || "";
@@ -154,18 +156,22 @@
 
     function selectKey(key, notify) {
       var def = getDef(key);
+      var token = ++selectToken;
       setStatus("正在加载字体…");
       return ensureLoaded(def).then(function () {
+        if (token !== selectToken) return registry[select.value] || def;
         select.value = def.key;
         setStatus(def.custom ? "已上传：" + def.label : "当前：" + def.label);
         if (notify) onChange(def);
         return def;
       }).catch(function (err) {
         console.error("[RSFonts] 字体加载失败", err);
+        if (token !== selectToken) return registry[select.value] || def;
         setStatus("字体加载失败，请检查字体文件", true);
         var fallback = registry.allo;
         if (def.key !== "allo") {
           ensureLoaded(fallback).then(function () {
+            if (token !== selectToken) return;
             select.value = fallback.key;
             if (notify) onChange(fallback);
           }).catch(function () {});
@@ -187,12 +193,15 @@
       upload.addEventListener("change", function () {
         var file = upload.files && upload.files[0];
         if (!file) return;
+        var uploadToken = ++selectToken;
         setStatus("正在读取字体…");
         addFile(file).then(function (def) {
           renderOptions();
+          if (uploadToken !== selectToken) return def;
           return selectKey(def.key, true);
         }).catch(function (err) {
           console.error("[RSFonts] 字体上传失败", err);
+          if (uploadToken !== selectToken) return;
           setStatus("无法使用该字体文件：" + (err && err.message ? err.message : "格式不受支持"), true);
         }).then(function () {
           upload.value = "";
@@ -207,9 +216,10 @@
       addDataUrl: function (dataUrl, label) {
         if (!dataUrl) return Promise.reject(new Error("字体数据为空"));
         var def = registerCustom(null, dataUrl, label || "自定义字体");
+        var token = ++selectToken;
         renderOptions();
         return ensureLoaded(def).then(function () {
-          select.value = def.key;
+          if (token === selectToken) select.value = def.key;
           return def;
         });
       }

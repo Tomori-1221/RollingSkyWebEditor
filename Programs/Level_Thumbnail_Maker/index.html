@@ -142,6 +142,35 @@
               <label for="background">上传关卡背景图片</label>
               <input id="background" type="file" accept="image/png, image/jpeg">
             </div>
+            <div class="form-group" data-template="plate">
+              <label>玻璃效果</label>
+              <div class="toggle-group">
+                <div class="toggle-switch active" id="plateglassToggle" onclick="toggleCheckbox(this, 'plateglass')"></div>
+                <span class="toggle-label-text">启用玻璃的镜面效果</span>
+              </div>
+              <input id="plateglass" type="checkbox" checked style="display:none;" onchange="syncPlateGlass()">
+            </div>
+            <div class="form-group" data-template="plate" id="plateGlassStrengthGroup">
+              <label for="plateglassstrength">玻璃效果强度</label>
+              <div class="range-row">
+                <input id="plateglassstrength" type="range" min="0" max="100" step="1" value="100" class="slider" oninput="syncPlateOutputs()">
+                <output class="output-neutral" id="plateglassstrengthValue">100%</output>
+              </div>
+            </div>
+            <div class="form-group" data-template="plate">
+              <label for="platebrightness">背景明暗度</label>
+              <div class="range-row">
+                <input id="platebrightness" type="range" min="30" max="130" step="1" value="100" class="slider" oninput="syncPlateOutputs()">
+                <output class="output-neutral" id="platebrightnessValue">100%</output>
+              </div>
+            </div>
+            <div class="form-group" data-template="plate">
+              <label for="plateblur">背景模糊程度</label>
+              <div class="range-row">
+                <input id="plateblur" type="range" min="0" max="40" step="1" value="7" class="slider" oninput="syncPlateOutputs()">
+                <output class="output-neutral" id="plateblurValue">7px</output>
+              </div>
+            </div>
             <div class="form-group" data-template="classic">
               <label for="bgdarkness">背景图片明度</label>
               <div class="range-row">
@@ -174,7 +203,7 @@
               <label for="posteraccent">背景主题色</label>
               <input id="posteraccent" type="color" value="#5b4bff">
             </div>
-            <div class="form-group" data-template="plate">
+            <div class="form-group" data-template="plate" id="plateaccentGroup">
               <label for="plateaccent">背景主题色</label>
               <input id="plateaccent" type="color" value="#2f80d2">
             </div>
@@ -434,10 +463,10 @@
     </div>
   </main>
 
-  <script src="../font-picker.js"></script>
+  <script src="../font-picker.js?v=20261224a"></script>
   <script src="card-assets.js"></script>
   <script src="global.js"></script>
-  <script src="index.js"></script>
+  <script src="index.js?v=20261224e"></script>
   <script>
     function toggleCrown(element) {
         element.classList.toggle('active');
@@ -468,6 +497,12 @@
 
     window.syncPlateJoint = function () {
         if (typeof window.__syncPlateJoint === 'function') window.__syncPlateJoint();
+    };
+    window.syncPlateGlass = function () {
+        if (typeof window.__syncPlateGlass === 'function') window.__syncPlateGlass();
+    };
+    window.syncPlateOutputs = function () {
+        if (typeof window.__syncPlateOutputs === 'function') window.__syncPlateOutputs();
     };
     document.addEventListener('DOMContentLoaded', function() {
         if (document.getElementById('newlabel').checked) {

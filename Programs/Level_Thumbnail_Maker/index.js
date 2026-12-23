@@ -957,6 +957,8 @@ function main() {
   }
 
   function drawPlate(g, x, y, w, h, cut) {
+    var glassOn = !(document.getElementById("plateglass") && !document.getElementById("plateglass").checked);
+    var glassK = glassOn ? clamp(numVal("plateglassstrength", 100) / 100, 0, 1) : 0;
     g.save();
     g.shadowColor = "rgba(54,120,192,0.30)";
     g.shadowBlur = 18;
@@ -970,18 +972,20 @@ function main() {
     chamferPath(g, x, y, w, h, cut);
     g.fill();
     g.restore();
-    g.save();
-    chamferPath(g, x, y, w, h, cut);
-    g.clip();
-    var gloss = g.createLinearGradient(x, y, x, y + h);
-    gloss.addColorStop(0, "rgba(255,255,255,0.6)");
-    gloss.addColorStop(0.42, "rgba(255,255,255,0)");
-    gloss.addColorStop(1, "rgba(146,184,228,0.26)");
-    g.fillStyle = gloss;
-    g.fillRect(x, y, w, h);
-    g.fillStyle = "rgba(255,255,255,0.95)";
-    g.fillRect(x + 8, y + 1, w - 16, 1.5);
-    g.restore();
+    if (glassK > 0) {
+      g.save();
+      chamferPath(g, x, y, w, h, cut);
+      g.clip();
+      var gloss = g.createLinearGradient(x, y, x, y + h);
+      gloss.addColorStop(0, "rgba(255,255,255," + 0.6 * glassK + ")");
+      gloss.addColorStop(0.42, "rgba(255,255,255,0)");
+      gloss.addColorStop(1, "rgba(146,184,228," + 0.26 * glassK + ")");
+      g.fillStyle = gloss;
+      g.fillRect(x, y, w, h);
+      g.fillStyle = "rgba(255,255,255," + 0.95 * glassK + ")";
+      g.fillRect(x + 8, y + 1, w - 16, 1.5);
+      g.restore();
+    }
     g.save();
     g.strokeStyle = "rgba(255,255,255,0.95)";
     g.lineWidth = 1.5;
@@ -1014,6 +1018,8 @@ function main() {
     g.imageSmoothingQuality = "high";
     g.textBaseline = "alphabetic";
 
+    var glassOn = !(document.getElementById("plateglass") && !document.getElementById("plateglass").checked);
+    var glassK = glassOn ? clamp(numVal("plateglassstrength", 100) / 100, 0, 1) : 0;
     var plateColor = (document.getElementById("plateaccent") && document.getElementById("plateaccent").value) || "#2f80d2";
     var titleColor = document.getElementById("cardtitlecolor").value || "#1c63b5";
     var valueColor = document.getElementById("cardvaluecolor").value || "#1c63b5";
@@ -1037,57 +1043,64 @@ function main() {
     g.fillStyle = bg;
     g.fillRect(0, 0, Wd, Hd);
 
-    // 自定义背景图（默认 Massif.png），虚化后叠加白/主题色罩，保证铭牌可读
+    // 自定义背景图（默认 Massif.png）：模糊与明暗度可调；白/主题色罩与光晕属于玻璃效果
+    var plateBlur = clamp(numVal("plateblur", 7), 0, 40);
+    var plateBright = clamp(numVal("platebrightness", 100), 30, 130);
     var plateBg = cardImages.background;
     if (plateBg && plateBg.complete && plateBg.naturalWidth && plateBg.naturalHeight) {
       g.save();
-      g.filter = "blur(7px) saturate(1)";
+      g.filter = "blur(" + plateBlur + "px) brightness(" + plateBright + "%) saturate(1)";
       var bsc = Math.max(Wd / plateBg.naturalWidth, Hd / plateBg.naturalHeight) * 1.05;
       var bdw = plateBg.naturalWidth * bsc,
         bdh = plateBg.naturalHeight * bsc;
       g.drawImage(plateBg, (Wd - bdw) / 2, (Hd - bdh) / 2, bdw, bdh);
       g.restore();
-      var wash = g.createLinearGradient(0, 0, Wd, Hd);
-      wash.addColorStop(0, "rgba(255,255,255,0.8)");
-      wash.addColorStop(0.5, "rgba(255,255,255,0.62)");
-      wash.addColorStop(1, "rgba(255,255,255,0.4)");
-      g.fillStyle = wash;
-      g.fillRect(0, 0, Wd, Hd);
-      var tint = g.createLinearGradient(0, 0, Wd, Hd);
-      tint.addColorStop(0, "rgba(255,255,255,0)");
-      tint.addColorStop(1, rgba(plateColor, 0.24));
-      g.fillStyle = tint;
-      g.fillRect(0, 0, Wd, Hd);
+      if (glassK > 0) {
+        var wash = g.createLinearGradient(0, 0, Wd, Hd);
+        wash.addColorStop(0, "rgba(255,255,255," + 0.8 * glassK + ")");
+        wash.addColorStop(0.5, "rgba(255,255,255," + 0.62 * glassK + ")");
+        wash.addColorStop(1, "rgba(255,255,255," + 0.4 * glassK + ")");
+        g.fillStyle = wash;
+        g.fillRect(0, 0, Wd, Hd);
+        var tint = g.createLinearGradient(0, 0, Wd, Hd);
+        tint.addColorStop(0, "rgba(255,255,255,0)");
+        tint.addColorStop(1, rgba(plateColor, 0.24 * glassK));
+        g.fillStyle = tint;
+        g.fillRect(0, 0, Wd, Hd);
+      }
     }
 
-    var glow1 = g.createRadialGradient(Wd * 0.16, Hd * 0.04, 0, Wd * 0.16, Hd * 0.04, Wd * 0.72);
-    glow1.addColorStop(0, "rgba(255,255,255,0.96)");
-    glow1.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = glow1;
-    g.fillRect(0, 0, Wd, Hd);
+    // 以下白色光晕、主题色光晕、镜面反光带、点阵均属于玻璃效果，关闭时一起隐藏
+    if (glassK > 0) {
+      var glow1 = g.createRadialGradient(Wd * 0.16, Hd * 0.04, 0, Wd * 0.16, Hd * 0.04, Wd * 0.72);
+      glow1.addColorStop(0, "rgba(255,255,255," + 0.96 * glassK + ")");
+      glow1.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = glow1;
+      g.fillRect(0, 0, Wd, Hd);
 
-    var glow2 = g.createRadialGradient(Wd * 0.9, Hd * 0.98, 0, Wd * 0.9, Hd * 0.98, Wd * 0.55);
-    glow2.addColorStop(0, rgba(plateColor, 0.5));
-    glow2.addColorStop(1, rgba(plateColor, 0));
-    g.fillStyle = glow2;
-    g.fillRect(0, 0, Wd, Hd);
+      var glow2 = g.createRadialGradient(Wd * 0.9, Hd * 0.98, 0, Wd * 0.9, Hd * 0.98, Wd * 0.55);
+      glow2.addColorStop(0, rgba(plateColor, 0.5 * glassK));
+      glow2.addColorStop(1, rgba(plateColor, 0));
+      g.fillStyle = glow2;
+      g.fillRect(0, 0, Wd, Hd);
 
-    g.save();
-    g.translate(Wd * 0.58, Hd * 0.5);
-    g.rotate(-0.6);
-    g.fillStyle = "rgba(255,255,255,0.6)";
-    g.fillRect(-Wd, -Hd * 0.5, Wd * 2, Hd * 0.09);
-    g.fillRect(-Wd, -Hd * 0.24, Wd * 2, Hd * 0.035);
-    g.fillStyle = "rgba(255,255,255,0.36)";
-    g.fillRect(-Wd, Hd * 0.2, Wd * 2, Hd * 0.16);
-    g.restore();
+      g.save();
+      g.translate(Wd * 0.58, Hd * 0.5);
+      g.rotate(-0.6);
+      g.fillStyle = "rgba(255,255,255," + 0.6 * glassK + ")";
+      g.fillRect(-Wd, -Hd * 0.5, Wd * 2, Hd * 0.09);
+      g.fillRect(-Wd, -Hd * 0.24, Wd * 2, Hd * 0.035);
+      g.fillStyle = "rgba(255,255,255," + 0.36 * glassK + ")";
+      g.fillRect(-Wd, Hd * 0.2, Wd * 2, Hd * 0.16);
+      g.restore();
 
-    g.fillStyle = rgba(plateColor, 0.18);
-    for (var dx = Math.round(Wd * 0.47); dx < Wd - 6; dx += 17) {
-      for (var dy = Math.round(Hd * 0.48); dy < Hd - 6; dy += 17) {
-        g.beginPath();
-        g.arc(dx, dy, 1.7, 0, 6.2832);
-        g.fill();
+      g.fillStyle = rgba(plateColor, 0.18 * glassK);
+      for (var dx = Math.round(Wd * 0.47); dx < Wd - 6; dx += 17) {
+        for (var dy = Math.round(Hd * 0.48); dy < Hd - 6; dy += 17) {
+          g.beginPath();
+          g.arc(dx, dy, 1.7, 0, 6.2832);
+          g.fill();
+        }
       }
     }
 
@@ -1443,6 +1456,25 @@ function main() {
     img.src = item.src;
   }
 
+  function syncPlateOutputs() {
+    setText("plateglassstrengthValue", Math.round(clamp(numVal("plateglassstrength", 100), 0, 100)) + "%");
+    setText("platebrightnessValue", Math.round(numVal("platebrightness", 100)) + "%");
+    setText("plateblurValue", Math.round(numVal("plateblur", 7)) + "px");
+    e();
+  }
+
+  function syncPlateGlass() {
+    var cb = document.getElementById("plateglass");
+    var on = !cb || cb.checked;
+    var tg = document.getElementById("plateglassToggle");
+    if (tg) tg.classList.toggle("active", on);
+    var ag = document.getElementById("plateaccentGroup");
+    if (ag) ag.hidden = !(template === "plate" && on);
+    var sg = document.getElementById("plateGlassStrengthGroup");
+    if (sg) sg.hidden = !(template === "plate" && on);
+    if (template === "plate") e();
+  }
+
   function syncPlateJoint() {
     var cb = document.getElementById("platejoint");
     var cnt = document.getElementById("platejointcount");
@@ -1546,7 +1578,10 @@ function main() {
     if (!opts.skipFont) selectTemplateFont(template);
     syncRatioLabels();
     if (b.height !== ratioH()) b.height = ratioH();
-    if (template === "plate") syncPlateJoint();
+    if (template === "plate") {
+      syncPlateJoint();
+      syncPlateGlass();
+    }
     e();
   }
 
@@ -1664,7 +1699,6 @@ function main() {
       (G.globalAlpha = document.getElementById("bgdarkness").value / 100),
       G.fillRect(0, 0, b.width, b.height),
       (G.globalAlpha = 1),
-      G.drawImage(O, 0, 0, O.width, O.height, A / 2, (Hd - O.height) / 2, O.width, O.height),
       u.clearRect(0, 0, O.width, O.height),
       (M = document.getElementById("newlabel").checked),
       (h = document.getElementById("flipcanvas").checked),
@@ -1758,6 +1792,8 @@ function main() {
         (document.getElementById("levelnamesize").nextElementSibling.value =
           document.getElementById("levelnamesize").value + "%")),
       M && u.drawImage(c, 0, 0, c.width, c.height, h ? 5 : 641, 10, 90, 90);
+    // 本帧内容绘制到 canvasAlt 后再合成到可见画布，避免预览滞后一帧
+    G.drawImage(O, 0, 0, O.width, O.height, A / 2, (Hd - O.height) / 2, O.width, O.height);
   }
   function A() {
     const file = document.getElementById("cover").files[0];
@@ -1832,6 +1868,9 @@ function main() {
           "OUTPUT" == t.tagName &&
           "coverradius" !== e[A].id &&
           "platejointcount" !== e[A].id &&
+          "plateblur" !== e[A].id &&
+          "platebrightness" !== e[A].id &&
+          "plateglassstrength" !== e[A].id &&
           !/^card/.test(e[A].id || "") &&
           (t.innerHTML = e[A].value);
   }
@@ -2004,7 +2043,15 @@ function main() {
       "{:}" +
       (document.getElementById("plateaccent").value || "#2f80d2") +
       "{:}" +
-      canvasRatio;
+      canvasRatio +
+      "{:}" +
+      (document.getElementById("plateglass") && !document.getElementById("plateglass").checked ? "0" : "1") +
+      "{:}" +
+      (document.getElementById("plateblur") ? document.getElementById("plateblur").value : "7") +
+      "{:}" +
+      (document.getElementById("platebrightness") ? document.getElementById("platebrightness").value : "100") +
+      "{:}" +
+      (document.getElementById("plateglassstrength") ? document.getElementById("plateglassstrength").value : "100");
     g("thumbnailProject-" + e + ".rsthumbnail", encodeBase64Utf8(A));
   }
   function g(e, A) {
@@ -2156,12 +2203,22 @@ function main() {
               }
             }
             canvasRatio = L[65] === "43" ? "43" : "169";
+            if (document.getElementById("plateglass")) {
+              document.getElementById("plateglass").checked = L[66] !== "0";
+            }
+            if (document.getElementById("plateblur") && "" !== L[67] && undefined !== L[67])
+              document.getElementById("plateblur").value = L[67];
+            if (document.getElementById("platebrightness") && "" !== L[68] && undefined !== L[68])
+              document.getElementById("platebrightness").value = L[68];
+            if (document.getElementById("plateglassstrength") && "" !== L[69] && undefined !== L[69])
+              document.getElementById("plateglassstrength").value = L[69];
             applyRatioUI();
             applyTemplate(savedTemplate, { keepName: !0, skipFont: !0 });
             restoreFont(L[17], L[18], L[19]);
             applyBadgeUI();
             syncCardOutputs();
             syncPlateJoint();
+            syncPlateOutputs();
           }
           w();
         });
@@ -2366,6 +2423,8 @@ function main() {
   window.__setCardBadge = setCardBadge;
   window.__syncCoverOutputs = syncCoverOutputs;
   window.__syncPlateJoint = syncPlateJoint;
+  window.__syncPlateGlass = syncPlateGlass;
+  window.__syncPlateOutputs = syncPlateOutputs;
   applyBadgeUI();
   applyTemplate(
     /(?:^|[#&])plate(?:$|[&])/i.test(location.hash)
