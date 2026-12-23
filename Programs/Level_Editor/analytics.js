@@ -289,9 +289,10 @@ function mobiledraw(e) {
     ((tileselectval = parseInt(e.target.className)),
       geostartbrushoff(),
       geoendbrushoff(),
-      (document.getElementById("brushRandom").checked = !1)),
-    checkcolorpicker(e),
-    checkgeostartbrush(e);
+      (document.getElementById("brushRandom").checked = !1),
+      window.EditorTools && EditorTools.onBrushChange("tile"),
+      checkcolorpicker(e),
+    checkgeostartbrush(e));
 }
 function mobiledrawsv(e) {
   mobiledraw(e);
@@ -335,6 +336,8 @@ function mobiledragdraw(e) {
         void Obstacle.hideCounter()
       );
     if (allowdraw && "C-TILE" == t.tagName && !iscolorpicking) {
+      // 直线 / 矩形 / 选区只支持鼠标拖拽；工具激活时触控拖动不落子
+      if (window.EditorTools && EditorTools.isToolActive()) return;
       if (isGeoStartBrush) {
         applyGeoBrush(t, t.className, "start");
         return;
@@ -360,7 +363,8 @@ function mobiledragdraw(e) {
       ((tileselectval = parseInt(t.className)),
         geostartbrushoff(),
         geoendbrushoff(),
-        (document.getElementById("brushRandom").checked = !1)),
+        (document.getElementById("brushRandom").checked = !1),
+        window.EditorTools && EditorTools.onBrushChange("tile")),
       checkcolorpicker(e),
       checkgeostartbrush(e);
   } catch { }
@@ -383,6 +387,8 @@ function draw(e) {
       
       var oldId = e.target.className.trim().split(" ")[0];
 
+      // 扩展工具（选区 / 填充 / 矩形 / 直线，见 editor-tools.js）优先于普通笔刷
+      if (window.EditorTools && EditorTools.handleDraw(e)) return;
       if (isGeoStartBrush) {
         applyGeoBrush(e.target, e.target.className.split(" ")[0], "start");
       } else if (isGeoEndBrush) {
@@ -425,7 +431,8 @@ function draw(e) {
       ((tileselectval = parseInt(e.target.className)),
         geostartbrushoff(),
         geoendbrushoff(),
-        (document.getElementById("brushRandom").checked = !1)),
+        (document.getElementById("brushRandom").checked = !1),
+        window.EditorTools && EditorTools.onBrushChange("tile")),
       checkcolorpicker(e),
       checkgeostartbrush(e));
 }
@@ -448,6 +455,7 @@ function colorpickeron() {
     geostartbrushoff(),
     geoendbrushoff(),
     colorpickerbutton.classList.add("selected"),
+    window.EditorTools && EditorTools.onBrushChange("brush"),
     editorTick();
 }
 function colorpickeroff() {
@@ -466,6 +474,7 @@ function geostartbrushon() {
     colorpickeroff(),
     geostartbrushbutton.classList.add("selected"),
     geoendbrushoff(),
+    window.EditorTools && EditorTools.onBrushChange("brush"),
     editorTick();
 }
 function geostartbrushoff() {
@@ -478,6 +487,7 @@ function geoendbrushon() {
     colorpickeroff(),
     geoendbrushbutton.classList.add("selected"),
     geostartbrushoff(),
+    window.EditorTools && EditorTools.onBrushChange("brush"),
     editorTick();
 }
 function geoendbrushoff() {
@@ -587,6 +597,7 @@ function editorToast(message) {
 
   function open() {
     dialog.style.display = "flex";
+    window.EditorTools && EditorTools.onBrushChange("brush");
     input.value = 0 < tileselectval ? String(tileselectval) : "";
     input.classList.remove("invalid");
     if (err) err.hidden = true;
@@ -613,6 +624,7 @@ function editorToast(message) {
     var all = document.querySelectorAll(".brushcontainer c-sel");
     for (var i = 0; i < all.length; i++) all[i].classList.remove("selected");
     rnd.classList.add("selected");
+    window.EditorTools && EditorTools.onBrushChange("tile");
     close();
   }
 
@@ -1188,7 +1200,7 @@ function getTileToBrush() {
     null == e ||
     isNaN(e) ||
     (e && e <= maxtile && 0 <= e
-      ? (tileselectval = e)
+      ? ((tileselectval = e), window.EditorTools && EditorTools.onBrushChange("tile"))
       : alert(Lang.resolve("webeditor.prompts.tiletobrusherror")));
 }
 const editor = {
@@ -2118,11 +2130,17 @@ document.addEventListener("keydown", (e) => {
   (window.onmousedown = (e) => {
     (1 != e.button && 4 != e.buttons) ||
       ("C-TILE" == e.target.tagName &&
-        (e.preventDefault(), (tileselectval = e.target.className)));
+        (e.preventDefault(), (tileselectval = e.target.className),
+          window.EditorTools && EditorTools.onBrushChange("tile")));
   }),
   (window.onmouseup = (e) => {
     "C-TILE" == e.target.tagName && e.preventDefault();
   }),
   (window.oncontextmenu = (e) => {
     if ("C-TILE" == e.target.tagName) return !1;
-  });
+  }),
+  // 扩展工具（撤销 / 重做、填充 / 直线、选区、小地图）单独成文件，主逻辑就绪后再加载
+  (function () {
+    var s = document.createElement("script");
+    (s.src = "editor-tools.js"), document.head.appendChild(s);
+  })();

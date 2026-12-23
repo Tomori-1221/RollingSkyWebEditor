@@ -1,0 +1,283 @@
+/* 编辑器扩展工具（editor-tools.js）的样式：工具条、选区框、小地图。
+   颜色全部走编辑器的 --flat-* 变量，深浅主题自动适配。 */
+
+.sl-tray {
+    position: fixed;
+    z-index: 120;
+    top: 58px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 7px;
+    background: var(--flat-surface);
+    border: 1px solid var(--flat-line-2);
+    border-radius: 20px;
+    box-shadow: 0 10px 24px -16px rgba(16, 20, 28, 0.55);
+}
+
+.sl-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sl-btn {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--flat-ink-2);
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.sl-btn:hover:not(:disabled) {
+    background: var(--flat-surface-alt);
+    color: var(--flat-ink);
+}
+
+.sl-btn.on {
+    background: var(--flat-accent-fill);
+    color: #fff;
+}
+
+.sl-btn:disabled {
+    opacity: 0.32;
+    cursor: default;
+}
+
+.sl-divider {
+    width: 1px;
+    height: 22px;
+    background: var(--flat-line-2);
+}
+
+.sl-selbar {
+    display: none;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-top: 6px;
+    border-top: 1px solid var(--flat-line-2);
+}
+
+.sl-act {
+    height: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--flat-ink);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.12s ease;
+}
+
+.sl-act:hover:not(:disabled) {
+    background: var(--flat-accent-soft);
+    color: var(--flat-accent);
+}
+
+.sl-act:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+body[data-palette="right"] .sl-tray {
+    right: 612px;
+    max-width: 300px;
+}
+
+body[data-palette="right"] .sl-selbar {
+    justify-content: flex-end;
+}
+
+@media (max-width: 900px) {
+    body[data-palette="right"] .sl-tray {
+        right: 432px;
+    }
+}
+
+/* 选区框 */
+.sl-selbox {
+    position: fixed;
+    z-index: 200;
+    display: none;
+    box-sizing: border-box;
+    border: 2px solid var(--flat-accent);
+    background: rgba(122, 162, 255, 0.16);
+    background: color-mix(in srgb, var(--flat-accent) 14%, transparent);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35) inset;
+    pointer-events: none;
+}
+
+.sl-selbox-label {
+    position: absolute;
+    right: -2px;
+    bottom: 100%;
+    margin-bottom: 4px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--flat-accent-fill);
+    color: #fff;
+    font: 600 11px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: nowrap;
+}
+
+/* 小地图 */
+.sl-minimap {
+    position: fixed;
+    z-index: 120;
+    top: 58px;
+    left: 24px;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    background: var(--flat-surface);
+    border: 1px solid var(--flat-line-2);
+    border-radius: 8px;
+    box-shadow: 0 10px 24px -16px rgba(16, 20, 28, 0.55);
+}
+
+.sl-minimap.show {
+    display: flex;
+}
+
+.sl-minimap-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--flat-ink-2);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.sl-minimap-title span {
+    font: 500 11px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--flat-ink-3);
+}
+
+.sl-minimap-stack {
+    position: relative;
+    display: none;
+    line-height: 0;
+}
+
+.sl-minimap.has-level .sl-minimap-stack {
+    display: block;
+}
+
+.sl-minimap-jump {
+    display: none;
+}
+
+.sl-minimap.has-level .sl-minimap-jump {
+    display: flex;
+}
+
+.sl-minimap canvas {
+    display: block;
+}
+
+.sl-minimap-jump {
+    display: flex;
+    gap: 6px;
+}
+
+.sl-minimap-jump input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--flat-line-2);
+    border-radius: 6px;
+    background: var(--flat-bg);
+    color: var(--flat-ink);
+    font: 500 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    -moz-appearance: textfield;
+}
+
+.sl-minimap-jump input::-webkit-outer-spin-button,
+.sl-minimap-jump input::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+}
+
+.sl-minimap-jump input:focus {
+    outline: none;
+    border-color: var(--flat-accent);
+}
+
+.sl-minimap-go {
+    height: 28px;
+    flex: none;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--flat-accent-fill);
+    color: #fff;
+    font: 600 12px/1 inherit;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.sl-minimap-go:hover {
+    background: var(--flat-accent-fill-hov);
+}
+
+.sl-minimap-stack canvas + canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    cursor: pointer;
+}
+
+body[data-palette="left"] .sl-minimap {
+    top: 116px;
+    left: auto;
+    right: 24px;
+}
+
+@media (max-width: 760px) {
+    .sl-tray {
+        top: 54px;
+        left: 8px;
+        right: 8px;
+        align-items: center;
+    }
+
+    .sl-row {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .sl-selbar {
+        justify-content: center;
+    }
+
+    .sl-minimap {
+        display: none !important;
+    }
+}
+
+/* 导出 / 物件统计等全屏面板打开时不露出浮动层 */
+.menu .contents button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+body:has(#exportmenu[style*="block"]) .sl-tray,
+body:has(#exportmenu[style*="block"]) .sl-minimap,
+body:has(#obstaclecount[style*="block"]) .sl-tray,
+body:has(#obstaclecount[style*="block"]) .sl-minimap {
+    display: none !important;
+}

@@ -10,6 +10,7 @@
 <link id="theme" rel="stylesheet" href="light.css">
 <link rel="stylesheet" href="global.css">
 <link rel="stylesheet" href="flat-override.css">
+<link rel="stylesheet" href="editor-tools.css">
 <script src="../theme.js"></script>
 </head>
 <body style="overflow: hidden;">
@@ -158,6 +159,8 @@
 <div class="menu"><span data-lang="webeditor.main.header.editor.title">编辑</span>
 <div class="contents">
 <button onclick="back();"><span data-lang="webeditor.main.header.editor.back">返回</span><c-keybind>(ESC)</c-keybind></button>
+<button id="menuUndo" onclick="EditorTools.undo();" disabled><span>撤销</span><c-keybind>(CTRL + Z)</c-keybind></button>
+<button id="menuRedo" onclick="EditorTools.redo();" disabled><span>重做</span><c-keybind>(CTRL + SHIFT + Z)</c-keybind></button>
 
 
 
@@ -182,6 +185,7 @@
 <button onclick="savelevelastemp();"><span data-lang="webeditor.main.header.level.saveinsession">保存到会话</span></c-keybind></button>
 <button onclick="togglePortalOpacity();"><span data-lang="webeditor.main.header.level.toggleportalopacity">切换传送门透明度</span><c-keybind>(B)</c-keybind></button>
 <button onclick="Obstacle.showCounter();"><span data-lang="webeditor.main.header.level.objectcount">物件数量</span><c-keybind>(CTRL + O)</c-keybind></button>
+<button onclick="EditorTools.toggleMinimap();"><span>小地图</span><c-keybind>(开关)</c-keybind></button>
 </div>
 </div>
 </div>

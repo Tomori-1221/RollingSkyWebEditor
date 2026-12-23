@@ -73,13 +73,22 @@ python3 -m http.server 8765
 - 快捷键：`Ctrl/Cmd + S` 导出、`Ctrl/Cmd + F` 按编号定位调色板里的地编、`Ctrl/Cmd + G` 把画布上的地编取为当前笔刷、`Ctrl/Cmd + O` 物件统计、`Esc` 关弹层 / 返回
 - 导出格式为 Tiled 风格的纯文本（`[header]` / `[tilesets]` / `[layer]`），可选择同时输出加密版本；另有「GeoBuffers」导出（按 z 值生成 `z坐标,geotype,#` 行，可直接复制）
 - 自带一份中文使用手册：`Programs/Level_Editor/instructional-manual/index.html`
+- **扩展工具条**（右上角浮动，`editor-tools.js`）：再点一次已激活的工具即可退出，回到普通笔刷
+  - **撤销 / 重做**：一次拖动算一步，最多保留 300 步；`Ctrl/Cmd + Z` 撤销、`Ctrl/Cmd + Shift + Z` 或 `Ctrl/Cmd + Y` 重做，「编辑」菜单里也有对应项
+  - **矩形填充**：拖出一个矩形，整块填成当前笔刷的地编
+  - **直线**：从一个格子拖到另一个格子，沿连线摆放当前笔刷的地编（拖动时实时预览，抬键才生效，按 `Esc` 可取消）
+  - **选区**：拖拽框选；在选区内部拖动可移动选区框而不动关卡内容。`Ctrl/Cmd + C` 复制、`X` 剪切、`V` 粘贴、`Shift + V` 镜像粘贴（左右翻转）、`A` 全选、`Delete` 清空；粘贴落在当前选区框的位置
+  - **小地图**：左上角显示整个关卡的缩略图，按列排布，每列上下两端标出行号范围；已放置的地块用实心色块打底再叠 Tile 缩略图；白框是当前视口，点击或拖动可跳到对应行，也可以在下方输入框直接输行号跳转；标题实时显示当前视口所在的行段；开关状态会记住
+- 换用吸管、Geo Start / End 或「输入地编值」时会自动退出扩展工具；直接在调色板选地编则只有选区工具会退出，矩形 / 直线会改用新选的地编
 
 性能上做过针对性处理：移除大面积 `backdrop-filter`、去掉 6000 个格子的 `will-change`、笔刷落子不再强制同步重排；1200 行满关卡滚动稳定在 16–17 ms/帧。
 
 ### 02 CMR 图像查看器
 
 - **查看**：解压 CMR（deflate 流）→ 按候选宽高匹配 RGBA 数据 → Y 轴翻转 → 渲染到 Canvas
+- **查看**：解压 CMR（deflate 流）→ 按候选宽高匹配 RGBA 数据 → Y 轴翻转 → 渲染到 Canvas
 - **转换**：把 PNG / JPG / GIF 编码为 CMR
+- **批量转换**：一次拖入多张图（或按住 Ctrl / Shift 多选），会列出待转换清单，可逐个移除；点「全部转换为 ZIP」得到一个压缩包。同名的文件会自动加序号，不会互相覆盖。只拖一张图时仍是「预览 → 单独转换」的原流程
 - 显示尺寸、通道、文件体积等元信息，可导出 PNG
 
 ### 03 颜色对照表
@@ -150,7 +159,7 @@ RollingSkyWebEditor-main/
 │   ├── flat.css                  # 全站设计令牌与通用组件
 │   ├── tileset.css               # Tile 切割规则（0–2840，编辑器与 Tile 查询共用）
 │   ├── theme.js                  # 深浅主题切换
-│   ├── Level_Editor/             # 01 编辑器（analytics.js 为核心逻辑）
+│   ├── Level_Editor/             # 01 编辑器（analytics.js 为核心逻辑，editor-tools.js 为撤销 / 矩形 / 直线 / 选区 / 小地图）
 │   ├── CMR_Decryptor/            # 02
 │   ├── Level_Colorsets/          # 03
 │   ├── Level_Encryptor/          # 04

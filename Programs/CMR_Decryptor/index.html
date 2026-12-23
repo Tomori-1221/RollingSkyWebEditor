@@ -51,9 +51,9 @@
                     <img src="../../Assets/icon/ColorSets.png" alt="CMR 图标">
                 </div>
                 <div class="drop-zone-title">拖拽图像文件到此处，或点击选择</div>
-                <div class="drop-zone-hint">支持 PNG、JPG、GIF 等格式</div>
+                <div class="drop-zone-hint">支持 PNG、JPG、GIF 等格式；一次拖入多张可批量转换为 ZIP</div>
             </div>
-            <input type="file" id="imageFileInput" accept="image/*" class="hidden-input">
+            <input type="file" id="imageFileInput" accept="image/*" class="hidden-input" multiple>
 
             <div class="image-preview" id="imagePreview">
                 <div class="preview-toolbar">
@@ -68,6 +68,17 @@
                 <div class="preview-image-container">
                     <img id="previewImage" alt="预览" hidden src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
                 </div>
+            </div>
+
+            <div class="batch-panel" id="batchPanel">
+                <div class="batch-toolbar">
+                    <span class="batch-summary">待转换 <strong id="batchCount">0 张</strong></span>
+                    <span class="batch-actions">
+                        <button class="button button-secondary" id="batchClearBtn" type="button">清空</button>
+                        <button class="button button-primary" id="batchZipBtn" type="button">全部转换为 ZIP</button>
+                    </span>
+                </div>
+                <div class="batch-list" id="batchList"></div>
             </div>
         </div>
 

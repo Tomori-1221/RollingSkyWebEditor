@@ -84,8 +84,9 @@ dropZone.addEventListener('drop', (e) => {
 imageDropZone.addEventListener('click', () => imageFileInput.click());
 imageFileInput.addEventListener('change', (e) => {
     if (e.target.files.length > 0) {
-        handleImageFile(e.target.files[0]);
+        handleImageFiles(e.target.files);
     }
+    imageFileInput.value = ''; // 允许连续选择同一批文件
 });
 
 
@@ -102,7 +103,7 @@ imageDropZone.addEventListener('drop', (e) => {
     e.preventDefault();
     imageDropZone.classList.remove('drag-over');
     if (e.dataTransfer.files.length > 0) {
-        handleImageFile(e.dataTransfer.files[0]);
+        handleImageFiles(e.dataTransfer.files);
     }
 });
 
@@ -162,6 +163,57 @@ function handleImageFile(file) {
 }
 
 
+// 把一张图像转成 CMR（deflate 压缩的上下翻转 RGBA），resolve 一个 Blob
+function imageFileToCMRBlob(file) {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+            try {
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = img.width;
+                tempCanvas.height = img.height;
+                const tempCtx = tempCanvas.getContext('2d');
+
+                // CMR 的行序与屏幕上下相反，先翻转再取像素
+                tempCtx.translate(0, img.height);
+                tempCtx.scale(1, -1);
+                tempCtx.drawImage(img, 0, 0);
+
+                const rgbaData = tempCtx.getImageData(0, 0, img.width, img.height).data;
+                const compressed = pako.deflate(rgbaData);
+                resolve(new Blob([compressed], { type: 'application/octet-stream' }));
+            } catch (error) {
+                reject(error);
+            } finally {
+                URL.revokeObjectURL(url);
+            }
+        };
+        img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('无法加载图像'));
+        };
+        img.src = url;
+    });
+}
+
+
+function cmrNameFor(fileName) {
+    return fileName.replace(/\.[^.]+$/, '') + '.cmr';
+}
+
+
+function showSuccess(message) {
+    const successDiv = document.createElement('div');
+    successDiv.className = 'success-toast';
+    successDiv.textContent = message;
+    document.querySelector('.content').appendChild(successDiv);
+    
+    setTimeout(() => {
+        successDiv.remove();
+    }, 3000);
+}
+
 async function convertToCMR() {
     if (!currentImageFile) {
         showError('请先选择图像文件');
@@ -173,58 +225,11 @@ async function convertToCMR() {
     convertBtn.disabled = true;
 
     try {
-        
-        const img = new Image();
-        img.onload = async () => {
-            try {
-                
-                const tempCanvas = document.createElement('canvas');
-                tempCanvas.width = img.width;
-                tempCanvas.height = img.height;
-                const tempCtx = tempCanvas.getContext('2d');
-
-                
-                tempCtx.translate(0, img.height);
-                tempCtx.scale(1, -1);
-                tempCtx.drawImage(img, 0, 0);
-
-                
-                const imageData = tempCtx.getImageData(0, 0, img.width, img.height);
-                const rgbaData = imageData.data;
-
-                
-                const compressed = pako.deflate(rgbaData);
-
-                
-                const blob = new Blob([compressed], { type: 'application/octet-stream' });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                const outputFileName = currentImageFile.name.replace(/\.[^.]+$/, '') + '.cmr';
-                link.download = outputFileName;
-                link.href = url;
-                link.click();
-                URL.revokeObjectURL(url);
-
-                loading.style.display = 'none';
-                convertBtn.disabled = false;
-                
-                
-                showSuccess(`转换成功！文件大小: ${formatFileSize(compressed.length)}`);
-            } catch (error) {
-                showError(`转换失败: ${error.message}`);
-                loading.style.display = 'none';
-                convertBtn.disabled = false;
-                console.error(error);
-            }
-        };
-
-        img.onerror = () => {
-            showError('无法加载图像');
-            loading.style.display = 'none';
-            convertBtn.disabled = false;
-        };
-
-        img.src = previewImage.src;
+        const blob = await imageFileToCMRBlob(currentImageFile);
+        downloadBlob(blob, cmrNameFor(currentImageFile.name));
+        loading.style.display = 'none';
+        convertBtn.disabled = false;
+        showSuccess(`转换成功！文件大小: ${formatFileSize(blob.size)}`);
     } catch (error) {
         showError(`转换失败: ${error.message}`);
         loading.style.display = 'none';
@@ -233,15 +238,217 @@ async function convertToCMR() {
     }
 }
 
-function showSuccess(message) {
-    const successDiv = document.createElement('div');
-    successDiv.className = 'success-toast';
-    successDiv.textContent = message;
-    document.querySelector('.content').appendChild(successDiv);
-    
-    setTimeout(() => {
-        successDiv.remove();
-    }, 3000);
+function downloadBlob(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = fileName;
+    link.href = url;
+    link.click();
+    URL.revokeObjectURL(url);
+}
+
+
+/* ---------- 批量转换：一次拖入多张图，打包成一个 ZIP ---------- */
+
+const batchPanel = document.getElementById('batchPanel');
+const batchList = document.getElementById('batchList');
+const batchCount = document.getElementById('batchCount');
+const batchZipBtn = document.getElementById('batchZipBtn');
+const batchClearBtn = document.getElementById('batchClearBtn');
+
+let batchFiles = [];
+let batchBusy = false;
+
+function isImageFile(file) {
+    return file.type.startsWith('image/');
+}
+
+function handleImageFiles(files) {
+    const images = [...files].filter(isImageFile);
+    if (!images.length) {
+        showError('请上传图像文件');
+        return;
+    }
+    hideError();
+    if (images.length === 1 && !batchFiles.length) {
+        // 单张图保持原来的流程：预览后单独转换
+        handleImageFile(images[0]);
+        return;
+    }
+    currentImageFile = null;
+    previewImage.hidden = true;
+    imagePreview.style.display = 'none';
+    convertBtn.style.display = 'none';
+    batchFiles = batchFiles.concat(images);
+    renderBatch();
+}
+
+function renderBatch() {
+    batchPanel.style.display = batchFiles.length ? 'block' : 'none';
+    batchCount.textContent = `${batchFiles.length} 张`;
+    batchList.innerHTML = '';
+    batchFiles.forEach((file, index) => {
+        const item = document.createElement('div');
+        item.className = 'batch-item';
+
+        const thumb = document.createElement('img');
+        thumb.className = 'batch-thumb';
+        thumb.alt = '';
+        thumb.src = URL.createObjectURL(file);
+        thumb.onload = () => URL.revokeObjectURL(thumb.src);
+
+        const name = document.createElement('span');
+        name.className = 'batch-name';
+        name.textContent = file.name;
+        name.title = `${file.name} · ${formatFileSize(file.size)}`;
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'batch-remove';
+        remove.textContent = '×';
+        remove.title = '移除';
+        remove.addEventListener('click', () => {
+            if (batchBusy) return;
+            batchFiles.splice(index, 1);
+            renderBatch();
+        });
+
+        item.appendChild(thumb);
+        item.appendChild(name);
+        item.appendChild(remove);
+        batchList.appendChild(item);
+    });
+}
+
+batchClearBtn.addEventListener('click', () => {
+    if (batchBusy) return;
+    batchFiles = [];
+    renderBatch();
+});
+
+batchZipBtn.addEventListener('click', async () => {
+    if (!batchFiles.length || batchBusy) return;
+    batchBusy = true;
+    batchZipBtn.disabled = true;
+    loadingText.textContent = `正在转换 ${batchFiles.length} 张图...`;
+    loading.style.display = 'block';
+
+    const entries = [];
+    const failed = [];
+    const usedNames = new Map();
+    for (const file of batchFiles) {
+        try {
+            const blob = await imageFileToCMRBlob(file);
+            // 同名文件（不同目录）自动加序号，避免在压缩包里互相覆盖
+            let name = cmrNameFor(file.name);
+            const seen = usedNames.get(name) || 0;
+            usedNames.set(name, seen + 1);
+            if (seen) name = name.replace(/\.cmr$/, ` (${seen + 1}).cmr`);
+            entries.push({ name, data: new Uint8Array(await blob.arrayBuffer()) });
+        } catch (error) {
+            failed.push(file.name);
+            console.error(error);
+        }
+    }
+
+    loading.style.display = 'none';
+    batchZipBtn.disabled = false;
+    batchBusy = false;
+
+    if (entries.length) {
+        downloadBlob(buildZip(entries), 'cmr-batch.zip');
+    }
+    if (failed.length) {
+        showError(`${failed.length} 张转换失败：${failed.join('、')}`);
+    }
+    if (entries.length) {
+        showSuccess(`已打包 ${entries.length} 个 CMR 文件${failed.length ? `，${failed.length} 张失败` : ''}`);
+    }
+});
+
+// 极简 ZIP 写入（仅存储，不压缩）：CMR 本身已经是 deflate 过的数据，再压一遍没有收益
+const CRC_TABLE = (() => {
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        table[n] = c >>> 0;
+    }
+    return table;
+})();
+
+function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+}
+
+function writeUint(view, offset, value, bytes) {
+    for (let i = 0; i < bytes; i++) view.setUint8(offset + i, (value >>> (8 * i)) & 0xff);
+}
+
+function dosDateTime(date) {
+    const time = (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1);
+    const day = ((date.getFullYear() - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+    return { time, day };
+}
+
+function buildZip(entries) {
+    const encoder = new TextEncoder();
+    const { time, day } = dosDateTime(new Date());
+    const parts = [];
+    const central = [];
+    let offset = 0;
+
+    for (const entry of entries) {
+        const nameBytes = encoder.encode(entry.name);
+        const crc = crc32(entry.data);
+        const local = new Uint8Array(30 + nameBytes.length);
+        const view = new DataView(local.buffer);
+        writeUint(view, 0, 0x04034b50, 4);      // 本地文件头签名
+        writeUint(view, 4, 20, 2);              // 解压所需版本
+        writeUint(view, 6, 0x0800, 2);          // 标志位：文件名为 UTF-8
+        writeUint(view, 8, 0, 2);               // 压缩方式：存储
+        writeUint(view, 10, time, 2);
+        writeUint(view, 12, day, 2);
+        writeUint(view, 14, crc, 4);
+        writeUint(view, 18, entry.data.length, 4);
+        writeUint(view, 22, entry.data.length, 4);
+        writeUint(view, 26, nameBytes.length, 2);
+        writeUint(view, 28, 0, 2);
+        local.set(nameBytes, 30);
+
+        parts.push(local, entry.data);
+
+        const dir = new Uint8Array(46 + nameBytes.length);
+        const dview = new DataView(dir.buffer);
+        writeUint(dview, 0, 0x02014b50, 4);     // 中央目录签名
+        writeUint(dview, 4, 20, 2);
+        writeUint(dview, 6, 20, 2);
+        writeUint(dview, 8, 0x0800, 2);
+        writeUint(dview, 10, 0, 2);
+        writeUint(dview, 12, time, 2);
+        writeUint(dview, 14, day, 2);
+        writeUint(dview, 16, crc, 4);
+        writeUint(dview, 20, entry.data.length, 4);
+        writeUint(dview, 24, entry.data.length, 4);
+        writeUint(dview, 28, nameBytes.length, 2);
+        writeUint(dview, 42, offset, 4);
+        dir.set(nameBytes, 46);
+        central.push(dir);
+
+        offset += local.length + entry.data.length;
+    }
+
+    const centralSize = central.reduce((sum, d) => sum + d.length, 0);
+    const end = new Uint8Array(22);
+    const eview = new DataView(end.buffer);
+    writeUint(eview, 0, 0x06054b50, 4);         // 中央目录结束签名
+    writeUint(eview, 8, entries.length, 2);
+    writeUint(eview, 10, entries.length, 2);
+    writeUint(eview, 12, centralSize, 4);
+    writeUint(eview, 16, offset, 4);
+    return new Blob([...parts, ...central, end], { type: 'application/zip' });
 }
 
 
