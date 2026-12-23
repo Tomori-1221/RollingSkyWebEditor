@@ -12,7 +12,8 @@
     COLS = 5,
     MAX_HISTORY = 300,
     ANIM_LIMIT = 400,
-    MINIMAP_KEY = "editorMinimap";
+    MINIMAP_KEY = "editorMinimap",
+    MINIMAP_SIZE_KEY = "editorMinimapSize";
   if (!canvas || !level) return;
 
   /* ---------- 格子基础 ---------- */
@@ -624,6 +625,14 @@
     var rowEl = document.createElement("div");
     rowEl.className = "sl-row";
 
+    // 原来的笔刷组（擦除 / 随机 / 吸管 / START / END）并入同一条工具栏。
+    // 只移动节点、保留 .brushcontainer，analytics.js 里的 .brushcontainer c-sel 选择器继续生效。
+    var brushGroup = level.querySelector(".brushcontainer");
+    if (brushGroup) {
+      brushGroup.classList.add("sl-brushgroup");
+      rowEl.appendChild(brushGroup);
+      rowEl.appendChild(mkDivider());
+    }
 
     for (var i = 0; i < TOOL_DEFS.length; i++) {
       (function (def) {
@@ -647,7 +656,7 @@
 
     rowEl.appendChild(mkDivider());
 
-    mmBtn = mkButton("sl-btn", icon("map"), "小地图：显示整个关卡的缩略图，点击可跳到对应行");
+    mmBtn = mkButton("sl-btn", icon("map"), "小地图：局部方形预览与全局轨道，点击或拖动跳转");
     mmBtn.addEventListener("click", mmToggle);
     rowEl.appendChild(mmBtn);
     tray.appendChild(rowEl);
@@ -670,6 +679,8 @@
   function syncTrayUI() {
     for (var id in toolBtns) toolBtns[id].classList.toggle("on", tool === id);
     selBar.style.display = tool === "select" ? "flex" : "none";
+    mmSyncTop();
+    if (mm.on) mmSchedule();
     if (tool === "select") {
       var canCopy = !!sel,
         canPaste = !!clip,
@@ -685,81 +696,169 @@
   }
 
   /* ---------- 小地图 ---------- */
-  // 关卡很长，缩略图按列排布：一列就是一段连续的行，方向与画布一致（自下而上，起点在底部），
-  // 一列放满后接到右边一列。每列上下两端标出行号，方便直接找「第几行在哪一列」。
-  // 高度尽量用满可用空间，格子取能放进面板宽度的最大尺寸。
+  // 导航小地图（局部方形预览 + 全局轨道）：
+  // - 左侧是当前视野附近的局部预览：每个地块固定为正方形并叠真实图集缩略图，
+  //   关卡较短时整关一次显示；关卡很长时只显示视口周围的一段并跟随滚动。
+  // - 右侧细轨道显示整关的压缩分布（关键物件优先），点击/拖动可直接跳转任意行。
+  // - 局部预览里视口框可拖动；点击空白处居中跳转；滚轮滚动；方向键 / PageUp / PageDown / Home / End 也可用。
+  // - 拖右下角把手可以自由调整宽度（格子大小）与高度（可见行数），尺寸记在本地；双击恢复默认。
 
-  var mm = { on: false, wrap: null, base: null, view: null, layout: null, img: null, dirtyAll: true, dirty: new Set(), queued: false, dragging: false },
+  var mm = {
+      on: false, wrap: null, base: null, view: null, layout: null, img: null,
+      info: null, input: null, resize: null,
+      dirtyAll: true, queued: false,
+      dragging: false, dragOffset: 0,
+      resizing: false, resizeStart: null,
+      size: null,
+      hover: null,
+      top: 58,
+    },
     mmBtn = null,
-    MM_GAP = 6,      // 列间距
-    MM_LABEL = 13,   // 列顶 / 列底行号标签的高度
-    MM_MAX_W = 236,  // 面板内容区最大宽度
-    MM_MIN_H = 160;  // 内容区最小高度
+    MM_GUTTER = 28,       // 左侧行号栏宽度
+    MM_GAP = 5,           // 局部预览与全局轨道之间的间距
+    MM_RAIL_W = 12,       // 全局轨道宽度
+    MM_DEFAULT_W = 114,   // 默认画布宽（面板 132px）
+    MM_MIN_W = 94,        // 画布最小宽度
+    MM_MAX_W = 360,       // 画布最大宽度
+    MM_MIN_H = 90,        // 画布最小高度
+    MM_AUTO_H = 380,      // 自动高度的上限（手动拖大只受窗口可用高度约束）
+    MM_MAX_CELL = 32,     // 单格最大边长
+    MM_MIN_CELL = 7,      // 单格最小边长
+    MM_CHROME_H = 94;     // 面板除画布外的高度 + 底部留白，用于计算可用高度
+  // 类别色：0 空；1 地面；2 跳跃；3 加速；4 收集；5 敌人；6 箭头/激光等机关；7 其他
+  var MM_COLORS = [null, "rgba(122,137,160,0.9)", "#4aa8ff", "#34d399", "#ffc84a", "#ff5f5f", "#c08bff", "#5fd7e8"],
+    MM_PRIO = [0, 1, 3, 2, 4, 5, 4, 2],
+    mmColorCache = {},
+    mmColorBlocked = false,
+    mmSampleCanvas = null;
   try {
     mm.on = localStorage.getItem(MINIMAP_KEY) === "1";
+    var savedSize = JSON.parse(localStorage.getItem(MINIMAP_SIZE_KEY) || "null");
+    if (savedSize && savedSize.w > 0 && savedSize.h > 0) mm.size = { w: +savedSize.w, h: +savedSize.h };
   } catch (e) {}
 
-  // 小地图可用的高度：从顶栏下方到底部调色板（或窗口底部）之间
-  function mmAvailableH() {
-    var bottom = host.innerHeight,
+  // 小地图面板当前所在的外框（用于判断底部栏是否真的挡住它）
+  function mmPanelBox() {
+    var leftMode = document.body.getAttribute("data-palette") === "left",
+      panelW = (mm.wrap && mm.wrap.offsetWidth) || (MM_DEFAULT_W + 18),
+      left = leftMode ? host.innerWidth - 24 - panelW : 24;
+    return { left: left, right: left + panelW, top: mm.top || 58 };
+  }
+
+  // 工具条已停靠在调色板旁边，小地图统一从顶栏下方开始
+  function mmSyncTop() {
+    if (!mm.wrap) return;
+    mm.top = 58;
+    mm.wrap.style.top = "58px";
+  }
+
+  // 画布可用的最大宽高：不越过底部工具栏/调色板
+  function mmCanvasMax() {
+    var box = mmPanelBox(),
+      top = box.top,
+      bottom = host.innerHeight - 8,
       blockers = [document.getElementById("selmenu"), document.querySelector(".checkcontainer")];
     for (var k = 0; k < blockers.length; k++) {
       var el = blockers[k];
       if (!el) continue;
       var rc = el.getBoundingClientRect();
-      // 只考虑横跨整个底部的那种遮挡（调色板在底部时）；左右侧的调色板不算
-      if (rc.height > 0 && rc.width > host.innerWidth * 0.6 && rc.left <= 1 && rc.top > 120 && rc.top < bottom) bottom = rc.top;
+      if (rc.height > 0 && rc.width > 0 && rc.top > top && rc.top < bottom &&
+          rc.left < box.right && rc.right > box.left) bottom = Math.min(bottom, rc.top);
     }
-    // 面板顶部的固定位置：默认在顶栏下方；调色板在左侧时面板让到工具条下面
-    var top = document.body.getAttribute("data-palette") === "left" ? 116 : 58;
-    // 再扣掉面板自身的标题行、跳转行和内边距，避免压到底部工具栏
-    return Math.max(MM_MIN_H, bottom - top - 132);
+    return {
+      w: Math.max(MM_MIN_W, Math.min(MM_MAX_W, host.innerWidth - 48)),
+      h: Math.max(MM_MIN_H, bottom - top - MM_CHROME_H),
+    };
   }
 
   function mmLayout() {
     var rows = rowCount(),
-      h = mmAvailableH(),
-      best = null;
-    for (var t = 10; t >= 1; t--) {
-      var per = Math.max(1, Math.floor(h / t)),
-        cols = Math.max(1, Math.ceil(rows / per)),
-        w = cols * COLS * t + (cols - 1) * MM_GAP;
-      if (w <= MM_MAX_W) {
-        best = { t: t, per: per, cols: cols, w: w };
-        break;
+      max = mmCanvasMax(),
+      fixed = !!(mm.size && mm.size.w > 0 && mm.size.h > 0),
+      w = fixed ? clamp(Math.round(mm.size.w), MM_MIN_W, max.w) : clamp(MM_DEFAULT_W, MM_MIN_W, max.w),
+      availH = fixed ? clamp(Math.round(mm.size.h), MM_MIN_H, max.h) : Math.min(MM_AUTO_H, max.h),
+      // 格子保持正方形：宽度决定格子大小，高度决定一屏能放多少行
+      cell = clamp(Math.floor((w - MM_GUTTER - MM_GAP - MM_RAIL_W) / COLS), MM_MIN_CELL, MM_MAX_CELL),
+      detailW = COLS * cell,
+      detailX = MM_GUTTER,
+      railX = w - MM_RAIL_W,
+      count = rows, start = 0, h = availH, oy = 0, contentH = 0;
+    function alignDetail() {
+      detailX = MM_GUTTER + Math.max(0, Math.floor((railX - MM_GAP - MM_GUTTER - detailW) / 2));
+    }
+    alignDetail();
+    if (!rows) {
+      return {
+        w: w, h: h, rows: 0, cell: cell, count: 0, start: 0, oy: 0, contentH: 0,
+        detailX: detailX, detailW: detailW, railX: railX, railW: MM_RAIL_W, fixed: fixed,
+      };
+    }
+    var v = visibleRows();
+    if (!fixed && rows * cell > availH && rows <= Math.floor(availH / 5)) {
+      // 自动尺寸下的中等关卡：缩小方格，仍然整关一次显示
+      cell = Math.max(5, Math.floor(availH / rows));
+      detailW = COLS * cell;
+      alignDetail();
+    }
+    if (rows * cell <= availH) {
+      count = rows;
+      contentH = count * cell;
+      h = fixed ? availH : Math.max(contentH, 24); // 极短关卡至少留 24px 画布
+    } else {
+      count = Math.max(1, Math.floor(availH / cell));
+      contentH = count * cell;
+      h = fixed ? availH : contentH;
+      var center = v ? (v.r0 + v.r1) / 2 : (rows - 1) / 2;
+      start = clamp(Math.round(center - (count - 1) / 2), 0, rows - count);
+      // 拖拽视口时先冻结底图：视口在窗口内移动，贴到窗口边缘后窗口才跟着走
+      if (mm.freezeStart != null && v && v.r1 - v.r0 + 1 <= count) {
+        var flo = Math.max(0, v.r1 - count + 1),
+          fhi = Math.min(rows - count, v.r0);
+        if (flo <= fhi) start = clamp(mm.freezeStart, flo, fhi);
       }
     }
-    if (!best) {
-      var per2 = Math.max(1, Math.floor(h / 1)),
-        cols2 = Math.max(1, Math.ceil(rows / per2));
-      best = { t: 1, per: per2, cols: cols2, w: cols2 * (COLS + MM_GAP) };
-    }
-    best.h = Math.min(best.per, rows) * best.t;
-    return best;
+    // 行数填不满画布时上下居中（极短关卡 / 手动拉高）
+    oy = Math.max(0, Math.floor((h - contentH) / 2));
+    return {
+      w: w, h: h, rows: rows, cell: cell, count: count, start: start, oy: oy, contentH: contentH,
+      detailX: detailX, detailW: detailW, railX: railX, railW: MM_RAIL_W, fixed: fixed,
+    };
   }
 
   function buildMinimap() {
     mm.wrap = document.createElement("div");
     mm.wrap.className = "sl-minimap";
-    var title = document.createElement("div");
+    var head = document.createElement("div");
+    head.className = "sl-minimap-head";
+    var title = document.createElement("span");
     title.className = "sl-minimap-title";
-    mm.label = document.createElement("span");
-    title.appendChild(mm.label);
-    mm.wrap.appendChild(title);
+    title.textContent = "小地图";
+    mm.info = document.createElement("span");
+    mm.info.className = "sl-minimap-info";
+    head.appendChild(title);
+    head.appendChild(mm.info);
+    mm.wrap.appendChild(head);
+
     var stack = document.createElement("div");
     stack.className = "sl-minimap-stack";
     mm.base = document.createElement("canvas");
+    mm.base.className = "sl-minimap-base";
+    mm.base.setAttribute("aria-hidden", "true");
     mm.view = document.createElement("canvas");
+    mm.view.className = "sl-minimap-view";
+    mm.view.tabIndex = 0;
+    mm.view.setAttribute("role", "img");
+    mm.view.setAttribute("aria-label", "关卡小地图：局部方形预览与全局轨道，点击或拖动跳转，方向键滚动");
     stack.appendChild(mm.base);
     stack.appendChild(mm.view);
     mm.wrap.appendChild(stack);
 
-    // 跳到指定行：比在缩略图上找位置更直接
+    // 跳到指定行：输入画布上显示的行号（顶部为总行数，底部为 1）
     var jump = document.createElement("div");
     jump.className = "sl-minimap-jump";
     mm.input = document.createElement("input");
     mm.input.type = "number";
-    mm.input.min = "0";
+    mm.input.min = "1";
     mm.input.placeholder = "行号";
     mm.input.setAttribute("aria-label", "跳到指定行");
     mm.input.addEventListener("keydown", function (e) {
@@ -779,50 +878,188 @@
     jump.appendChild(mm.input);
     jump.appendChild(go);
     mm.wrap.appendChild(jump);
+
+    // 右下角缩放把手：宽度改变格子大小，高度改变可见行数；双击恢复默认
+    mm.resize = document.createElement("div");
+    mm.resize.className = "sl-minimap-resize";
+    mm.resize.tabIndex = 0;
+    mm.resize.setAttribute("role", "separator");
+    mm.resize.setAttribute("aria-label", "调整小地图大小：方向键微调，双击恢复默认");
+    mm.resize.title = "拖动调整大小；双击恢复默认";
+    function saveSize() {
+      try { localStorage.setItem(MINIMAP_SIZE_KEY, JSON.stringify(mm.size)); } catch (err) {}
+    }
+    function endResize(e) {
+      if (!mm.resizing) return;
+      mm.resizing = false;
+      mm.resizeStart = null;
+      try { mm.resize.releasePointerCapture(e.pointerId); } catch (err) {}
+      mmDirtyAll();
+    }
+    mm.resize.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (!mm.layout) return;
+      e.preventDefault();
+      e.stopPropagation();
+      mm.resizing = true;
+      mm.resizeStart = {
+        x: e.clientX, y: e.clientY, w: mm.layout.w, h: mm.layout.h,
+        leftDock: document.body.getAttribute("data-palette") === "left",
+      };
+      try { mm.resize.setPointerCapture(e.pointerId); } catch (err) {}
+      mm.resize.focus({ preventScroll: true });
+    });
+    mm.resize.addEventListener("pointermove", function (e) {
+      if (!mm.resizing || !mm.resizeStart) return;
+      var max = mmCanvasMax(),
+        dx = e.clientX - mm.resizeStart.x,
+        // 左侧调色板时小地图贴右停靠（左边缘伸缩），把手的横向方向反过来
+        w = clamp(Math.round(mm.resizeStart.w + (mm.resizeStart.leftDock ? -dx : dx)), MM_MIN_W, max.w),
+        h = clamp(Math.round(mm.resizeStart.h + e.clientY - mm.resizeStart.y), MM_MIN_H, max.h);
+      if (mm.size && mm.size.w === w && mm.size.h === h) return;
+      mm.size = { w: w, h: h };
+      saveSize();
+      mmDirtyAll();
+    });
+    mm.resize.addEventListener("pointerup", endResize);
+    mm.resize.addEventListener("pointercancel", endResize);
+    mm.resize.addEventListener("dblclick", function (e) {
+      e.preventDefault();
+      mm.size = null;
+      try { localStorage.removeItem(MINIMAP_SIZE_KEY); } catch (err) {}
+      mmDirtyAll();
+    });
+    mm.resize.addEventListener("keydown", function (e) {
+      var L = mm.layout, step = e.shiftKey ? 24 : 8, dw = 0, dh = 0;
+      if (!L) return;
+      if (e.key === "ArrowLeft") dw = -step;
+      else if (e.key === "ArrowRight") dw = step;
+      else if (e.key === "ArrowUp") dh = -step;
+      else if (e.key === "ArrowDown") dh = step;
+      else if (e.key === "Home") {
+        e.preventDefault();
+        e.stopPropagation();
+        mm.size = null;
+        try { localStorage.removeItem(MINIMAP_SIZE_KEY); } catch (err) {}
+        mmDirtyAll();
+        return;
+      } else return;
+      e.preventDefault();
+      e.stopPropagation();
+      var max = mmCanvasMax();
+      mm.size = {
+        w: clamp(L.w + dw, MM_MIN_W, max.w),
+        h: clamp(L.h + dh, MM_MIN_H, max.h),
+      };
+      saveSize();
+      mmDirtyAll();
+    });
+    mm.wrap.appendChild(mm.resize);
     level.appendChild(mm.wrap);
 
-    // 直接取 Tile 图集当缩略图；加载前先只用色块
+    // 图集：用于局部预览的方形缩略图，以及从地块取平均色供全局轨道使用
     var css = getComputedStyle(document.documentElement).getPropertyValue("--tileset01"),
       src = /url\(["']?([^"')]+)["']?\)/.exec(css);
     // tileset.css 里的路径相对于 Programs/，本页在 Programs/Level_Editor/ 下
     var url = src ? "../" + src[1].trim() : "../Level_Tile_LookUP/tileset/TileSet.avif";
     mm.img = new Image();
     mm.img.onload = function () {
-      mm.dirtyAll = true;
-      mmSchedule();
+      mmColorCache = {};
+      mmColorBlocked = false;
+      mmDirtyAll();
     };
     mm.img.src = url;
 
-    mm.view.addEventListener("mousedown", function (e) {
-      if (e.button !== 0) return;
-      mm.dragging = true;
+    mm.view.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (!mm.layout || !rowCount()) return;
       e.preventDefault();
-      mmJump(mmRowFromEvent(e));
+      mm.view.focus({ preventScroll: true });
+      try { mm.view.setPointerCapture(e.pointerId); } catch (err) {}
+      var idx = mmIndexFromEvent(e, true),
+        v = visibleRows(),
+        inside = mmPointInViewport(e);
+      mm.dragging = true;
+      mm.freezeStart = inside && mm.layout && mm.layout.rows > mm.layout.count ? mm.layout.start : null;
+      mm.dragOffset = inside && v ? idx - (v.r0 + v.r1) / 2 : 0;
+      mm.hover = clamp(Math.round(idx), 0, rowCount() - 1);
+      if (!inside) {
+        mmJumpIndex(idx);
+        mmSchedule();
+      } else {
+        mmDrawView();
+      }
     });
-    document.addEventListener("mousemove", function (e) {
-      if (mm.dragging) mmJump(mmRowFromEvent(e));
+    mm.view.addEventListener("pointermove", function (e) {
+      if (!mm.layout || !rowCount()) return;
+      var idx = mmIndexFromEvent(e, true);
+      if (mm.dragging) {
+        mm.hover = clamp(Math.round(idx), 0, rowCount() - 1);
+        mmJumpIndex(idx - mm.dragOffset);
+        mmSchedule();
+      } else {
+        mm.hover = clamp(Math.floor(idx + 0.5), 0, rowCount() - 1);
+        mmDrawView();
+      }
     });
-    document.addEventListener("mouseup", function () {
+    function endDrag(e) {
+      if (!mm.dragging) return;
       mm.dragging = false;
+      mm.freezeStart = null;
+      try { mm.view.releasePointerCapture(e.pointerId); } catch (err) {}
+      mmSchedule();
+    }
+    mm.view.addEventListener("pointerup", endDrag);
+    mm.view.addEventListener("pointercancel", endDrag);
+    mm.view.addEventListener("pointerleave", function () {
+      if (mm.dragging) return;
+      mm.hover = null;
+      mmDrawView();
     });
-    mm.view.addEventListener("mousemove", function (e) {
-      if (!mm.layout) return;
-      mm.label.textContent = "点击跳到第 " + mmRowFromEvent(e) + " 行";
-    });
-    mm.view.addEventListener("mouseleave", function () {
-      mmUpdateLabel();
+    // 不拦截 wheel：小地图是 fixed 覆盖层，滚轮交给浏览器原生滚动，
+    // 这样惯性、回弹、高刷新率与画布/页面其他区域完全一致。
+    mm.view.addEventListener("keydown", function (e) {
+      if (!mm.layout || !rowCount()) return;
+      var v = visibleRows();
+      if (!v) return;
+      var span = Math.max(1, v.r1 - v.r0 + 1),
+        center = (v.r0 + v.r1) / 2,
+        rows = rowCount();
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        mmJumpIndex(center + (e.key === "ArrowUp" ? -1 : 1) * Math.max(1, Math.round(span * 0.8)));
+      } else if (e.key === "PageUp" || e.key === "PageDown") {
+        e.preventDefault();
+        mmJumpIndex(center + (e.key === "PageUp" ? -1 : 1) * span);
+      } else if (e.key === "Home" || e.key === "End") {
+        e.preventDefault();
+        mmJumpIndex(e.key === "Home" ? 0 : rows - 1);
+      }
     });
 
-    window.addEventListener("scroll", mmScheduleView, { passive: true });
+    window.addEventListener("scroll", function () {
+      // 滚轮/跳转导致视野变化后，旧的悬停行已不再对应鼠标位置
+      if (!mm.dragging) mm.hover = null;
+      mmSchedule(); // 仅当截取的窗口起点变化时，mmDraw 内部才会重绘底图
+    }, { passive: true });
     window.addEventListener("resize", mmDirtyAll);
+    // 底部/右侧/左侧调色板切换会改变可用高度
+    if (window.MutationObserver) {
+      new MutationObserver(mmDirtyAll).observe(document.body, { attributes: true, attributeFilter: ["data-palette"] });
+    }
     mm.wrap.classList.toggle("show", mm.on);
   }
 
+  // 输入的是画布行号：N … 1，内部索引则是 0（顶）… N-1（底）
   function mmJumpInput() {
-    var row = parseInt(mm.input.value, 10);
-    if (isNaN(row)) return;
+    var rows = rowCount(),
+      n = parseInt(mm.input.value, 10);
+    if (!rows || isNaN(n)) return;
+    n = clamp(n, 1, rows);
+    mm.input.value = String(n);
     mm.input.blur();
-    mmJump(clamp(row, 0, rowCount() - 1));
+    mm.hover = null;
+    mmJumpIndex(rows - n);
   }
 
   function mmToggle() {
@@ -833,13 +1070,6 @@
     mm.wrap.classList.toggle("show", mm.on);
     mmDirtyAll();
     syncTrayUI();
-  }
-
-  // 第 index 行在缩略图里的位置
-  function mmCellRect(i, L) {
-    var c = Math.floor(i / L.per),
-      k = i - c * L.per;
-    return { c: c, x: c * (COLS * L.t + MM_GAP) + (i % COLS) * L.t, y: MM_LABEL + (L.per - 1 - k) * L.t, s: L.t };
   }
 
   function mmDirtyAll() {
@@ -859,93 +1089,259 @@
     return v && v.trim() ? v.trim() : fallback;
   }
 
+  function mmTileClass(id) {
+    if (!(id > 0)) return 0;
+    var geo = -1;
+    try {
+      var od = typeof obstacledat !== "undefined" && obstacledat.obstacles ? obstacledat.obstacles[id] : null;
+      if (od) geo = od.geotype;
+    } catch (e) {}
+    switch (geo) {
+      case 0: return 1;   // 地面
+      case 1: return 2;   // 跳跃
+      case 3: return 3;   // 加速
+      case 2: return 4;   // 收集物
+      case 4: return 5;   // 障碍 / 敌人
+      case 5:
+      case 11: return 6;  // 箭头 / 激光触发
+      default: return 7;
+    }
+  }
+
+  // 从图集取该地块的平均色（只取不透明像素），供全局轨道和加载前的色块使用。
+  // 取样失败（例如 file:// 下画布被跨源污染）时退回类别色。
+  function mmTileColor(id) {
+    var ci = mmTileClass(id),
+      fallback = MM_COLORS[ci] || MM_COLORS[7];
+    if (!(id > 0)) return fallback;
+    if (mmColorCache[id]) return mmColorCache[id];
+    var color = fallback,
+      img = mm.img;
+    if (!mmColorBlocked && img && img.complete && img.naturalWidth) {
+      try {
+        if (!mmSampleCanvas) {
+          mmSampleCanvas = document.createElement("canvas");
+          mmSampleCanvas.width = mmSampleCanvas.height = 4;
+        }
+        var sctx = mmSampleCanvas.getContext("2d", { willReadFrequently: true }),
+          n = id - 1,
+          sx = (n % 32) * 64,
+          sy = ((n / 32) | 0) * 64;
+        if (sx + 64 <= img.naturalWidth && sy + 64 <= img.naturalHeight) {
+          sctx.clearRect(0, 0, 4, 4);
+          sctx.drawImage(img, sx, sy, 64, 64, 0, 0, 4, 4);
+          var d = sctx.getImageData(0, 0, 4, 4).data,
+            r = 0, g = 0, b = 0, a = 0;
+          for (var i = 0; i < d.length; i += 4) {
+            var al = d[i + 3] / 255;
+            r += d[i] * al; g += d[i + 1] * al; b += d[i + 2] * al; a += al;
+          }
+          // 至少 1/4 面积是不透明的才认为平均色可靠
+          if (a > 4) color = "rgb(" + Math.round(r / a) + "," + Math.round(g / a) + "," + Math.round(b / a) + ")";
+        }
+      } catch (e) {
+        mmColorBlocked = true;
+      }
+    }
+    mmColorCache[id] = color;
+    return color;
+  }
+
+  function mmRoundRectPath(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function mmNiceStep(rows, h) {
+    var target = rows * 26 / Math.max(1, h),
+      steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000];
+    for (var i = 0; i < steps.length; i++) if (steps[i] >= target) return steps[i];
+    return 10000;
+  }
+
+  // 局部预览的行号标签：顶部/底部优先，中间按 nice step 取整行号
+  function mmDetailLabels(start, count, rows, cell) {
+    var list = [],
+      top = rows - start,
+      bottom = rows - (start + count - 1),
+      step = mmNiceStep(count, count * cell);
+    function add(r, y) {
+      if (r < 1) return;
+      for (var i = 0; i < list.length; i++) if (Math.abs(list[i].y - y) < 16) return;
+      list.push({ r: r, y: y });
+    }
+    add(top, cell * 0.5);
+    for (var rr = Math.floor((top - 1) / step) * step; rr > bottom; rr -= step) {
+      var idx = rows - rr - start;
+      if (idx < 0 || idx >= count) continue;
+      add(rr, (idx + 0.5) * cell);
+    }
+    add(bottom, (count - 0.5) * cell);
+    return list;
+  }
+
   function mmDraw() {
     if (!mm.on || !mm.wrap) return;
+    if (!mm.dragging) mm.freezeStart = null;
     var rows = rowCount(),
       dpr = host.devicePixelRatio || 1;
     if (!rows) {
       mm.wrap.classList.remove("has-level");
+      mm.layout = null;
+      mmUpdateLabel();
       return;
     }
     mm.wrap.classList.add("has-level");
-    mm.input.max = String(rows - 1);
+    mm.wrap.classList.toggle("left-dock", document.body.getAttribute("data-palette") === "left");
+    mm.input.max = String(rows);
+    mm.input.title = "输入画布行号（1–" + rows + "）";
+    mmSyncTop();
     var L = (mm.layout = mmLayout()),
-      fullH = L.h + MM_LABEL * 2,
       base = mm.base,
-      ctx = base.getContext("2d"),
+      view = mm.view,
       pw = Math.round(L.w * dpr),
-      ph = Math.round(fullH * dpr);
+      ph = Math.round(L.h * dpr);
+    mm.wrap.style.width = L.w + "px"; // content-box：加内边距/边框后总宽 = 画布宽 + 18
     if (base.width !== pw || base.height !== ph) {
-      base.width = mm.view.width = pw;
-      base.height = mm.view.height = ph;
-      base.style.width = mm.view.style.width = L.w + "px";
-      base.style.height = mm.view.style.height = fullH + "px";
+      base.width = view.width = pw;
+      base.height = view.height = ph;
+      base.style.width = view.style.width = L.w + "px";
+      base.style.height = view.style.height = L.h + "px";
       mm.dirtyAll = true;
     }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.imageSmoothingEnabled = true;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-
-    var kids = canvas.children;
-    if (mm.dirtyAll) {
-      ctx.clearRect(0, 0, L.w, fullH);
-      ctx.fillStyle = cssVar("--flat-surface-alt", "#313843");
-      ctx.strokeStyle = cssVar("--flat-line-2", "#4b5462");
-      ctx.lineWidth = 1;
-      ctx.fillStyle = cssVar("--flat-ink-3", "#97a1b0");
-      for (var c = 0; c < L.cols; c++) {
-        var x = c * (COLS * L.t + MM_GAP),
-          used = Math.min(L.per, rows - c * L.per) * L.t,
-          y = MM_LABEL + (L.h - used),
-          cw = COLS * L.t;
-        ctx.fillStyle = cssVar("--flat-surface-alt", "#313843");
-        ctx.fillRect(x, y, cw, used);
-        ctx.strokeStyle = cssVar("--flat-line-2", "#4b5462");
-        ctx.strokeRect(x + 0.5, y + 0.5, cw - 1, used - 1);
-        // 列底 = 这一段的第一行，列顶 = 最后一行
-        ctx.fillStyle = cssVar("--flat-ink-2", "#a7b0be");
-        ctx.fillText(String(c * L.per), x + cw / 2, MM_LABEL + L.h + MM_LABEL / 2);
-        ctx.fillText(String(Math.min((c + 1) * L.per, rows) - 1), x + cw / 2, MM_LABEL / 2);
-      }
+    var key = [L.w, L.h, L.start, L.count, L.cell, L.rows, L.detailW, L.detailX, L.oy].join(",");
+    if (mm.dirtyAll || mm.baseKey !== key) {
+      mmDrawBase(L);
+      mm.baseKey = key;
     }
-    var list = mm.dirtyAll ? null : Array.from(mm.dirty);
-    if (!list) {
-      list = [];
-      for (var i = 0; i < kids.length; i++) list.push(i);
-    }
-    // 已放置的地块先用实心色块打底（很多地编背景是透明的，光靠缩略图几乎看不见），再叠缩略图
-    var plate = cssVar("--flat-ink-2", "#a7b0be"),
-      bg = cssVar("--flat-surface-alt", "#313843");
-    for (var k = 0; k < list.length; k++) {
-      var idx = list[k];
-      if (idx >= kids.length) continue;
-      var r = mmCellRect(idx, L),
-        id = parseInt(idOf(kids[idx]), 10);
-      ctx.fillStyle = bg;
-      ctx.fillRect(r.x, r.y, r.s, r.s);
-      if (!(id > 0)) continue;
-      ctx.fillStyle = plate;
-      ctx.fillRect(r.x, r.y, r.s, r.s);
-      if (mm.img && mm.img.complete && mm.img.naturalWidth) {
-        var n = id - 1; // 图集按地编号排：32 列 × 64px
-        ctx.drawImage(mm.img, (n % 32) * 64, ((n / 32) | 0) * 64, 64, 64, r.x, r.y, r.s, r.s);
-      }
-    }
-    mm.dirty.clear();
     mm.dirtyAll = false;
     mmDrawView();
   }
 
-  var mmViewQueued = false;
-  function mmScheduleView() {
-    if (mmViewQueued) return;
-    mmViewQueued = true;
-    requestAnimationFrame(function () {
-      mmViewQueued = false;
-      if (mm.on) mmDrawView();
-    });
+  function mmDrawBase(L) {
+    var ctx = mm.base.getContext("2d"),
+      dpr = host.devicePixelRatio || 1,
+      rows = L.rows,
+      surface = cssVar("--flat-surface-alt", "#313843"),
+      empty = cssVar("--flat-surface", "#262c35"),
+      line = cssVar("--flat-line-2", "#4b5462"),
+      ink3 = cssVar("--flat-ink-3", "#97a1b0");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, L.w, L.h);
+    ctx.fillStyle = surface;
+    mmRoundRectPath(ctx, 0, 0, L.w, L.h, 6);
+    ctx.fill();
+
+    // 局部预览的底色与正方形网格
+    ctx.fillStyle = empty;
+    ctx.globalAlpha = 0.55;
+    ctx.fillRect(L.detailX, L.oy, L.detailW, L.contentH);
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = line;
+    ctx.globalAlpha = 0.30;
+    for (var gc = 0; gc <= COLS; gc++) {
+      var gx = Math.round(L.detailX + gc * L.cell) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(gx, L.oy);
+      ctx.lineTo(gx, L.oy + L.contentH);
+      ctx.stroke();
+    }
+    for (var gr = 0; gr <= L.count; gr++) {
+      var gy = Math.round(L.oy + gr * L.cell) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(L.detailX, gy);
+      ctx.lineTo(L.detailX + L.detailW, gy);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // 局部预览：每个非空地块画成正方形色块 + 图集缩略图
+    var kids = canvas.children,
+      imgReady = !!(mm.img && mm.img.complete && mm.img.naturalWidth),
+      box = Math.max(2, L.cell - 1);
+    if (imgReady) {
+      ctx.imageSmoothingEnabled = true;
+      if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
+    }
+    for (var ri = 0; ri < L.count; ri++) {
+      var rowi = L.start + ri;
+      for (var col = 0; col < COLS; col++) {
+        var kid = kids[rowi * COLS + col];
+        if (!kid) continue;
+        var id = parseInt(idOf(kid), 10);
+        if (!(id > 0)) continue;
+        var x = L.detailX + col * L.cell + 0.5,
+          y = L.oy + ri * L.cell + 0.5;
+        ctx.fillStyle = mmTileColor(id);
+        ctx.fillRect(x, y, box, box);
+        if (imgReady) {
+          var n = id - 1;
+          ctx.drawImage(mm.img, (n % 32) * 64, ((n / 32) | 0) * 64, 64, 64, x, y, box, box);
+        }
+      }
+    }
+
+    // 左侧行号（与画布一致：顶部 N，底部 1）
+    ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = ink3;
+    var labels = mmDetailLabels(L.start, L.count, rows, L.cell);
+    for (var m = 0; m < labels.length; m++) {
+      var ly = L.oy + labels[m].y;
+      ctx.fillText(String(labels[m].r), L.detailX - 5, clamp(ly, 7, L.h - 7));
+    }
+
+    // 全局轨道：整关按像素行压缩，同一像素里关键物件优先；颜色取自地块平均色
+    ctx.fillStyle = empty;
+    ctx.globalAlpha = 0.55;
+    ctx.fillRect(L.railX, 0, L.railW, L.h);
+    ctx.globalAlpha = 1;
+    var binsPrio = new Uint8Array(L.h * COLS),
+      binsColor = new Array(L.h * COLS),
+      railLane = L.railW / COLS;
+    for (var ki = 0; ki < kids.length; ki++) {
+      var kid2 = kids[ki];
+      if (!kid2) continue;
+      var id2 = parseInt(idOf(kid2), 10);
+      if (!(id2 > 0)) continue;
+      var r2 = (ki / COLS) | 0,
+        c2 = ki % COLS,
+        py = Math.min(L.h - 1, Math.floor((r2 / rows) * L.h)),
+        p2 = py * COLS + c2,
+        prio = MM_PRIO[mmTileClass(id2)];
+      if (prio >= binsPrio[p2]) {
+        binsPrio[p2] = prio;
+        binsColor[p2] = mmTileColor(id2);
+      }
+    }
+    for (var py2 = 0; py2 < L.h; py2++) {
+      for (var pc = 0; pc < COLS; pc++) {
+        var col2 = binsColor[py2 * COLS + pc];
+        if (!col2) continue;
+        ctx.fillStyle = col2;
+        ctx.fillRect(L.railX + pc * railLane + 0.2, py2, Math.max(1, railLane - 0.4), 1);
+      }
+    }
+    // 轨道边框
+    ctx.strokeStyle = line;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(L.railX + 0.5, 0.5, L.railW - 1, L.h - 1);
+    ctx.globalAlpha = 1;
+
+    // 外框
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 1;
+    mmRoundRectPath(ctx, 0.5, 0.5, L.w - 1, L.h - 1, 6);
+    ctx.stroke();
   }
 
   // 当前视口里能看到的那几行（避开顶栏、调色板和底部工具栏）
@@ -957,6 +1353,7 @@
     if (!th) return null;
     var top = 0,
       bottom = host.innerHeight,
+      box = mmPanelBox(),
       header = document.querySelector(".header");
     if (header) top = header.getBoundingClientRect().bottom;
     var blockers = [document.getElementById("selmenu"), document.querySelector(".checkcontainer")];
@@ -964,7 +1361,9 @@
       var el = blockers[k];
       if (!el) continue;
       var rc = el.getBoundingClientRect();
-      if (rc.height > 0 && rc.width > 0 && rc.top >= cr.top - 1 && rc.top < bottom) bottom = rc.top;
+      // 只把横向挡住小地图面板的底部栏/调色板算作可见区域的下边界
+      if (rc.height > 0 && rc.width > 0 && rc.top >= cr.top - 1 && rc.top < bottom &&
+          rc.left < box.right && rc.right > box.left) bottom = rc.top;
     }
     var rows = rowCount();
     return {
@@ -976,9 +1375,67 @@
   }
 
   function mmUpdateLabel() {
-    var rows = rowCount(),
-      v = mm.on ? visibleRows() : null;
-    mm.label.textContent = rows ? "共 " + rows + " 行" + (v ? " · 当前第 " + v.r0 + "–" + v.r1 + " 行" : "") : "";
+    var rows = rowCount();
+    if (!mm.info) return;
+    if (!rows) {
+      mm.info.textContent = "";
+      return;
+    }
+    if (mm.hover != null && mm.layout) {
+      mm.info.textContent = "第 " + (rows - clamp(mm.hover, 0, rows - 1)) + " 行";
+      return;
+    }
+    var v = mm.on ? visibleRows() : null;
+    if (v && v.r1 >= v.r0) mm.info.textContent = (rows - v.r1) + "–" + (rows - v.r0);
+    else mm.info.textContent = "共 " + rows + " 行";
+  }
+
+  // 当前视口在局部预览里的矩形（高度太小时给一个可抓的最小高度）
+  function mmViewportRect(v, L) {
+    var y0 = L.oy + (v.r0 - L.start) * L.cell,
+      y1 = L.oy + (v.r1 + 1 - L.start) * L.cell,
+      h = Math.min(L.contentH, Math.max(10, y1 - y0)),
+      y = clamp((y0 + y1) / 2 - h / 2, L.oy, L.oy + L.contentH - h);
+    return { x: L.detailX, y: y, w: L.detailW, h: h };
+  }
+
+  // 当前视口在全局轨道里的位置
+  function mmRailRect(v, L) {
+    var y0 = (v.r0 / L.rows) * L.h,
+      y1 = ((v.r1 + 1) / L.rows) * L.h,
+      h = Math.min(L.h, Math.max(4, y1 - y0)),
+      y = clamp((y0 + y1) / 2 - h / 2, 0, L.h - h);
+    return { x: L.railX, y: y, w: L.railW, h: h };
+  }
+
+  function mmPointerPos(e) {
+    var rc = mm.view.getBoundingClientRect();
+    return {
+      x: clamp(e.clientX - rc.left, 0, mm.layout ? mm.layout.w : MM_DEFAULT_W),
+      y: clamp(e.clientY - rc.top, 0, mm.layout ? mm.layout.h : 0),
+    };
+  }
+
+  // cont=true 时返回连续行位置（拖动时保持视角连贯），否则返回整行索引
+  function mmIndexFromEvent(e, cont) {
+    var L = mm.layout,
+      pos = mmPointerPos(e),
+      idx;
+    if (pos.x >= L.railX - 3) idx = (pos.y / L.h) * L.rows;
+    else idx = L.start + (pos.y - L.oy) / L.cell;
+    if (cont) idx -= 0.5;
+    else idx = Math.floor(idx);
+    return clamp(idx, 0, Math.max(0, L.rows - 1));
+  }
+
+  function mmPointInViewport(e) {
+    var v = visibleRows(),
+      L = mm.layout;
+    if (!v || !L) return false;
+    var p = mmPointerPos(e);
+    if (p.x >= L.railX - 3) return false;
+    var r = mmViewportRect(v, L);
+    return p.x >= r.x - 4 && p.x <= r.x + r.w + 4 && p.y >= r.y - 5 && p.y <= r.y + r.h + 5;
   }
 
   function mmDrawView() {
@@ -987,46 +1444,77 @@
     if (!L) return;
     var ctx = mm.view.getContext("2d"),
       dpr = host.devicePixelRatio || 1,
-      fullH = L.h + MM_LABEL * 2;
+      rows = L.rows,
+      accent = cssVar("--flat-accent", "#7aa2ff");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, L.w, fullH);
-    var v = visibleRows(),
-      rows = rowCount();
+    ctx.clearRect(0, 0, L.w, L.h);
+    if (!rows) return;
+
+    // 悬停行指示：局部预览内画横线，全局轨道上画短横
+    if (mm.hover != null && !mm.dragging) {
+      var hoverRow = clamp(mm.hover, 0, rows - 1),
+        hi = hoverRow - L.start;
+      if (hi >= 0 && hi < L.count) {
+        var hy = clamp(L.oy + (hi + 0.5) * L.cell, 0.5, L.h - 0.5);
+        ctx.strokeStyle = cssVar("--flat-ink-2", "#a7b0be");
+        ctx.globalAlpha = 0.6;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(L.detailX, hy);
+        ctx.lineTo(L.detailX + L.detailW, hy);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      var ry = clamp(((hoverRow + 0.5) / rows) * L.h, 0.5, L.h - 0.5);
+      ctx.fillStyle = cssVar("--flat-ink-2", "#a7b0be");
+      ctx.globalAlpha = 0.9;
+      ctx.fillRect(L.railX, ry - 0.5, L.railW, 1);
+      ctx.globalAlpha = 1;
+    }
+
+    var v = visibleRows();
     if (!v || v.r1 < v.r0) return;
-    var accent = cssVar("--flat-accent", "#7aa2ff");
-    for (var c = 0; c < L.cols; c++) {
-      var k0 = Math.max(v.r0 - c * L.per, 0),
-        k1 = Math.min(v.r1 - c * L.per, Math.min(L.per, rows - c * L.per) - 1);
-      if (k0 > k1) continue;
-      var x = c * (COLS * L.t + MM_GAP),
-        y = MM_LABEL + (L.per - 1 - k1) * L.t,
-        h = (k1 - k0 + 1) * L.t;
-      ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
-      ctx.fillRect(x, y, COLS * L.t, h);
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x + 1, y + 1, COLS * L.t - 2, Math.max(h - 2, 2));
+
+    // 全局轨道上的视口位置
+    var rr = mmRailRect(v, L);
+    ctx.fillStyle = accent;
+    ctx.globalAlpha = 0.3;
+    ctx.fillRect(rr.x + 0.5, rr.y + 0.75, Math.max(1, rr.w - 1), Math.max(1, rr.h - 1.5));
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(rr.x + 0.75, rr.y + 0.75, Math.max(1, rr.w - 1.5), Math.max(1, rr.h - 1.5));
+
+    // 局部预览里的视口框：填充 + 边框
+    var r = mmViewportRect(v, L);
+    ctx.fillStyle = accent;
+    ctx.globalAlpha = 0.18;
+    mmRoundRectPath(ctx, r.x + 0.75, r.y + 0.75, r.w - 1.5, Math.max(1, r.h - 1.5), 3);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.5;
+    mmRoundRectPath(ctx, r.x + 0.75, r.y + 0.75, r.w - 1.5, Math.max(1, r.h - 1.5), 3);
+    ctx.stroke();
+    // 高度够时在中间画一条短横，提示视口可拖动
+    if (r.h >= 16) {
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = 0.8;
+      ctx.fillRect(r.x + r.w / 2 - 8, r.y + r.h / 2 - 0.75, 16, 1.5);
+      ctx.globalAlpha = 1;
     }
   }
 
-  function mmRowFromEvent(e) {
-    var L = mm.layout || (mm.layout = mmLayout()),
-      rc = mm.view.getBoundingClientRect(),
-      x = clamp(e.clientX - rc.left, 0, L.w - 0.01),
-      y = clamp(e.clientY - rc.top - MM_LABEL, 0, L.h - 0.01),
-      stride = COLS * L.t + MM_GAP,
-      c = Math.min(Math.floor(x / stride), L.cols - 1),
-      k = clamp(L.per - 1 - Math.floor(y / L.t), 0, L.per - 1);
-    return clamp(c * L.per + k, 0, rowCount() - 1);
-  }
-
-  function mmJump(row) {
+  function mmJumpIndex(idx) {
     if (!host.allowscroll || !tileAt(0)) return;
+    var rows = rowCount();
+    idx = clamp(idx, 0, Math.max(0, rows - 1));
     var cr = canvas.getBoundingClientRect(),
       v = visibleRows();
     var th = v ? v.th : tileAt(0).getBoundingClientRect().height || 64;
-    var absCenter = cr.top + host.pageYOffset + row * th + th / 2;
+    var absCenter = cr.top + host.pageYOffset + idx * th + th / 2;
     host.scrollpos(absCenter - (v ? v.mid : host.innerHeight / 2));
+    mmSchedule();
   }
 
   /* ---------- 画布监听：收集历史记录、刷新选区框与小地图 ---------- */
@@ -1051,6 +1539,8 @@
     sel = null;
     selDrag = null;
     lastAnchor = { r: 0, c: 0 };
+    mm.hover = null;
+    if (mm.input) mm.input.value = "";
     updateHistoryUI();
     syncTrayUI();
     selSync();
@@ -1069,7 +1559,7 @@
         el = r.target;
       if (el === canvas) {
         selSyncSoon(); // 显隐 / 缩放
-        mmScheduleView();
+        mmDirtyAll();
         continue;
       }
       if (!el.tagName || el.tagName !== "C-TILE" || r.attributeName !== "class") continue;
@@ -1093,8 +1583,7 @@
     }
     if (dirty.length) {
       // 小地图关着时 mmDraw 不出图，重新打开时 mmToggle 会整体重画
-      for (var k = 0; k < dirty.length; k++) mm.dirty.add(dirty[k]);
-      mmSchedule();
+      mmDirtyAll();
     }
     // 不在观察器里直接提交：延后一帧，给同一轮事件里的「开始笔画」留出机会
     if (pending && !strokeActive) commitSoon();

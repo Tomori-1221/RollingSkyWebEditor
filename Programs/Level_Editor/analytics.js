@@ -597,6 +597,10 @@ function editorToast(message) {
 
   function open() {
     dialog.style.display = "flex";
+    // 输入地编值属于普通落子笔刷：退出 START/END 起点砖和吸管状态，避免选了数字后仍按起点砖处理
+    geostartbrushoff();
+    geoendbrushoff();
+    colorpickeroff();
     window.EditorTools && EditorTools.onBrushChange("brush");
     input.value = 0 < tileselectval ? String(tileselectval) : "";
     input.classList.remove("invalid");
