@@ -57,6 +57,7 @@ python3 -m http.server 8765
 - **深浅双主题**：`Programs/theme.js` 读取 `localStorage.theme`，用 `<html data-theme="light">` 表示浅色，默认深色。每个页面放一个 `<button data-theme-toggle>` 即可，脚本会自动注入太阳 / 月亮图标并同步 `aria-label`。编辑器另有一套 `--flat-*` 变量，在 `Programs/Level_Editor/light.css` 里做浅色覆盖。
 - **统一页面骨架**：`.page` + `.page-nav`（返回 / 兄弟工具 / 主题按钮）+ `.page-head`（eyebrow、标题、说明、右侧操作）+ 内容区。工具页不再有独立顶栏。
 - **响应式**：960 / 1100 / 760 px 三个断点，窄屏下导航折行、双栏自动堆叠。
+- **圣诞雪花**：`Programs/snow.js` 在页面底部注入一张 `position: fixed` 的 Canvas 覆盖层（`pointer-events: none`，不拦截任何操作），持续绘制飘落雪片；深色主题用白雪、浅色主题用冷灰蓝，窗口缩放自动适配，系统开启「减少动态效果」（`prefers-reduced-motion`）时自动停用。各页面在 `theme.js` 之后引入该脚本即可生效。
 
 ---
 
@@ -161,6 +162,7 @@ RollingSkyWebEditor-main/
 │   ├── flat.css                  # 全站设计令牌与通用组件
 │   ├── tileset.css               # Tile 切割规则（0–2840，编辑器与 Tile 查询共用）
 │   ├── theme.js                  # 深浅主题切换
+│   ├── snow.js                   # 全站雪花特效（固定 Canvas 覆盖层）
 │   ├── Level_Editor/             # 01 编辑器（analytics.js 为核心逻辑，editor-tools.js 为撤销 / 矩形 / 直线 / 选区 / 小地图）
 │   ├── CMR_Decryptor/            # 02
 │   ├── Level_Colorsets/          # 03
