@@ -7,8 +7,8 @@
 <link rel="icon" type="image/png" href="Icon.png">
 <link rel="stylesheet" href="../flat.css">
 <script src="../theme.js"></script>
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="theme-flat.css">
+<link rel="stylesheet" href="styles.css?v=20261224b">
+<link rel="stylesheet" href="theme-flat.css?v=20261224b">
 </head>
 <body>
 
@@ -82,9 +82,35 @@
       <section class="card">
         <div class="card-head">
           <h2>球体皮肤</h2>
-          <span class="count" id="ballCount"></span>
+          <div class="card-head-actions">
+            <span class="count" id="ballCount"></span>
+            <button class="link-btn" id="ballToggle" type="button" aria-expanded="false" aria-controls="ballGrid">展开</button>
+          </div>
         </div>
-        <div class="ball-grid" id="ballGrid"></div>
+        <div class="transform-block">
+          <div class="transform-head">
+            <span class="transform-title">位置与大小</span>
+            <button class="link-btn" id="ballReset" type="button">复位</button>
+          </div>
+          <div class="row">
+            <label class="field half">
+              <span>X 坐标</span>
+              <input type="number" id="ballX" min="-512" max="1536" step="1" inputmode="numeric">
+            </label>
+            <label class="field half">
+              <span>Y 坐标</span>
+              <input type="number" id="ballY" min="-512" max="1536" step="1" inputmode="numeric">
+            </label>
+          </div>
+          <label class="field">
+            <span>大小</span>
+            <span class="range-line">
+              <input type="range" id="ballScale" min="20" max="200" step="1">
+              <output id="ballScaleValue"></output>
+            </span>
+          </label>
+        </div>
+        <div class="ball-grid collapsed" id="ballGrid"></div>
       </section>
 
       <section class="card">
@@ -97,20 +123,36 @@
             <span>颜色</span>
             <div class="color-field-host" id="shadowColorField"></div>
           </div>
-          <div class="field half">
+          <label class="field half">
+            <span>模糊</span>
+            <span class="range-line">
+              <input type="range" id="shadowBlur" min="0" max="60" step="1">
+              <output id="shadowBlurValue"></output>
+            </span>
+          </label>
+        </div>
+        <div class="transform-block">
+          <div class="transform-head">
+            <span class="transform-title">位置与大小</span>
+            <button class="link-btn" id="shadowReset" type="button">复位</button>
+          </div>
+          <div class="row">
+            <label class="field half">
+              <span>X 坐标</span>
+              <input type="number" id="shadowX" min="-512" max="1536" step="1" inputmode="numeric">
+            </label>
+            <label class="field half">
+              <span>Y 坐标</span>
+              <input type="number" id="shadowY" min="-512" max="1536" step="1" inputmode="numeric">
+            </label>
+          </div>
+          <label class="field">
             <span>大小</span>
             <span class="range-line">
               <input type="range" id="shadowScale" min="40" max="200" step="1">
               <output id="shadowScaleValue"></output>
             </span>
-          </div>
-        </div>
-        <div class="field">
-          <span>模糊</span>
-          <span class="range-line">
-            <input type="range" id="shadowBlur" min="0" max="60" step="1">
-            <output id="shadowBlurValue"></output>
-          </span>
+          </label>
         </div>
       </section>
 
@@ -203,13 +245,37 @@
               </span>
             </label>
           </div>
+          <p class="hint">文字板随「地面」的位置与大小同步缩放，并保持与地面左侧对齐。</p>
         </div>
 
         <p class="hint" id="textboardOffHint">打开「显示」后可编辑文字、底板尺寸与配色。</p>
       </section>
 
       <section class="card">
-        <h2>地面颜色</h2>
+        <h2>地面</h2>
+        <div class="transform-block">
+          <div class="transform-head">
+            <span class="transform-title">位置与大小</span>
+            <button class="link-btn" id="groundReset" type="button">复位</button>
+          </div>
+          <div class="row">
+            <label class="field half">
+              <span>X 坐标</span>
+              <input type="number" id="groundX" min="-512" max="1536" step="1" inputmode="numeric">
+            </label>
+            <label class="field half">
+              <span>Y 坐标</span>
+              <input type="number" id="groundY" min="-512" max="1536" step="1" inputmode="numeric">
+            </label>
+          </div>
+          <label class="field">
+            <span>大小</span>
+            <span class="range-line">
+              <input type="range" id="groundScale" min="50" max="200" step="1">
+              <output id="groundScaleValue"></output>
+            </span>
+          </label>
+        </div>
         <div class="ground-block" id="ground1Block">
           <h3>Ground1 <span>近处</span></h3>
           <div class="color-grid" data-ground="ground1"></div>
@@ -226,6 +292,6 @@
 <canvas id="exportCanvas" width="1024" height="1024"></canvas>
 <script src="../font-picker.js?v=20261224a"></script>
 <script src="data.js?v=20261221b"></script>
-<script src="app.js?v=20261221b"></script>
+<script src="app.js?v=20261224b"></script>
 </body>
 </html>

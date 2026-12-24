@@ -21,6 +21,12 @@
     popLayer: document.getElementById("popLayer"),
     ballGrid: document.getElementById("ballGrid"),
     ballCount: document.getElementById("ballCount"),
+    ballToggle: document.getElementById("ballToggle"),
+    ballX: document.getElementById("ballX"),
+    ballY: document.getElementById("ballY"),
+    ballScale: document.getElementById("ballScale"),
+    ballScaleValue: document.getElementById("ballScaleValue"),
+    ballReset: document.getElementById("ballReset"),
     popToggle: document.getElementById("popToggle"),
     logoToggle: document.getElementById("logoToggle"),
     textToggle: document.getElementById("textToggle"),
@@ -45,8 +51,16 @@
     downloadBtn: document.getElementById("downloadBtn"),
     shadowScale: document.getElementById("shadowScale"),
     shadowScaleValue: document.getElementById("shadowScaleValue"),
+    shadowX: document.getElementById("shadowX"),
+    shadowY: document.getElementById("shadowY"),
+    shadowReset: document.getElementById("shadowReset"),
     shadowBlur: document.getElementById("shadowBlur"),
     shadowBlurValue: document.getElementById("shadowBlurValue"),
+    groundX: document.getElementById("groundX"),
+    groundY: document.getElementById("groundY"),
+    groundScale: document.getElementById("groundScale"),
+    groundScaleValue: document.getElementById("groundScaleValue"),
+    groundReset: document.getElementById("groundReset"),
     exportCanvas: document.getElementById("exportCanvas")
   };
 
@@ -80,6 +94,14 @@
       shadowColor: D.ballShadow.color,
       shadowBlur: 0,
       shadowScale: 100,
+      shadowOffsetX: 0,
+      shadowOffsetY: 0,
+      ballOffsetX: 0,
+      ballOffsetY: 0,
+      ballScale: 100,
+      groundOffsetX: 0,
+      groundOffsetY: 0,
+      groundScale: 100,
       ground: ground
     };
   }
@@ -143,6 +165,11 @@
     if (!ctx) return false;
     let ready = true;
     if (clear !== false) ctx.clearRect(0, 0, SIZE, SIZE);
+    const t = groundTransform();
+    ctx.save();
+    ctx.translate(t.cx, t.cy);
+    ctx.scale(t.scale, t.scale);
+    ctx.translate(-groundBase.x, -groundBase.y);
     GROUND_ORDER.forEach(function (gid) {
       const g = groundById(gid);
       g.pieces.forEach(function (p) {
@@ -154,6 +181,7 @@
         ctx.drawImage(tintCanvas(p, state.ground[gid][p.id]), p.x, p.y);
       });
     });
+    ctx.restore();
     return ready;
   }
 
@@ -166,8 +194,18 @@
   }
 
 
+  let ballGridOpen = false;
+
+  function setBallGridOpen(open) {
+    ballGridOpen = !!open;
+    els.ballGrid.classList.toggle("collapsed", !ballGridOpen);
+    els.ballToggle.textContent = ballGridOpen ? "收起" : "展开";
+    els.ballToggle.setAttribute("aria-expanded", ballGridOpen ? "true" : "false");
+  }
+
   function buildBallGrid() {
     els.ballCount.textContent = D.balls.length + " 款";
+    setBallGridOpen(false);
     D.balls.forEach(function (ball) {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -182,9 +220,16 @@
       btn.appendChild(img);
       btn.appendChild(label);
       btn.addEventListener("click", function () {
+        // 折叠状态下展示的当前皮肤本身就是「展开」入口
+        if (!ballGridOpen) {
+          setBallGridOpen(true);
+          return;
+        }
         state.ball = ball.id;
         renderStage();
         syncControls();
+        // 换好皮肤后自动收起，只保留当前皮肤
+        setBallGridOpen(false);
       });
       els.ballGrid.appendChild(btn);
     });
@@ -494,16 +539,70 @@
     return Promise.all(list.map(ensureLoaded));
   }
 
+  function ballBaseCenter(ball) {
+    const b = ball || ballById(state.ball);
+    return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  }
+
+  function ballRect() {
+    const ball = ballById(state.ball);
+    const scale = state.ballScale / 100;
+    const w = ball.w * scale;
+    const h = ball.h * scale;
+    const base = ballBaseCenter(ball);
+    const cx = base.x + state.ballOffsetX;
+    const cy = base.y + state.ballOffsetY;
+    return { x: cx - w / 2, y: cy - h / 2, w: w, h: h, cx: cx, cy: cy };
+  }
+
+  function shadowBaseCenter() {
+    return {
+      x: D.ballShadow.x + D.ballShadow.w / 2,
+      y: D.ballShadow.y + D.ballShadow.h / 2
+    };
+  }
+
   function shadowRect() {
     const scale = state.shadowScale / 100;
     const w = D.ballShadow.w * scale;
     const h = D.ballShadow.h * scale;
+    const base = shadowBaseCenter();
+    const cx = base.x + state.shadowOffsetX;
+    const cy = base.y + state.shadowOffsetY;
+    return { x: cx - w / 2, y: cy - h / 2, w: w, h: h, cx: cx, cy: cy };
+  }
+
+  const groundBase = (function () {
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    D.grounds.forEach(function (g) {
+      g.pieces.forEach(function (p) {
+        minX = Math.min(minX, p.x);
+        minY = Math.min(minY, p.y);
+        maxX = Math.max(maxX, p.x + p.w);
+        maxY = Math.max(maxY, p.y + p.h);
+      });
+    });
+    return { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+  })();
+
+  function groundTransform() {
     return {
-      x: D.ballShadow.x + (D.ballShadow.w - w) / 2,
-      y: D.ballShadow.y + (D.ballShadow.h - h) / 2,
-      w: w,
-      h: h
+      cx: groundBase.x + state.groundOffsetX,
+      cy: groundBase.y + state.groundOffsetY,
+      scale: state.groundScale / 100
     };
+  }
+
+  // 文字板与地面共用同一套变换，保持其相对地面的左侧锚定
+  function applyGroundTransformToLayer(layer) {
+    const t = groundTransform();
+    const tx = t.cx - groundBase.x * t.scale;
+    const ty = t.cy - groundBase.y * t.scale;
+    layer.style.transformOrigin = "0 0";
+    layer.style.transform = "translate(" + tx + "px, " + ty + "px) scale(" + t.scale + ")";
   }
 
   function renderShadow() {
@@ -646,12 +745,17 @@
     ctx.drawImage(tinted, rect.x, rect.y, rect.w, rect.h);
   }
 
+  function renderBall() {
+    const ball = ballById(state.ball);
+    const rect = ballRect();
+    setRect(els.ballLayer, rect.x, rect.y, rect.w, rect.h);
+    els.ballLayer.src = ball.file;
+  }
+
   function renderStage() {
     els.bgLayer.src = state.background;
 
-    const ball = ballById(state.ball);
-    setRect(els.ballLayer, ball.x, ball.y, ball.w, ball.h);
-    els.ballLayer.src = ball.file;
+    renderBall();
 
     renderShadow();
 
@@ -678,6 +782,8 @@
     const h = state.panelH;
     const r = TB.radius;
     const top = textBoardTop(h);
+
+    applyGroundTransformToLayer(els.textBoard);
 
     setRect(els.tbPanel, TB.x, top, w, h);
     els.tbPanel.style.backgroundColor = state.strokeColor;
@@ -717,6 +823,26 @@
     els.textboardOffHint.hidden = on;
   }
 
+  function syncTransformControls() {
+    const ball = ballRect();
+    els.ballX.value = Math.round(ball.cx);
+    els.ballY.value = Math.round(ball.cy);
+    els.ballScale.value = state.ballScale;
+    els.ballScaleValue.textContent = state.ballScale + "%";
+
+    const shadow = shadowRect();
+    els.shadowX.value = Math.round(shadow.cx);
+    els.shadowY.value = Math.round(shadow.cy);
+    els.shadowScale.value = state.shadowScale;
+    els.shadowScaleValue.textContent = state.shadowScale + "%";
+
+    const ground = groundTransform();
+    els.groundX.value = Math.round(ground.cx);
+    els.groundY.value = Math.round(ground.cy);
+    els.groundScale.value = state.groundScale;
+    els.groundScaleValue.textContent = state.groundScale + "%";
+  }
+
   function syncControls() {
     els.popToggle.checked = state.pop;
     els.logoToggle.checked = state.logo;
@@ -734,8 +860,7 @@
     els.strokeWidthValue.textContent = state.strokeWidth + "px";
     els.shadowBlur.value = state.shadowBlur;
     els.shadowBlurValue.textContent = state.shadowBlur + "px";
-    els.shadowScale.value = state.shadowScale;
-    els.shadowScaleValue.textContent = state.shadowScale + "%";
+    syncTransformControls();
 
     const buttons = els.ballGrid.querySelectorAll(".ball-btn");
     for (let i = 0; i < buttons.length; i += 1) {
@@ -821,6 +946,12 @@
     const r = TB.radius;
     const top = textBoardTop(h);
 
+    // 与地面共用同一套平移 + 缩放，文字板始终锚定在地面左侧
+    const t = groundTransform();
+    context.save();
+    context.translate(t.cx - groundBase.x * t.scale, t.cy - groundBase.y * t.scale);
+    context.scale(t.scale, t.scale);
+
     if (sw > 0) {
       roundRectPath(context, TB.x, top, w, h, [r, r, 0, 0]);
       context.fillStyle = state.strokeColor;
@@ -847,6 +978,7 @@
       top + h / 2 + state.fontSize * 0.35
     );
     context.textAlign = "start";
+    context.restore();
   }
 
   async function drawExport() {
@@ -880,8 +1012,9 @@
     drawShadow(ctx);
 
     const ball = ballById(state.ball);
+    const ballBox = ballRect();
     const ballImg = images[ball.file];
-    if (ballImg) ctx.drawImage(ballImg, ball.x, ball.y, ball.w, ball.h);
+    if (ballImg) ctx.drawImage(ballImg, ballBox.x, ballBox.y, ballBox.w, ballBox.h);
 
     if (state.logo) {
       const logoImg = images[D.logo.file];
@@ -1007,6 +1140,112 @@
       renderShadow();
     });
 
+    function bindOffsetInputs(xInput, yInput, baseCenter, setX, setY, onChange) {
+      function handle(input, axis, setter) {
+        if (input.value === "") return;
+        const value = Number(input.value);
+        if (!isFinite(value)) return;
+        setter(value - baseCenter()[axis]);
+        onChange();
+      }
+      xInput.addEventListener("input", function () {
+        handle(xInput, "x", setX);
+      });
+      yInput.addEventListener("input", function () {
+        handle(yInput, "y", setY);
+      });
+      xInput.addEventListener("blur", syncTransformControls);
+      yInput.addEventListener("blur", syncTransformControls);
+    }
+
+    bindOffsetInputs(
+      els.ballX,
+      els.ballY,
+      function () {
+        return ballBaseCenter();
+      },
+      function (value) {
+        state.ballOffsetX = value;
+      },
+      function (value) {
+        state.ballOffsetY = value;
+      },
+      renderBall
+    );
+
+    els.ballScale.addEventListener("input", function () {
+      state.ballScale = Number(els.ballScale.value);
+      els.ballScaleValue.textContent = state.ballScale + "%";
+      renderBall();
+    });
+
+    els.ballToggle.addEventListener("click", function () {
+      setBallGridOpen(!ballGridOpen);
+    });
+
+    els.ballReset.addEventListener("click", function () {
+      state.ballOffsetX = 0;
+      state.ballOffsetY = 0;
+      state.ballScale = 100;
+      renderBall();
+      syncTransformControls();
+    });
+
+    bindOffsetInputs(
+      els.shadowX,
+      els.shadowY,
+      shadowBaseCenter,
+      function (value) {
+        state.shadowOffsetX = value;
+      },
+      function (value) {
+        state.shadowOffsetY = value;
+      },
+      renderShadow
+    );
+
+    els.shadowReset.addEventListener("click", function () {
+      state.shadowOffsetX = 0;
+      state.shadowOffsetY = 0;
+      state.shadowScale = 100;
+      renderShadow();
+      syncTransformControls();
+    });
+
+    bindOffsetInputs(
+      els.groundX,
+      els.groundY,
+      function () {
+        return groundBase;
+      },
+      function (value) {
+        state.groundOffsetX = value;
+      },
+      function (value) {
+        state.groundOffsetY = value;
+      },
+      function () {
+        drawGrounds(groundCtx);
+        renderTextBoard();
+      }
+    );
+
+    els.groundScale.addEventListener("input", function () {
+      state.groundScale = Number(els.groundScale.value);
+      els.groundScaleValue.textContent = state.groundScale + "%";
+      drawGrounds(groundCtx);
+      renderTextBoard();
+    });
+
+    els.groundReset.addEventListener("click", function () {
+      state.groundOffsetX = 0;
+      state.groundOffsetY = 0;
+      state.groundScale = 100;
+      drawGrounds(groundCtx);
+      renderTextBoard();
+      syncTransformControls();
+    });
+
     els.strokeWidth.addEventListener("input", function () {
       state.strokeWidth = Number(els.strokeWidth.value);
       els.strokeWidthValue.textContent = state.strokeWidth + "px";
@@ -1083,6 +1322,15 @@
     if (params.get("pop") === "1") state.pop = true;
     if (params.get("logo") === "0") state.logo = false;
     if (params.get("ball")) state.ball = params.get("ball");
+    if (params.get("ballscale")) state.ballScale = Number(params.get("ballscale"));
+    if (params.get("ballx")) state.ballOffsetX = Number(params.get("ballx")) - ballBaseCenter().x;
+    if (params.get("bally")) state.ballOffsetY = Number(params.get("bally")) - ballBaseCenter().y;
+    if (params.get("shadowscale")) state.shadowScale = Number(params.get("shadowscale"));
+    if (params.get("shadowx")) state.shadowOffsetX = Number(params.get("shadowx")) - shadowBaseCenter().x;
+    if (params.get("shadowy")) state.shadowOffsetY = Number(params.get("shadowy")) - shadowBaseCenter().y;
+    if (params.get("groundscale")) state.groundScale = Number(params.get("groundscale"));
+    if (params.get("groundx")) state.groundOffsetX = Number(params.get("groundx")) - groundBase.x;
+    if (params.get("groundy")) state.groundOffsetY = Number(params.get("groundy")) - groundBase.y;
     if (params.get("text")) state.text = params.get("text");
     if (params.get("font")) state.font = params.get("font");
     if (params.get("textcolor")) state.textColor = "#" + params.get("textcolor");

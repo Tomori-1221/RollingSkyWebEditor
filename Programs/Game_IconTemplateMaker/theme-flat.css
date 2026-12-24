@@ -140,16 +140,32 @@ body {
 }
 
  
-.field input[type="text"] {
+.field input[type="text"],
+.field input[type="number"] {
     background: var(--field, var(--surface));
     border: 1px solid var(--line-2);
     border-radius: 6px;
     color: var(--ink);
 }
 
-.field input[type="text"]:focus {
+.field input[type="text"]:focus,
+.field input[type="number"]:focus {
     outline: none;
     border-color: var(--accent);
+}
+
+.transform-block {
+    background: var(--wash);
+    border-color: var(--line);
+}
+
+.link-btn {
+    color: var(--app-accent-ink);
+}
+
+.link-btn:hover {
+    background: var(--accent-soft, var(--wash));
+    color: var(--app-accent-ink);
 }
 
 input[type="range"] {
