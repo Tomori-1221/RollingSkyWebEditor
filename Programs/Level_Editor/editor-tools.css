@@ -1,11 +1,11 @@
-/* 编辑器扩展工具（editor-tools.js）的样式：工具条、选区框、小地图。
-   颜色全部走编辑器的 --flat-* 变量，深浅主题自动适配。 */
+
+
 
 .sl-tray {
     position: fixed;
     z-index: 120;
     right: 24px;
-    /* 底部地编：256 地编 + 40 底部栏 + 10 间距，横向停在底部栏上方 */
+     
     bottom: 306px;
     display: flex;
     flex-direction: column;
@@ -92,7 +92,7 @@
     cursor: default;
 }
 
-/* 左侧/右侧地编：工具条竖向停在调色板旁边，按钮组与分隔线一并转为纵向 */
+ 
 body[data-palette="left"] .sl-tray,
 body[data-palette="right"] .sl-tray {
     top: 58px;
@@ -133,7 +133,7 @@ body[data-palette="right"] .sl-row .sl-divider {
     height: 1px;
 }
 
-/* 选区操作条在竖向模式下变成旁边的操作列 */
+ 
 body[data-palette="left"] .sl-selbar,
 body[data-palette="right"] .sl-selbar {
     flex-direction: column;
@@ -162,7 +162,7 @@ body[data-palette="right"] .sl-selbar {
     }
 }
 
-/* 笔刷组：并入右上工具条，与 .sl-btn 共用同一套按钮视觉 */
+ 
 .sl-tray .brushcontainer {
     position: static !important;
     inset: auto !important;
@@ -235,8 +235,8 @@ body[data-palette="right"] .sl-selbar {
     box-shadow: none !important;
 }
 
-/* 白色 PNG 当蒙版，图标颜色跟随文字色（深浅主题自动适配）；
-   图片以 data URI 内嵌，避免 file:// 或跨域时浏览器拒绝加载外部 mask 图片 */
+
+
 .sl-tray .brushcontainer c-sel::after {
     content: "" !important;
     position: absolute !important;
@@ -297,7 +297,7 @@ body[data-palette="right"] .sl-selbar {
     pointer-events: none !important;
 }
 
-/* 关掉橡皮擦原本的悬浮动画和悬停红光 */
+ 
 .sl-tray .brushcontainer c-sel[class~="0"]::before {
     content: none !important;
 }
@@ -321,7 +321,7 @@ body[data-palette="right"] .sl-selbar {
     content: "END" !important;
 }
 
-/* 选区框 */
+ 
 .sl-selbox {
     position: fixed;
     z-index: 200;
@@ -347,7 +347,7 @@ body[data-palette="right"] .sl-selbar {
     white-space: nowrap;
 }
 
-/* 小地图 */
+ 
 .sl-minimap {
     position: fixed;
     z-index: 120;
@@ -443,7 +443,7 @@ body[data-palette="right"] .sl-selbar {
     box-shadow: 0 0 0 2px var(--flat-accent);
 }
 
-/* 左侧调色板模式下面板贴右停靠，把手放到左下角并反向拖动 */
+ 
 .sl-minimap.left-dock .sl-minimap-resize {
     right: auto;
     left: 4px;
@@ -586,7 +586,7 @@ body[data-palette="left"] .sl-minimap {
     }
 }
 
-/* 导出 / 物件统计等全屏面板打开时不露出浮动层 */
+ 
 .menu .contents button:disabled {
     opacity: 0.4;
     cursor: default;

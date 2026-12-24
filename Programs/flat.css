@@ -12,12 +12,12 @@
 
 
 
-/*
- * 主题变量说明：:root 为「默认深色」基线（页面无 dark-mode 标记时生效）；
- * html[data-theme="light"] 为浅色；下方 html[data-theme="dark"]/:has(body.dark-mode)
- * 一组为「显式深色」覆盖（带 legacy dark-mode class 的页面，如编辑器）。
- * 两组深色数值刻意不同（基线 vs 覆盖），请勿直接合并，否则会改变其中一种状态的观感。
- */
+
+
+
+
+
+
 :root {
   color-scheme: dark;
 

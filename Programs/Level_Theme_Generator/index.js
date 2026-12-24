@@ -26,8 +26,8 @@ var list = document.getElementById("list"),
   template = list.innerHTML;
 const offset = 1;
 var id, pos;
-// 输入归一化已由 update() 在每个 input 的 onchange 中完成，
-// 移除了原先持续扫描 DOM 的 setInterval
+ 
+ 
 function update() {
   
   var scenes = [];

@@ -86,7 +86,7 @@ imageFileInput.addEventListener('change', (e) => {
     if (e.target.files.length > 0) {
         handleImageFiles(e.target.files);
     }
-    imageFileInput.value = ''; // 允许连续选择同一批文件
+    imageFileInput.value = '';  
 });
 
 
@@ -163,7 +163,7 @@ function handleImageFile(file) {
 }
 
 
-// 把一张图像转成 CMR（deflate 压缩的上下翻转 RGBA），resolve 一个 Blob
+ 
 function imageFileToCMRBlob(file) {
     return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file);
@@ -175,7 +175,7 @@ function imageFileToCMRBlob(file) {
                 tempCanvas.height = img.height;
                 const tempCtx = tempCanvas.getContext('2d');
 
-                // CMR 的行序与屏幕上下相反，先翻转再取像素
+                 
                 tempCtx.translate(0, img.height);
                 tempCtx.scale(1, -1);
                 tempCtx.drawImage(img, 0, 0);
@@ -248,7 +248,7 @@ function downloadBlob(blob, fileName) {
 }
 
 
-/* ---------- 批量转换：一次拖入多张图，打包成一个 ZIP ---------- */
+ 
 
 const batchPanel = document.getElementById('batchPanel');
 const batchList = document.getElementById('batchList');
@@ -271,7 +271,7 @@ function handleImageFiles(files) {
     }
     hideError();
     if (images.length === 1 && !batchFiles.length) {
-        // 单张图保持原来的流程：预览后单独转换
+         
         handleImageFile(images[0]);
         return;
     }
@@ -339,7 +339,7 @@ batchZipBtn.addEventListener('click', async () => {
     for (const file of batchFiles) {
         try {
             const blob = await imageFileToCMRBlob(file);
-            // 同名文件（不同目录）自动加序号，避免在压缩包里互相覆盖
+             
             let name = cmrNameFor(file.name);
             const seen = usedNames.get(name) || 0;
             usedNames.set(name, seen + 1);
@@ -366,7 +366,7 @@ batchZipBtn.addEventListener('click', async () => {
     }
 });
 
-// 极简 ZIP 写入（仅存储，不压缩）：CMR 本身已经是 deflate 过的数据，再压一遍没有收益
+ 
 const CRC_TABLE = (() => {
     const table = new Uint32Array(256);
     for (let n = 0; n < 256; n++) {
@@ -405,10 +405,10 @@ function buildZip(entries) {
         const crc = crc32(entry.data);
         const local = new Uint8Array(30 + nameBytes.length);
         const view = new DataView(local.buffer);
-        writeUint(view, 0, 0x04034b50, 4);      // 本地文件头签名
-        writeUint(view, 4, 20, 2);              // 解压所需版本
-        writeUint(view, 6, 0x0800, 2);          // 标志位：文件名为 UTF-8
-        writeUint(view, 8, 0, 2);               // 压缩方式：存储
+        writeUint(view, 0, 0x04034b50, 4);       
+        writeUint(view, 4, 20, 2);               
+        writeUint(view, 6, 0x0800, 2);           
+        writeUint(view, 8, 0, 2);                
         writeUint(view, 10, time, 2);
         writeUint(view, 12, day, 2);
         writeUint(view, 14, crc, 4);
@@ -422,7 +422,7 @@ function buildZip(entries) {
 
         const dir = new Uint8Array(46 + nameBytes.length);
         const dview = new DataView(dir.buffer);
-        writeUint(dview, 0, 0x02014b50, 4);     // 中央目录签名
+        writeUint(dview, 0, 0x02014b50, 4);      
         writeUint(dview, 4, 20, 2);
         writeUint(dview, 6, 20, 2);
         writeUint(dview, 8, 0x0800, 2);
@@ -443,7 +443,7 @@ function buildZip(entries) {
     const centralSize = central.reduce((sum, d) => sum + d.length, 0);
     const end = new Uint8Array(22);
     const eview = new DataView(end.buffer);
-    writeUint(eview, 0, 0x06054b50, 4);         // 中央目录结束签名
+    writeUint(eview, 0, 0x06054b50, 4);          
     writeUint(eview, 8, entries.length, 2);
     writeUint(eview, 10, entries.length, 2);
     writeUint(eview, 12, centralSize, 4);

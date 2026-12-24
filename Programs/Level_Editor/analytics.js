@@ -119,8 +119,8 @@ function detectLeftButton(e) {
     ? 1 == e.buttons
     : 1 == (e.which || e.button);
 }
-// 地编笔刷映射（原三处重复的 switch 合并）：mode "start" 起点砖 / "end" 终点砖。
-// classKey 由调用方传入（桌面/移动路径分别按整串、首 class 匹配，保持原行为）。
+ 
+ 
 function applyGeoBrush(el, classKey, mode) {
   var isStart = "start" === mode;
   switch (classKey) {
@@ -153,13 +153,13 @@ function detectRightButton(e) {
 (document.onmousemove = function (e) {
   (e = e || window.event),
     (evt = e),
-    // rAF 节流拖动绘制：每个动画帧最多执行一次 draw
+     
     1 == (e.buttons !== undefined ? e.buttons : e.which || e.button) &&
       (mouseDrawPending || ((mouseDrawPending = !0), requestAnimationFrame(function () { (mouseDrawPending = !1), draw(evt); })));
 }),
   (document.onmousedown = function (e) {
     (e = e || window.event),
-      // 绘制期间屏蔽瓦片 hover 的 scale/z-index 过渡（见 index.css 的 tilepainting 规则）
+       
       1 == (e.buttons !== undefined ? e.buttons : e.which || e.button) &&
         canvas.classList.add("tilepainting"),
       draw((evt = e));
@@ -200,8 +200,8 @@ function loadtourl() {
 var touchHasMoved = !1;
 
 
-// 一次拖动往往跨多个瓦片，为每个瓦片单独安排 rAF 会在 Safari 下产生
-// 大量回调；这里合并为一个共享 rAF，同一帧内的所有动画一次性 flush。
+ 
+ 
 var tileAnimQueue = [],
   tileAnimScheduled = !1;
 function flushTileAnimations() {
@@ -222,7 +222,7 @@ function flushTileAnimations() {
         tile.removeEventListener("animationend", cleanup);
         tile.removeEventListener("animationcancel", cleanup);
       };
-      // Safari：动画被新绘制打断时触发 animationcancel，一并清理防止监听残留
+       
       tile.addEventListener("animationend", cleanup);
       tile.addEventListener("animationcancel", cleanup);
     })(queue[i][0], queue[i][1]);
@@ -336,7 +336,7 @@ function mobiledragdraw(e) {
         void Obstacle.hideCounter()
       );
     if (allowdraw && "C-TILE" == t.tagName && !iscolorpicking) {
-      // 直线 / 矩形 / 选区只支持鼠标拖拽；工具激活时触控拖动不落子
+       
       if (window.EditorTools && EditorTools.isToolActive()) return;
       if (isGeoStartBrush) {
         applyGeoBrush(t, t.className, "start");
@@ -387,7 +387,7 @@ function draw(e) {
       
       var oldId = e.target.className.trim().split(" ")[0];
 
-      // 扩展工具（选区 / 填充 / 矩形 / 直线，见 editor-tools.js）优先于普通笔刷
+       
       if (window.EditorTools && EditorTools.handleDraw(e)) return;
       if (isGeoStartBrush) {
         applyGeoBrush(e.target, e.target.className.split(" ")[0], "start");
@@ -396,8 +396,8 @@ function draw(e) {
       } else {
         isUsingRandomizer && updaterandomizer(e);
         if (!isGeoStartBrush && !isUsingRandomizer) {
-          // 仅在目标瓦片 id 实际变化时才写 className（Safari 下重复写属性
-          // 会触发样式重算；拖动回扫已画区域时这里原本每次都在写）
+           
+           
           var wanted = isUsingTempEraser ? "0" : tileselectval.toString();
           if (oldId !== wanted) e.target.className = wanted;
         }
@@ -597,7 +597,7 @@ function editorToast(message) {
 
   function open() {
     dialog.style.display = "flex";
-    // 输入地编值属于普通落子笔刷：退出 START/END 起点砖和吸管状态，避免选了数字后仍按起点砖处理
+     
     geostartbrushoff();
     geoendbrushoff();
     colorpickeroff();
@@ -1095,7 +1095,7 @@ function autocomplete(o, r) {
           ? (s--, l(t))
           : 13 == e.keyCode && (e.preventDefault(), -1 < s && t && t[s].click());
     }),
-    // 防止重复注册：先移除旧监听再添加
+     
     document.removeEventListener("click", autocomplete._docClick),
     (autocomplete._docClick = function (e) {
       i(e.target);
@@ -1123,8 +1123,8 @@ var tprev = document.getElementById("tprev"),
 function isNumberBetween(e, t, l) {
   return t <= e && e <= l;
 }
-// 取代原先的 100ms 轮询：仅在笔刷状态/瓦片选择变化时同步预览与警告。
-// tprev 在脚本靠后位置才赋值（顶层早期可能触发 ontoggleedit），未就绪时直接跳过。
+ 
+ 
 function editorTick() {
   if (!tprev) return;
   var e;
@@ -2143,7 +2143,7 @@ document.addEventListener("keydown", (e) => {
   (window.oncontextmenu = (e) => {
     if ("C-TILE" == e.target.tagName) return !1;
   }),
-  // 扩展工具（撤销 / 重做、填充 / 直线、选区、小地图）单独成文件，主逻辑就绪后再加载
+   
   (function () {
     var s = document.createElement("script");
     (s.src = "editor-tools.js"), document.head.appendChild(s);

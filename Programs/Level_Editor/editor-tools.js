@@ -1,8 +1,8 @@
-/*
- * 编辑器扩展工具：撤销 / 重做、矩形 / 直线、选区（复制 / 剪切 / 粘贴）、小地图。
- * 由 analytics.js 末尾动态加载，运行时读取它的全局状态（tileselectval / allowdraw …）。
- * 历史记录靠 MutationObserver 监听画布格子的 class 变化，原有绘制路径不需要逐处埋点。
- */
+
+
+
+
+
 (function () {
   "use strict";
 
@@ -16,7 +16,7 @@
     MINIMAP_SIZE_KEY = "editorMinimapSize";
   if (!canvas || !level) return;
 
-  /* ---------- 格子基础 ---------- */
+   
 
   function tileAt(i) {
     return canvas.children[i] || null;
@@ -27,7 +27,7 @@
   function rowCount() {
     return Math.floor(tileCount() / COLS);
   }
-  // class 首个 token 是地编号，其余是 pop-in / pop-out 之类的动画类
+   
   function idOf(el) {
     var m = el.className.trim().split(/\s+/)[0];
     return m && m !== "undefined" ? m : "0";
@@ -37,7 +37,7 @@
     return m && m !== "undefined" ? m : "0";
   }
 
-  // 元素 → 序号 的缓存；关卡被整体重载后首次访问会自动重建
+   
   var idxMap = null;
   function tileIndex(el) {
     if (idxMap) {
@@ -52,7 +52,7 @@
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
   }
-  // 当前笔刷要落下的地编号（与 draw() 的取值保持一致）
+   
   function brushId() {
     if (host.isUsingTempEraser) return "0";
     var v = parseInt(host.tileselectval, 10);
@@ -62,14 +62,14 @@
     if (typeof fn === "function") fn();
   }
 
-  /* ---------- 撤销 / 重做 ---------- */
-  // 一条历史记录：{ 序号: [之前的地编, 之后的地编] }，一次拖动合并为一条
+   
+   
 
   var undoStack = [],
     redoStack = [],
     pending = null,
     strokeActive = false,
-    ignore = new Map(); // 自己写入的格子：序号 → 写入值，观察器据此跳过
+    ignore = new Map();  
 
   function setTileRaw(i, id) {
     var el = tileAt(i);
@@ -85,7 +85,7 @@
     updateHistoryUI();
   }
 
-  // 批量落子并合成一条历史记录。changes: [[序号, 新地编], …]
+   
   function commitChanges(changes, animate) {
     commitPending();
     var entry = {},
@@ -157,7 +157,7 @@
     if (m) m.disabled = !canRedo;
   }
 
-  // 一次拖动（按下 → 抬起）内的所有改动合并成一条记录
+   
   var strokeId = 0;
   function beginStroke() {
     strokeActive = true;
@@ -167,19 +167,19 @@
     if (!strokeActive && !shape && !selDrag) return;
     shapeCommit();
     selDrag = null;
-    // draw() 由 rAF 节流，抬键后还会补画一两帧；等它们画完再结算，
-    // 否则补画的格子会因为「笔画已结束」而各自成一条记录
+     
+     
     var id = strokeId;
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
-        if (strokeId !== id) return; // 期间已开始新的笔画，由它自己结算
+        if (strokeId !== id) return;  
         strokeActive = false;
         commitPending();
       });
     });
   }
-  // 必须用捕获阶段：原有画笔的处理先注册、先执行，落子后浏览器会立刻跑微任务，
-  // 如果这里还在冒泡阶段监听，首格会在「开始笔画」之前就被观察器提交成单独一条记录
+   
+   
   window.addEventListener(
     "mousedown",
     function (e) {
@@ -188,7 +188,7 @@
     true
   );
   document.addEventListener("mouseup", endStroke);
-  // 只响应窗口自身失焦；格子之间的焦点切换也会冒泡出 blur，不能当成笔画结束
+   
   window.addEventListener("blur", function (e) {
     if (e.target === window) endStroke();
   });
@@ -198,10 +198,10 @@
   document.addEventListener("touchend", endStroke);
   document.addEventListener("touchcancel", endStroke);
 
-  /* ---------- 工具状态 ---------- */
+   
 
-  var tool = null, // "select" | "rect" | "line"
-    shape = null, // 直线 / 矩形的拖拽预览
+  var tool = null,  
+    shape = null,  
     undoBtn = null,
     redoBtn = null,
     tray = null,
@@ -213,7 +213,7 @@
   }
 
   function setTool(name) {
-    if (tool === name) name = null; // 再点一次退出工具，回到普通笔刷
+    if (tool === name) name = null;  
     if (tool === "select" && name !== "select") clearSelection();
     if (tool && tool !== "select" && name !== tool) shapeCancel();
     tool = name;
@@ -225,15 +225,15 @@
     syncTrayUI();
   }
 
-  // 原有笔刷 / 调色板发生变化时回调：
-  // "brush" = 吸管、Geo、输入地编等笔刷被启用 → 所有工具退出；
-  // "tile" = 选了别的地编 → 只有选区工具退出（矩形 / 直线沿用新地编）。
+   
+   
+   
   function onBrushChange(kind) {
     if (!tool) return;
     if (kind === "brush" || tool === "select") setTool(null);
   }
 
-  // 挂在 draw() 的落子分支前；返回 true 表示这次事件由工具接管，不再走普通笔刷
+   
   function handleDraw(e) {
     if (!tool) return false;
     var t = e.target;
@@ -249,7 +249,7 @@
     return true;
   }
 
-  /* ---------- 直线 / 矩形（拖拽实时预览，抬键才写入历史） ---------- */
+   
 
   function shapeCells(a, b, kind) {
     var c0 = a % COLS,
@@ -264,7 +264,7 @@
         for (c = Math.min(c0, c1); c <= Math.max(c0, c1); c++) out.push(r * COLS + c);
       return out;
     }
-    // Bresenham：起点按下、终点跟随指针
+     
     var dx = Math.abs(c1 - c0),
       dy = -Math.abs(r1 - r0),
       sx = c0 < c1 ? 1 : -1,
@@ -293,7 +293,7 @@
     shape.b = b;
     shapeApply();
   }
-  // 预览直接改格子，但登记在 ignore 里，不进历史
+   
   function shapeApply() {
     var s = shape,
       to = brushId(),
@@ -334,12 +334,12 @@
     });
   }
 
-  /* ---------- 选区 / 复制 / 粘贴 ---------- */
+   
 
-  var sel = null, // { r0, c0, r1, c1 }，含端点且已归一化
+  var sel = null,  
     selDrag = null,
-    clip = null, // { w, h, data: [[地编…]] }
-    lastAnchor = { r: 0, c: 0 }, // 上次复制的位置；选区被取消后粘贴回到这里
+    clip = null,  
+    lastAnchor = { r: 0, c: 0 },  
     selBox = null,
     selLabel = null;
 
@@ -373,7 +373,7 @@
     var r = (i / COLS) | 0,
       c = i % COLS;
     if (insideSel(r, c)) {
-      // 在选区内部按下：拖动是移动选区框，不动关卡内容
+       
       selDrag = { mode: "move", offR: r - sel.r0, offC: c - sel.c0 };
     } else {
       selDrag = { mode: "new" };
@@ -403,7 +403,7 @@
     selSync();
   }
 
-  // 选区框跟随格子位置（画布会缩放 / 显隐，所以每次按 getBoundingClientRect 重算）
+   
   var selSyncQueued = false;
   function selSync() {
     if (!selBox) return;
@@ -464,11 +464,11 @@
     syncTrayUI();
     return true;
   }
-  // 进入选区工具但不走 setTool 的「再点一次退出」切换
+   
   function ensureSelect() {
     if (tool !== "select") setTool("select");
   }
-  // 粘贴落点：有选区框就用它的左上角，否则回到复制时的位置
+   
   function pasteOrigin() {
     return sel ? { r: sel.r0, c: sel.c0 } : lastAnchor;
   }
@@ -508,7 +508,7 @@
     syncTrayUI();
   }
 
-  /* ---------- 快捷键 ---------- */
+   
 
   function isTextInput(el) {
     if (!el || !el.tagName) return false;
@@ -516,8 +516,8 @@
     return t === "INPUT" || t === "TEXTAREA" || t === "SELECT" || el.isContentEditable;
   }
 
-  // 直线 / 矩形拖到一半按 Esc：还原预览。用捕获阶段拦截，否则原有的 Esc 处理
-  // （弹出「返回首页」确认）会先执行
+   
+   
   window.addEventListener(
     "keydown",
     function (e) {
@@ -557,7 +557,7 @@
     }
   });
 
-  /* ---------- 界面：工具条 / 选区操作条 / 选区框 ---------- */
+   
 
   var ICONS = {
     select:
@@ -601,7 +601,7 @@
     tray = document.createElement("div");
     tray.className = "sl-tray";
 
-    // 选区操作条：仅选区工具激活时显示，折在按钮行下方
+     
     selBar = document.createElement("div");
     selBar.className = "sl-selbar";
     var acts = [
@@ -625,8 +625,8 @@
     var rowEl = document.createElement("div");
     rowEl.className = "sl-row";
 
-    // 原来的笔刷组（擦除 / 随机 / 吸管 / START / END）并入同一条工具栏。
-    // 只移动节点、保留 .brushcontainer，analytics.js 里的 .brushcontainer c-sel 选择器继续生效。
+     
+     
     var brushGroup = level.querySelector(".brushcontainer");
     if (brushGroup) {
       brushGroup.classList.add("sl-brushgroup");
@@ -695,13 +695,13 @@
     if (typeof host.editorToast === "function") host.editorToast(msg);
   }
 
-  /* ---------- 小地图 ---------- */
-  // 导航小地图（局部方形预览 + 全局轨道）：
-  // - 左侧是当前视野附近的局部预览：每个地块固定为正方形并叠真实图集缩略图，
-  //   关卡较短时整关一次显示；关卡很长时只显示视口周围的一段并跟随滚动。
-  // - 右侧细轨道显示整关的压缩分布（关键物件优先），点击/拖动可直接跳转任意行。
-  // - 局部预览里视口框可拖动；点击空白处居中跳转；滚轮滚动；方向键 / PageUp / PageDown / Home / End 也可用。
-  // - 拖右下角把手可以自由调整宽度（格子大小）与高度（可见行数），尺寸记在本地；双击恢复默认。
+   
+   
+   
+   
+   
+   
+   
 
   var mm = {
       on: false, wrap: null, base: null, view: null, layout: null, img: null,
@@ -714,18 +714,18 @@
       top: 58,
     },
     mmBtn = null,
-    MM_GUTTER = 28,       // 左侧行号栏宽度
-    MM_GAP = 5,           // 局部预览与全局轨道之间的间距
-    MM_RAIL_W = 12,       // 全局轨道宽度
-    MM_DEFAULT_W = 114,   // 默认画布宽（面板 132px）
-    MM_MIN_W = 94,        // 画布最小宽度
-    MM_MAX_W = 360,       // 画布最大宽度
-    MM_MIN_H = 90,        // 画布最小高度
-    MM_AUTO_H = 380,      // 自动高度的上限（手动拖大只受窗口可用高度约束）
-    MM_MAX_CELL = 32,     // 单格最大边长
-    MM_MIN_CELL = 7,      // 单格最小边长
-    MM_CHROME_H = 94;     // 面板除画布外的高度 + 底部留白，用于计算可用高度
-  // 类别色：0 空；1 地面；2 跳跃；3 加速；4 收集；5 敌人；6 箭头/激光等机关；7 其他
+    MM_GUTTER = 28,        
+    MM_GAP = 5,            
+    MM_RAIL_W = 12,        
+    MM_DEFAULT_W = 114,    
+    MM_MIN_W = 94,         
+    MM_MAX_W = 360,        
+    MM_MIN_H = 90,         
+    MM_AUTO_H = 380,       
+    MM_MAX_CELL = 32,      
+    MM_MIN_CELL = 7,       
+    MM_CHROME_H = 94;      
+   
   var MM_COLORS = [null, "rgba(122,137,160,0.9)", "#4aa8ff", "#34d399", "#ffc84a", "#ff5f5f", "#c08bff", "#5fd7e8"],
     MM_PRIO = [0, 1, 3, 2, 4, 5, 4, 2],
     mmColorCache = {},
@@ -737,7 +737,7 @@
     if (savedSize && savedSize.w > 0 && savedSize.h > 0) mm.size = { w: +savedSize.w, h: +savedSize.h };
   } catch (e) {}
 
-  // 小地图面板当前所在的外框（用于判断底部栏是否真的挡住它）
+   
   function mmPanelBox() {
     var leftMode = document.body.getAttribute("data-palette") === "left",
       panelW = (mm.wrap && mm.wrap.offsetWidth) || (MM_DEFAULT_W + 18),
@@ -745,14 +745,14 @@
     return { left: left, right: left + panelW, top: mm.top || 58 };
   }
 
-  // 工具条已停靠在调色板旁边，小地图统一从顶栏下方开始
+   
   function mmSyncTop() {
     if (!mm.wrap) return;
     mm.top = 58;
     mm.wrap.style.top = "58px";
   }
 
-  // 画布可用的最大宽高：不越过底部工具栏/调色板
+   
   function mmCanvasMax() {
     var box = mmPanelBox(),
       top = box.top,
@@ -777,7 +777,7 @@
       fixed = !!(mm.size && mm.size.w > 0 && mm.size.h > 0),
       w = fixed ? clamp(Math.round(mm.size.w), MM_MIN_W, max.w) : clamp(MM_DEFAULT_W, MM_MIN_W, max.w),
       availH = fixed ? clamp(Math.round(mm.size.h), MM_MIN_H, max.h) : Math.min(MM_AUTO_H, max.h),
-      // 格子保持正方形：宽度决定格子大小，高度决定一屏能放多少行
+       
       cell = clamp(Math.floor((w - MM_GUTTER - MM_GAP - MM_RAIL_W) / COLS), MM_MIN_CELL, MM_MAX_CELL),
       detailW = COLS * cell,
       detailX = MM_GUTTER,
@@ -795,7 +795,7 @@
     }
     var v = visibleRows();
     if (!fixed && rows * cell > availH && rows <= Math.floor(availH / 5)) {
-      // 自动尺寸下的中等关卡：缩小方格，仍然整关一次显示
+       
       cell = Math.max(5, Math.floor(availH / rows));
       detailW = COLS * cell;
       alignDetail();
@@ -803,21 +803,21 @@
     if (rows * cell <= availH) {
       count = rows;
       contentH = count * cell;
-      h = fixed ? availH : Math.max(contentH, 24); // 极短关卡至少留 24px 画布
+      h = fixed ? availH : Math.max(contentH, 24);  
     } else {
       count = Math.max(1, Math.floor(availH / cell));
       contentH = count * cell;
       h = fixed ? availH : contentH;
       var center = v ? (v.r0 + v.r1) / 2 : (rows - 1) / 2;
       start = clamp(Math.round(center - (count - 1) / 2), 0, rows - count);
-      // 拖拽视口时先冻结底图：视口在窗口内移动，贴到窗口边缘后窗口才跟着走
+       
       if (mm.freezeStart != null && v && v.r1 - v.r0 + 1 <= count) {
         var flo = Math.max(0, v.r1 - count + 1),
           fhi = Math.min(rows - count, v.r0);
         if (flo <= fhi) start = clamp(mm.freezeStart, flo, fhi);
       }
     }
-    // 行数填不满画布时上下居中（极短关卡 / 手动拉高）
+     
     oy = Math.max(0, Math.floor((h - contentH) / 2));
     return {
       w: w, h: h, rows: rows, cell: cell, count: count, start: start, oy: oy, contentH: contentH,
@@ -853,7 +853,7 @@
     stack.appendChild(mm.view);
     mm.wrap.appendChild(stack);
 
-    // 跳到指定行：输入画布上显示的行号（顶部为总行数，底部为 1）
+     
     var jump = document.createElement("div");
     jump.className = "sl-minimap-jump";
     mm.input = document.createElement("input");
@@ -868,7 +868,7 @@
       } else if (e.key === "Escape") {
         mm.input.blur();
       }
-      e.stopPropagation(); // 输入框里的按键不触发编辑器快捷键
+      e.stopPropagation();  
     });
     var go = document.createElement("button");
     go.type = "button";
@@ -879,7 +879,7 @@
     jump.appendChild(go);
     mm.wrap.appendChild(jump);
 
-    // 右下角缩放把手：宽度改变格子大小，高度改变可见行数；双击恢复默认
+     
     mm.resize = document.createElement("div");
     mm.resize.className = "sl-minimap-resize";
     mm.resize.tabIndex = 0;
@@ -913,7 +913,7 @@
       if (!mm.resizing || !mm.resizeStart) return;
       var max = mmCanvasMax(),
         dx = e.clientX - mm.resizeStart.x,
-        // 左侧调色板时小地图贴右停靠（左边缘伸缩），把手的横向方向反过来
+         
         w = clamp(Math.round(mm.resizeStart.w + (mm.resizeStart.leftDock ? -dx : dx)), MM_MIN_W, max.w),
         h = clamp(Math.round(mm.resizeStart.h + e.clientY - mm.resizeStart.y), MM_MIN_H, max.h);
       if (mm.size && mm.size.w === w && mm.size.h === h) return;
@@ -957,10 +957,10 @@
     mm.wrap.appendChild(mm.resize);
     level.appendChild(mm.wrap);
 
-    // 图集：用于局部预览的方形缩略图，以及从地块取平均色供全局轨道使用
+     
     var css = getComputedStyle(document.documentElement).getPropertyValue("--tileset01"),
       src = /url\(["']?([^"')]+)["']?\)/.exec(css);
-    // tileset.css 里的路径相对于 Programs/，本页在 Programs/Level_Editor/ 下
+     
     var url = src ? "../" + src[1].trim() : "../Level_Tile_LookUP/tileset/TileSet.avif";
     mm.img = new Image();
     mm.img.onload = function () {
@@ -1016,8 +1016,8 @@
       mm.hover = null;
       mmDrawView();
     });
-    // 不拦截 wheel：小地图是 fixed 覆盖层，滚轮交给浏览器原生滚动，
-    // 这样惯性、回弹、高刷新率与画布/页面其他区域完全一致。
+     
+     
     mm.view.addEventListener("keydown", function (e) {
       if (!mm.layout || !rowCount()) return;
       var v = visibleRows();
@@ -1038,19 +1038,19 @@
     });
 
     window.addEventListener("scroll", function () {
-      // 滚轮/跳转导致视野变化后，旧的悬停行已不再对应鼠标位置
+       
       if (!mm.dragging) mm.hover = null;
-      mmSchedule(); // 仅当截取的窗口起点变化时，mmDraw 内部才会重绘底图
+      mmSchedule();  
     }, { passive: true });
     window.addEventListener("resize", mmDirtyAll);
-    // 底部/右侧/左侧调色板切换会改变可用高度
+     
     if (window.MutationObserver) {
       new MutationObserver(mmDirtyAll).observe(document.body, { attributes: true, attributeFilter: ["data-palette"] });
     }
     mm.wrap.classList.toggle("show", mm.on);
   }
 
-  // 输入的是画布行号：N … 1，内部索引则是 0（顶）… N-1（底）
+   
   function mmJumpInput() {
     var rows = rowCount(),
       n = parseInt(mm.input.value, 10);
@@ -1097,19 +1097,19 @@
       if (od) geo = od.geotype;
     } catch (e) {}
     switch (geo) {
-      case 0: return 1;   // 地面
-      case 1: return 2;   // 跳跃
-      case 3: return 3;   // 加速
-      case 2: return 4;   // 收集物
-      case 4: return 5;   // 障碍 / 敌人
+      case 0: return 1;    
+      case 1: return 2;    
+      case 3: return 3;    
+      case 2: return 4;    
+      case 4: return 5;    
       case 5:
-      case 11: return 6;  // 箭头 / 激光触发
+      case 11: return 6;   
       default: return 7;
     }
   }
 
-  // 从图集取该地块的平均色（只取不透明像素），供全局轨道和加载前的色块使用。
-  // 取样失败（例如 file:// 下画布被跨源污染）时退回类别色。
+   
+   
   function mmTileColor(id) {
     var ci = mmTileClass(id),
       fallback = MM_COLORS[ci] || MM_COLORS[7];
@@ -1136,7 +1136,7 @@
             var al = d[i + 3] / 255;
             r += d[i] * al; g += d[i + 1] * al; b += d[i + 2] * al; a += al;
           }
-          // 至少 1/4 面积是不透明的才认为平均色可靠
+           
           if (a > 4) color = "rgb(" + Math.round(r / a) + "," + Math.round(g / a) + "," + Math.round(b / a) + ")";
         }
       } catch (e) {
@@ -1165,7 +1165,7 @@
     return 10000;
   }
 
-  // 局部预览的行号标签：顶部/底部优先，中间按 nice step 取整行号
+   
   function mmDetailLabels(start, count, rows, cell) {
     var list = [],
       top = rows - start,
@@ -1207,7 +1207,7 @@
       view = mm.view,
       pw = Math.round(L.w * dpr),
       ph = Math.round(L.h * dpr);
-    mm.wrap.style.width = L.w + "px"; // content-box：加内边距/边框后总宽 = 画布宽 + 18
+    mm.wrap.style.width = L.w + "px";  
     if (base.width !== pw || base.height !== ph) {
       base.width = view.width = pw;
       base.height = view.height = ph;
@@ -1238,7 +1238,7 @@
     mmRoundRectPath(ctx, 0, 0, L.w, L.h, 6);
     ctx.fill();
 
-    // 局部预览的底色与正方形网格
+     
     ctx.fillStyle = empty;
     ctx.globalAlpha = 0.55;
     ctx.fillRect(L.detailX, L.oy, L.detailW, L.contentH);
@@ -1262,7 +1262,7 @@
     }
     ctx.globalAlpha = 1;
 
-    // 局部预览：每个非空地块画成正方形色块 + 图集缩略图
+     
     var kids = canvas.children,
       imgReady = !!(mm.img && mm.img.complete && mm.img.naturalWidth),
       box = Math.max(2, L.cell - 1);
@@ -1288,7 +1288,7 @@
       }
     }
 
-    // 左侧行号（与画布一致：顶部 N，底部 1）
+     
     ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
@@ -1299,7 +1299,7 @@
       ctx.fillText(String(labels[m].r), L.detailX - 5, clamp(ly, 7, L.h - 7));
     }
 
-    // 全局轨道：整关按像素行压缩，同一像素里关键物件优先；颜色取自地块平均色
+     
     ctx.fillStyle = empty;
     ctx.globalAlpha = 0.55;
     ctx.fillRect(L.railX, 0, L.railW, L.h);
@@ -1330,21 +1330,21 @@
         ctx.fillRect(L.railX + pc * railLane + 0.2, py2, Math.max(1, railLane - 0.4), 1);
       }
     }
-    // 轨道边框
+     
     ctx.strokeStyle = line;
     ctx.globalAlpha = 0.55;
     ctx.lineWidth = 1;
     ctx.strokeRect(L.railX + 0.5, 0.5, L.railW - 1, L.h - 1);
     ctx.globalAlpha = 1;
 
-    // 外框
+     
     ctx.strokeStyle = line;
     ctx.lineWidth = 1;
     mmRoundRectPath(ctx, 0.5, 0.5, L.w - 1, L.h - 1, 6);
     ctx.stroke();
   }
 
-  // 当前视口里能看到的那几行（避开顶栏、调色板和底部工具栏）
+   
   function visibleRows() {
     var first = tileAt(0);
     if (!first || !first.offsetWidth) return null;
@@ -1361,7 +1361,7 @@
       var el = blockers[k];
       if (!el) continue;
       var rc = el.getBoundingClientRect();
-      // 只把横向挡住小地图面板的底部栏/调色板算作可见区域的下边界
+       
       if (rc.height > 0 && rc.width > 0 && rc.top >= cr.top - 1 && rc.top < bottom &&
           rc.left < box.right && rc.right > box.left) bottom = rc.top;
     }
@@ -1390,7 +1390,7 @@
     else mm.info.textContent = "共 " + rows + " 行";
   }
 
-  // 当前视口在局部预览里的矩形（高度太小时给一个可抓的最小高度）
+   
   function mmViewportRect(v, L) {
     var y0 = L.oy + (v.r0 - L.start) * L.cell,
       y1 = L.oy + (v.r1 + 1 - L.start) * L.cell,
@@ -1399,7 +1399,7 @@
     return { x: L.detailX, y: y, w: L.detailW, h: h };
   }
 
-  // 当前视口在全局轨道里的位置
+   
   function mmRailRect(v, L) {
     var y0 = (v.r0 / L.rows) * L.h,
       y1 = ((v.r1 + 1) / L.rows) * L.h,
@@ -1416,7 +1416,7 @@
     };
   }
 
-  // cont=true 时返回连续行位置（拖动时保持视角连贯），否则返回整行索引
+   
   function mmIndexFromEvent(e, cont) {
     var L = mm.layout,
       pos = mmPointerPos(e),
@@ -1450,7 +1450,7 @@
     ctx.clearRect(0, 0, L.w, L.h);
     if (!rows) return;
 
-    // 悬停行指示：局部预览内画横线，全局轨道上画短横
+     
     if (mm.hover != null && !mm.dragging) {
       var hoverRow = clamp(mm.hover, 0, rows - 1),
         hi = hoverRow - L.start;
@@ -1475,7 +1475,7 @@
     var v = visibleRows();
     if (!v || v.r1 < v.r0) return;
 
-    // 全局轨道上的视口位置
+     
     var rr = mmRailRect(v, L);
     ctx.fillStyle = accent;
     ctx.globalAlpha = 0.3;
@@ -1485,7 +1485,7 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(rr.x + 0.75, rr.y + 0.75, Math.max(1, rr.w - 1.5), Math.max(1, rr.h - 1.5));
 
-    // 局部预览里的视口框：填充 + 边框
+     
     var r = mmViewportRect(v, L);
     ctx.fillStyle = accent;
     ctx.globalAlpha = 0.18;
@@ -1496,7 +1496,7 @@
     ctx.lineWidth = 1.5;
     mmRoundRectPath(ctx, r.x + 0.75, r.y + 0.75, r.w - 1.5, Math.max(1, r.h - 1.5), 3);
     ctx.stroke();
-    // 高度够时在中间画一条短横，提示视口可拖动
+     
     if (r.h >= 16) {
       ctx.fillStyle = accent;
       ctx.globalAlpha = 0.8;
@@ -1517,7 +1517,7 @@
     mmSchedule();
   }
 
-  /* ---------- 画布监听：收集历史记录、刷新选区框与小地图 ---------- */
+   
 
   var commitQueued = false;
   function commitSoon() {
@@ -1558,14 +1558,14 @@
       var r = records[j],
         el = r.target;
       if (el === canvas) {
-        selSyncSoon(); // 显隐 / 缩放
+        selSyncSoon();  
         mmDirtyAll();
         continue;
       }
       if (!el.tagName || el.tagName !== "C-TILE" || r.attributeName !== "class") continue;
       var before = firstToken(r.oldValue),
         after = idOf(el);
-      if (before === after) continue; // 只是动画类
+      if (before === after) continue;  
       var idx = tileIndex(el);
       if (idx === undefined) continue;
       var expected = ignore.get(idx);
@@ -1582,25 +1582,25 @@
       dirty.push(idx);
     }
     if (dirty.length) {
-      // 小地图关着时 mmDraw 不出图，重新打开时 mmToggle 会整体重画
+       
       mmDirtyAll();
     }
-    // 不在观察器里直接提交：延后一帧，给同一轮事件里的「开始笔画」留出机会
+     
     if (pending && !strokeActive) commitSoon();
   });
-  // attributeOldValue 必须开：否则拿不到改动前的地编，动画类的增删会被误记成一次修改
+   
   observer.observe(canvas, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["class", "style"] });
 
-  /* ---------- 主题切换后重画小地图 ---------- */
+   
   new MutationObserver(function () {
     mmDirtyAll();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   buildUI();
-  observer.takeRecords(); // 丢弃构建界面期间产生的记录
+  observer.takeRecords();  
   mmDirtyAll();
 
-  /* ---------- 对外接口 ---------- */
+   
   window.EditorTools = {
     undo: undo,
     redo: redo,
@@ -1608,7 +1608,7 @@
     onBrushChange: onBrushChange,
     isToolActive: isToolActive,
     toggleMinimap: mmToggle,
-    // 只读调试信息：各条历史记录包含的格子数
+     
     historySizes: function () {
       return { undo: undoStack.map(entryKeys), redo: redoStack.map(entryKeys), pending: entryKeys(pending), stroke: strokeActive };
     },

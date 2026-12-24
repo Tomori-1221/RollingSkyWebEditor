@@ -220,7 +220,7 @@
       btn.appendChild(img);
       btn.appendChild(label);
       btn.addEventListener("click", function () {
-        // 折叠状态下展示的当前皮肤本身就是「展开」入口
+         
         if (!ballGridOpen) {
           setBallGridOpen(true);
           return;
@@ -228,7 +228,7 @@
         state.ball = ball.id;
         renderStage();
         syncControls();
-        // 换好皮肤后自动收起，只保留当前皮肤
+         
         setBallGridOpen(false);
       });
       els.ballGrid.appendChild(btn);
@@ -596,7 +596,7 @@
     };
   }
 
-  // 文字板与地面共用同一套变换，保持其相对地面的左侧锚定
+   
   function applyGroundTransformToLayer(layer) {
     const t = groundTransform();
     const tx = t.cx - groundBase.x * t.scale;
@@ -946,7 +946,7 @@
     const r = TB.radius;
     const top = textBoardTop(h);
 
-    // 与地面共用同一套平移 + 缩放，文字板始终锚定在地面左侧
+     
     const t = groundTransform();
     context.save();
     context.translate(t.cx - groundBase.x * t.scale, t.cy - groundBase.y * t.scale);
