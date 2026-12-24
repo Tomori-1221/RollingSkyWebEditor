@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -9,239 +9,460 @@
     <link rel="stylesheet" href="Programs/flat.css">
     <script src="Programs/theme.js"></script>
     <style>
-         
-        .hero {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            align-items: end;
-            gap: 32px;
-            padding: 56px 0 40px;
+        :root {
+            --page-w: 1180px;
+            --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(860px 480px at 82% -180px, var(--accent-soft), transparent 70%),
+                radial-gradient(640px 420px at 4% 8%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 72%);
+            background-repeat: no-repeat;
+        }
+
+        /* ---------- 顶栏 ---------- */
+        .topbar {
+            background: var(--bg);
+            background: color-mix(in srgb, var(--bg) 84%, transparent);
+            -webkit-backdrop-filter: blur(18px) saturate(1.25);
+            backdrop-filter: blur(18px) saturate(1.25);
+        }
+
+        /* ---------- 页面容器 ---------- */
+        .page {
+            max-width: var(--page-w);
+            padding: 0 28px 80px;
+        }
+
+        /* ---------- 页面引言 ---------- */
+        .intro {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 40px;
+            padding: clamp(42px, 6vw, 68px) 0 clamp(32px, 4.5vw, 48px);
             border-bottom: 1px solid var(--line);
         }
 
-        .hero h1 {
-            font-size: clamp(30px, 4.4vw, 46px);
-            font-weight: 700;
-            letter-spacing: -0.03em;
+        .intro-copy {
+            max-width: 740px;
         }
 
-        .hero p {
-            margin-top: 14px;
-            max-width: 56ch;
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 18px;
+            color: var(--ink-3);
+            font-family: var(--mono);
+            font-size: 10.5px;
+            letter-spacing: 0.14em;
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        .eyebrow-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-soft);
+        }
+
+        .intro h1 {
+            margin: 0;
+            font-size: clamp(38px, 4.7vw, 58px);
+            font-weight: 700;
+            letter-spacing: -0.045em;
+            line-height: 1.08;
+        }
+
+        .intro h1 span {
+            color: var(--accent);
+        }
+
+        .intro-lede {
+            max-width: 52ch;
+            margin-top: 16px;
             color: var(--ink-2);
             font-size: 14px;
+            line-height: 1.85;
+            text-wrap: pretty;
         }
 
-        .hero-side {
+        .intro-side {
             display: flex;
+            flex: 0 0 auto;
             flex-direction: column;
-            gap: 10px;
             align-items: flex-end;
-            text-align: right;
-        }
-
-        .hero-logo {
-            width: 56px;
-            height: 56px;
-            object-fit: contain;
-            border: 1px solid var(--line);
-            border-radius: var(--radius-sm);
-            background: var(--surface);
-            padding: 6px;
-        }
-
-        .hero-meta {
-            font-family: var(--mono);
-            font-size: 11px;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--ink-3);
-        }
-
-        .section-label {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
             gap: 12px;
-            margin: 32px 0 14px;
+            padding-bottom: 3px;
         }
 
-        .section-label h2 {
-            font-size: 12px;
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            height: 44px;
+            padding: 0 18px;
+            border: 1px solid var(--accent);
+            border-radius: 999px;
+            background: var(--accent);
+            color: var(--accent-ink);
+            font-size: 13px;
             font-weight: 650;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--ink-2);
+            line-height: 1;
+            text-decoration: none;
+            box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 20%, transparent);
+            transition: transform 0.2s var(--ease), filter 0.2s ease;
         }
 
-        .section-label span {
-            font-family: var(--mono);
-            font-size: 11px;
+        .btn-primary:hover {
+            filter: brightness(1.06);
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary svg {
+            width: 14px;
+            height: 14px;
+            flex: 0 0 auto;
+        }
+
+        .intro-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
             color: var(--ink-3);
+            font-family: var(--mono);
+            font-size: 10.5px;
+            letter-spacing: 0.06em;
+            line-height: 1.4;
+        }
+
+        .intro-meta i {
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.7;
+        }
+
+        /* ---------- 工具卡片 ---------- */
+        .tools {
+            padding-top: 34px;
+        }
+
+        .tools-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .tools-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .tools-head h2 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 660;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .tools-count {
+            display: inline-grid;
+            place-items: center;
+            min-width: 28px;
+            height: 20px;
+            padding: 0 7px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: var(--ink-3);
+            font-family: var(--mono);
+            font-size: 10.5px;
+            line-height: 1;
+        }
+
+        .tools-note {
+            color: var(--ink-3);
+            font-size: 12px;
         }
 
         .tool-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            border-top: 1px solid var(--line);
-            border-left: 1px solid var(--line);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
         }
 
         .tool {
             position: relative;
-            display: grid;
-            grid-template-columns: 44px minmax(0, 1fr) 20px;
-            align-items: start;
-            gap: 16px;
-            padding: 20px 20px 22px;
-            border-right: 1px solid var(--line);
-            border-bottom: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 216px;
+            overflow: hidden;
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
             background: var(--surface);
             color: var(--ink);
-            transition: background-color 0.12s ease;
+            text-decoration: none;
+            transition: transform 0.25s var(--ease), border-color 0.25s ease,
+                box-shadow 0.25s var(--ease);
+        }
+
+        .tool::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background: radial-gradient(110% 90% at 100% 0%, var(--accent-soft), transparent 62%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .tool > * {
+            position: relative;
+            z-index: 1;
         }
 
         .tool:hover {
-            background: var(--surface-alt);
+            border-color: color-mix(in srgb, var(--accent) 36%, var(--line));
+            box-shadow: 0 18px 40px color-mix(in srgb, #000 14%, transparent);
             text-decoration: none;
+            transform: translateY(-4px);
         }
 
-        .tool:hover .tool-arrow {
-            color: var(--accent);
-            transform: translateX(2px);
+        .tool:hover::after {
+            opacity: 0.6;
+        }
+
+        .tool-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 24px;
         }
 
         .tool-icon {
-            width: 44px;
-            height: 44px;
             display: grid;
+            flex: 0 0 auto;
             place-items: center;
+            width: 46px;
+            height: 46px;
             border: 1px solid var(--line);
-            border-radius: var(--radius-sm);
-            background: var(--surface);
-            background-image: none;
+            border-radius: 13px;
+            background: var(--field);
+            transition: transform 0.25s var(--ease), border-color 0.25s ease;
         }
 
         .tool-icon img {
-            width: 32px;
-            height: 32px;
-            object-fit: contain;
-            image-rendering: auto;
-        }
-
-        .tool-title {
-            display: flex;
-            align-items: baseline;
-            gap: 8px;
-            font-size: 15px;
-            font-weight: 650;
-            letter-spacing: -0.01em;
-        }
-
-        .tool-index {
-            font-family: var(--mono);
-            font-size: 11.5px;
-            font-weight: 500;
-            color: var(--ink-3);
-            letter-spacing: 0.06em;
-        }
-
-        .tool-desc {
             display: block;
-            margin-top: 4px;
-            color: var(--ink-2);
-            font-size: 12.5px;
-            line-height: 1.6;
-            text-wrap: pretty;
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+        }
+
+        .tool:hover .tool-icon {
+            border-color: color-mix(in srgb, var(--accent) 36%, var(--line));
+            transform: translateY(-2px);
         }
 
         .tool-arrow {
             display: grid;
+            flex: 0 0 auto;
             place-items: center;
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--line);
+            border-radius: 50%;
             color: var(--ink-3);
-            transition: color 0.12s ease, transform 0.12s ease;
-            margin-top: 2px;
+            transition: color 0.22s ease, background-color 0.22s ease,
+                border-color 0.22s ease, transform 0.22s var(--ease);
         }
 
         .tool-arrow svg {
-            width: 16px;
-            height: 16px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 1.7;
+            width: 14px;
+            height: 14px;
         }
 
-         
-        .bg-dots {
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            background-image: radial-gradient(var(--line) 1px, transparent 1px);
-            background-size: 28px 28px;
-            opacity: 0.55;
-            mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
-            -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
+        .tool:hover .tool-arrow {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: var(--accent-ink);
+            transform: translate(2px, -2px);
         }
 
-        @media (max-width: 860px) {
+        .tool-cat {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--ink-3);
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            line-height: 1.2;
+            text-transform: uppercase;
+        }
+
+        .tool h3 {
+            margin: 0;
+            font-size: 17.5px;
+            font-weight: 660;
+            letter-spacing: -0.02em;
+            line-height: 1.35;
+        }
+
+        .tool p {
+            margin-top: 8px;
+            color: var(--ink-2);
+            font-size: 13px;
+            line-height: 1.72;
+            text-wrap: pretty;
+        }
+
+        /* ---------- 页脚 ---------- */
+        .site-footer {
+            max-width: var(--page-w);
+            padding-top: 22px;
+            padding-bottom: 42px;
+        }
+
+        .footer-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--ink-2);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .footer-brand .brand-mark {
+            width: 23px;
+            height: 23px;
+            font-size: 9.5px;
+        }
+
+        /* ---------- 响应式 ---------- */
+        @media (max-width: 1000px) {
+            .intro {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 26px;
+            }
+
+            .intro-side {
+                flex-direction: row;
+                align-items: center;
+                flex-wrap: wrap;
+                padding-bottom: 0;
+            }
+
             .tool-grid {
-                grid-template-columns: minmax(0, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
 
         @media (max-width: 640px) {
-            .hero {
-                grid-template-columns: minmax(0, 1fr);
-                gap: 20px;
-                padding: 32px 0 26px;
+            .page {
+                padding: 0 16px 58px;
             }
-            .hero p {
-                margin-top: 10px;
+
+            .intro {
+                gap: 22px;
+                padding: 32px 0 30px;
             }
-            .hero-side {
+
+            .intro h1 {
+                font-size: clamp(34px, 10.5vw, 42px);
+            }
+
+            .intro-lede {
+                margin-top: 13px;
+                font-size: 13.5px;
+                line-height: 1.75;
+            }
+
+            .intro-side {
                 align-items: flex-start;
-                text-align: left;
-                flex-direction: row;
-                align-items: center;
-                gap: 14px;
-            }
-            .hero-logo {
-                width: 48px;
-                height: 48px;
-            }
-            .section-label {
-                margin: 24px 0 12px;
-            }
-            .tool {
-                padding: 16px 14px;
-                grid-template-columns: 38px minmax(0, 1fr) 14px;
+                flex-direction: column;
                 gap: 12px;
             }
-            .tool:active {
-                background: var(--surface-alt);
+
+            .tools {
+                padding-top: 28px;
             }
+
+            .tools-head {
+                margin-bottom: 14px;
+            }
+
+            .tools-note {
+                display: none;
+            }
+
+            .tool-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 12px;
+            }
+
+            .tool {
+                min-height: 0;
+                padding: 19px 20px;
+                border-radius: 16px;
+            }
+
+            .tool-top {
+                margin-bottom: 17px;
+            }
+
             .tool-icon {
-                width: 38px;
-                height: 38px;
+                width: 44px;
+                height: 44px;
+                border-radius: 12px;
             }
-            .tool-icon img {
-                width: 27px;
-                height: 27px;
+
+            .tool p {
+                margin-top: 6px;
             }
-            .tool-title {
-                font-size: 14.5px;
-                flex-wrap: wrap;
-                row-gap: 2px;
-            }
-            .tool-desc {
-                font-size: 12.5px;
+
+            .site-footer {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+                padding-top: 18px;
+                padding-bottom: 32px;
             }
         }
-    </style>
+
+        @media (prefers-reduced-motion: reduce) {
+            .tool,
+            .tool-icon,
+            .tool-arrow,
+            .btn-primary {
+                transition: none;
+            }
+        }
+</style>
 </head>
 <body>
-    <div class="bg-dots" aria-hidden="true"></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <symbol id="i-arrow" viewBox="0 0 24 24">
+            <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+    </svg>
 
     <header class="topbar">
         <div class="topbar-in">
@@ -252,110 +473,146 @@
             <div class="topbar-spacer"></div>
             <button class="icon-btn" type="button" data-theme-toggle></button>
             <nav class="topbar-links" aria-label="站点导航">
-        <a class="is-current" href="index.html" aria-current="page">全部工具</a>
-        <a href="Programs/Level_Editor/index.html">关卡编辑器</a>
-        <a href="Programs/Level_Tile_LookUP/index.html">Tile 查询</a>
-        <a href="Programs/Game_IconTemplateMaker/index.html">图标编辑器</a>
-        <a href="Programs/Level_Editor/instructional-manual/index.html">使用手册</a>
-      </nav>
+                <a class="is-current" href="index.html" aria-current="page">全部工具</a>
+                <a href="Programs/Level_Editor/index.html">关卡编辑器</a>
+                <a href="Programs/Level_Tile_LookUP/index.html">Tile 查询</a>
+                <a href="Programs/Game_IconTemplateMaker/index.html">图标编辑器</a>
+                <a href="Programs/Level_Editor/instructional-manual/index.html">使用手册</a>
+            </nav>
         </div>
     </header>
 
     <main class="page">
-        <section class="hero">
-            <div>
-                <div class="eyebrow">Web Editor / 2024</div>
-                <h1>Rolling Sky Toolbox</h1>
-                <p>滚动的天空关卡编辑器工具箱</p>
+        <section class="intro">
+            <div class="intro-copy">
+                <div class="eyebrow">
+                    <span class="eyebrow-dot" aria-hidden="true"></span>
+                    Rolling Sky / Tool Index
+                </div>
+                <h1>Rolling Sky <span>工具箱</span></h1>
+                <p class="intro-lede">为关卡创作者准备的一整套浏览器工具。从地形编辑、主题配色，到封面与图标，无需安装，也无需上传文件。</p>
             </div>
-            <div class="hero-side">
-                <img src="Assets/MassifIcon.webp" alt="Rolling Sky" class="hero-logo">
-                <div class="hero-meta">8 tools · local-first</div>
+            <div class="intro-side">
+                <a class="btn-primary" href="Programs/Level_Editor/index.html" target="_blank" rel="noopener noreferrer">
+                    打开关卡编辑器
+                    <svg aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </a>
+                <span class="intro-meta">8 个工具 <i></i> 本地处理 <i></i> 无需登录</span>
             </div>
         </section>
 
-        <div class="section-label">
-            <h2>工具</h2>
-            <span>01 — 08</span>
-        </div>
+        <section class="tools" id="tools" aria-labelledby="tools-title">
+            <div class="tools-head">
+                <div class="tools-title">
+                    <h2 id="tools-title">全部工具</h2>
+                    <span class="tools-count">08</span>
+                </div>
+                <span class="tools-note">点击卡片打开</span>
+            </div>
 
-        <nav class="tool-grid" aria-label="工具列表">
-            <a href="Programs/Level_Editor/index.html" class="tool" target="_blank" rel="noopener noreferrer">
-                <span class="tool-icon"><img src="Assets/icon/Block1.webp" alt=""></span>
-                <span>
-                    <span class="tool-title">关卡编辑器 <span class="tool-index">01</span></span>
-                    <span class="tool-desc">可视化编辑关卡地形与障碍物，支持导入、导出与加密关卡文件。</span>
-                </span>
-                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
-            </a>
+            <nav class="tool-grid" aria-label="工具列表">
+                <a href="Programs/Level_Editor/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                    <div class="tool-top">
+                        <span class="tool-icon"><img src="Assets/icon/Block1.webp" alt=""></span>
+                        <span class="tool-arrow"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+                    </div>
+                    <div class="tool-body">
+                        <span class="tool-cat">关卡制作</span>
+                        <h3>关卡编辑器</h3>
+                        <p>可视化编辑关卡地形与障碍物，支持导入、导出与加密关卡文件。</p>
+                    </div>
+                </a>
 
-            <a href="Programs/CMR_Decryptor/index.html" class="tool" target="_blank" rel="noopener noreferrer">
-                <span class="tool-icon"><img src="Assets/icon/Crusher.webp" alt=""></span>
-                <span>
-                    <span class="tool-title">CMR 图像查看器 <span class="tool-index">02</span></span>
-                    <span class="tool-desc">解码 CMR 图像并预览，也可把普通图片转换为 CMR 格式。</span>
-                </span>
-                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
-            </a>
+                <a href="Programs/CMR_Decryptor/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                    <div class="tool-top">
+                        <span class="tool-icon"><img src="Assets/icon/Crusher.webp" alt=""></span>
+                        <span class="tool-arrow"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+                    </div>
+                    <div class="tool-body">
+                        <span class="tool-cat">图像转换</span>
+                        <h3>CMR 图像查看器</h3>
+                        <p>解码 CMR 图像并预览，也可把普通图片转换为 CMR 格式。</p>
+                    </div>
+                </a>
 
-            <a href="Programs/Level_Colorsets/index.html" class="tool" target="_blank" rel="noopener noreferrer">
-                <span class="tool-icon"><img src="Assets/icon/Fragile.webp" alt=""></span>
-                <span>
-                    <span class="tool-title">颜色对照表 <span class="tool-index">03</span></span>
-                    <span class="tool-desc">关卡主题配色速查，点击任意色块即可复制颜色值。</span>
-                </span>
-                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
-            </a>
+                <a href="Programs/Level_Colorsets/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                    <div class="tool-top">
+                        <span class="tool-icon"><img src="Assets/icon/Fragile.webp" alt=""></span>
+                        <span class="tool-arrow"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+                    </div>
+                    <div class="tool-body">
+                        <span class="tool-cat">配色参考</span>
+                        <h3>颜色对照表</h3>
+                        <p>关卡主题配色速查，点击任意色块即可复制颜色值。</p>
+                    </div>
+                </a>
 
-            <a href="Programs/Level_Encryptor/index.html" class="tool" target="_blank" rel="noopener noreferrer">
-                <span class="tool-icon"><img src="Assets/icon/Jumpad.webp" alt=""></span>
-                <span>
-                    <span class="tool-title">关卡加密器 <span class="tool-index">04</span></span>
-                    <span class="tool-desc">对关卡数据做加密与解密，生成可被编辑器识别的文件。</span>
-                </span>
-                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
-            </a>
+                <a href="Programs/Level_Encryptor/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                    <div class="tool-top">
+                        <span class="tool-icon"><img src="Assets/icon/Jumpad.webp" alt=""></span>
+                        <span class="tool-arrow"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+                    </div>
+                    <div class="tool-body">
+                        <span class="tool-cat">加密处理</span>
+                        <h3>关卡加密器</h3>
+                        <p>对关卡数据做加密与解密，生成可被编辑器识别的文件。</p>
+                    </div>
+                </a>
 
-            <a href="Programs/Level_Theme_Generator/index.html" class="tool" target="_blank" rel="noopener noreferrer">
-                <span class="tool-icon"><img src="Assets/icon/Mover.webp" alt=""></span>
-                <span>
-                    <span class="tool-title">主题生成器 <span class="tool-index">05</span></span>
-                    <span class="tool-desc">按场景顺序生成 LevelDesigner 主题配置代码。</span>
-                </span>
-                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
-            </a>
+                <a href="Programs/Level_Theme_Generator/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                    <div class="tool-top">
+                        <span class="tool-icon"><img src="Assets/icon/Mover.webp" alt=""></span>
+                        <span class="tool-arrow"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+                    </div>
+                    <div class="tool-body">
+                        <span class="tool-cat">代码生成</span>
+                        <h3>主题生成器</h3>
+                        <p>按场景顺序生成 LevelDesigner 主题配置代码。</p>
+                    </div>
+                </a>
 
-            <a href="Programs/Level_Thumbnail_Maker/index.html" class="tool" target="_blank" rel="noopener noreferrer">
-                <span class="tool-icon"><img src="Assets/icon/Riser.webp" alt=""></span>
-                <span>
-                    <span class="tool-title">封面生成器 <span class="tool-index">06</span></span>
-                    <span class="tool-desc">制作关卡视频封面，可保存工程以便下次继续调整。</span>
-                </span>
-                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
-            </a>
+                <a href="Programs/Level_Thumbnail_Maker/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                    <div class="tool-top">
+                        <span class="tool-icon"><img src="Assets/icon/Riser.webp" alt=""></span>
+                        <span class="tool-arrow"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+                    </div>
+                    <div class="tool-body">
+                        <span class="tool-cat">封面设计</span>
+                        <h3>封面生成器</h3>
+                        <p>制作关卡视频封面，可保存工程以便下次继续调整。</p>
+                    </div>
+                </a>
 
-            <a href="Programs/Level_Tile_LookUP/index.html" class="tool" target="_blank" rel="noopener noreferrer">
-                <span class="tool-icon"><img src="Assets/icon/Roller.webp" alt=""></span>
-                <span>
-                    <span class="tool-title">Tile 查询器 <span class="tool-index">07</span></span>
-                    <span class="tool-desc">查询 Tile ID 对应的名称、GeoBuffers 与预览图。</span>
-                </span>
-                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
-            </a>
+                <a href="Programs/Level_Tile_LookUP/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                    <div class="tool-top">
+                        <span class="tool-icon"><img src="Assets/icon/Roller.webp" alt=""></span>
+                        <span class="tool-arrow"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+                    </div>
+                    <div class="tool-body">
+                        <span class="tool-cat">数据查询</span>
+                        <h3>Tile 查询器</h3>
+                        <p>查询 Tile ID 对应的名称、GeoBuffers 与预览图。</p>
+                    </div>
+                </a>
 
-            <a href="Programs/Game_IconTemplateMaker/index.html" class="tool" target="_blank" rel="noopener noreferrer">
-                <span class="tool-icon"><img src="Programs/Game_IconTemplateMaker/Icon.png" alt=""></span>
-                <span>
-                    <span class="tool-title">图标编辑器 <span class="tool-index">08</span></span>
-                    <span class="tool-desc">创建属于你自己的Rolling Sky游戏图标</span>
-                </span>
-                <span class="tool-arrow"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
-            </a>
-        </nav>
+                <a href="Programs/Game_IconTemplateMaker/index.html" class="tool" target="_blank" rel="noopener noreferrer">
+                    <div class="tool-top">
+                        <span class="tool-icon"><img src="Programs/Game_IconTemplateMaker/Icon.png" alt=""></span>
+                        <span class="tool-arrow"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+                    </div>
+                    <div class="tool-body">
+                        <span class="tool-cat">图标制作</span>
+                        <h3>图标编辑器</h3>
+                        <p>创建属于你自己的 Rolling Sky 游戏图标。</p>
+                    </div>
+                </a>
+            </nav>
+        </section>
     </main>
 
     <footer class="site-footer">
-        <span>Rolling Sky WebEditor — 纯前端工具集，数据仅在本地处理。</span>
+        <span class="footer-brand"><span class="brand-mark">RS</span>Rolling Sky WebEditor</span>
+        <span>纯前端工具集，数据仅在本地处理。</span>
         <span>Inspired by SQDLDEV</span>
     </footer>
 </body>
