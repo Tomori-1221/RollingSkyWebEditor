@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="../../Assets/icon/AudioBeat.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>音频 BPM / 节拍表 — Rolling Sky Beat Planner</title>
+  <link rel="stylesheet" href="../flat.css">
+  <script src="../theme.js"></script>
+  <script src="../snow.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="page beat-page">
+    <nav class="page-nav">
+      <a class="page-nav-back" href="../../index.html">← 全部工具</a>
+      <span class="page-nav-links"><a href="../Level_Editor/index.html">关卡编辑器</a><a href="../Level_Tile_LookUP/index.html">Tile 查询</a><a href="../Game_IconTemplateMaker/index.html">图标编辑器</a><a class="is-current" href="index.html" aria-current="page">BPM 节拍表</a><a href="../Level_Editor/instructional-manual/index.html">使用手册</a></span>
+      <button class="icon-btn" type="button" data-theme-toggle></button>
+    </nav>
+
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Audio / Beat Planner</div>
+        <h1 class="page-title">音频 BPM / 节拍表</h1>
+        <p class="page-sub">导入本地音频，自动检测速度与拍点，按原版球速换算游戏行号，生成 时间 ↔ 行号 对照表。音频只在浏览器内解码，不会上传。</p>
+      </div>
+      <div class="page-actions">
+        <span class="tag">本地解码 · 不上传</span>
+      </div>
+    </div>
+
+    <section class="panel upload-panel">
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="选择或拖入音频文件">
+        <span class="drop-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V6l10-2v12"/>
+            <circle cx="6.5" cy="18" r="2.5"/>
+            <circle cx="16.5" cy="16" r="2.5"/>
+          </svg>
+        </span>
+        <div class="drop-copy">
+          <strong>把音频拖到这里，或点击选择文件</strong>
+          <span class="hint">支持 MP3 / WAV / M4A / AAC / OGG / FLAC / WebM</span>
+        </div>
+        <button class="btn btn-primary" type="button" id="pickBtn">选择音频</button>
+        <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm" hidden>
+      </div>
+      <div class="file-bar" id="fileBar" hidden>
+        <span class="file-dot" aria-hidden="true"></span>
+        <div class="file-meta">
+          <strong id="fileName">—</strong>
+          <span class="hint" id="fileInfo">—</span>
+        </div>
+        <button class="btn btn-sm" type="button" id="changeBtn">更换音频</button>
+      </div>
+      <p class="error-line" id="errorLine" role="alert" hidden></p>
+    </section>
+
+    <div class="beat-layout" id="workspace" hidden>
+      <div class="beat-main">
+        <section class="panel wave-panel">
+          <div class="panel-head">
+            <span class="panel-title">波形与拍点</span>
+            <div class="wave-tools">
+              <span class="legend"><i class="lg-bar"></i>小节<i class="lg-beat"></i>拍点</span>
+              <button class="icon-btn btn-xs" type="button" id="zoomOutBtn" title="缩小" aria-label="缩小">−</button>
+              <button class="icon-btn btn-xs" type="button" id="zoomInBtn" title="放大" aria-label="放大">＋</button>
+              <button class="btn btn-sm btn-ghost" type="button" id="zoomFitBtn">适应全曲</button>
+            </div>
+          </div>
+          <div class="wave-wrap" id="waveWrap">
+            <canvas id="waveCanvas"></canvas>
+            <div class="wave-tip mono" id="waveTip" hidden></div>
+            <div class="wave-empty" id="waveEmpty">正在读取音频…</div>
+          </div>
+          <div class="transport">
+            <button class="btn btn-primary play-btn" id="playBtn" type="button">
+              <svg id="playIcon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 2.2v11.6L13.4 8z" fill="currentColor"/></svg>
+              <span id="playLabel">播放</span>
+            </button>
+            <button class="btn btn-icon" id="restartBtn" type="button" title="回到开头" aria-label="回到开头">
+              <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 2.5v11M13 2.8 5.4 8 13 13.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="time-display mono"><span id="curTime">00:00.0</span><span class="time-sep">/</span><span id="durTime">00:00.0</span></div>
+            <div class="transport-right">
+              <label class="mini-field">速度
+                <select class="select select-sm" id="rateSelect">
+                  <option value="0.5">0.5×</option>
+                  <option value="0.75">0.75×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.25">1.25×</option>
+                  <option value="1.5">1.5×</option>
+                </select>
+              </label>
+              <label class="check"><input type="checkbox" id="loopCheck">循环</label>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel table-panel">
+          <div class="panel-head">
+            <span class="panel-title">节拍表</span>
+            <div class="table-tools">
+              <div class="seg" role="group" aria-label="表格视图">
+                <button type="button" class="seg-btn is-active" data-view="beats">每拍</button>
+                <button type="button" class="seg-btn" data-view="bars">每小节</button>
+              </div>
+              <button class="btn btn-sm" id="copyTableBtn" type="button">复制表格</button>
+              <button class="btn btn-sm" id="csvBtn" type="button">CSV</button>
+              <button class="btn btn-sm" id="jsonBtn" type="button">JSON</button>
+            </div>
+          </div>
+          <div class="table-meta">
+            <span id="tableSummary" class="hint">—</span>
+            <span class="hint">点击任意一行可跳转到该拍</span>
+          </div>
+          <div class="table-scroll" id="tableScroll">
+            <table class="beat-table">
+              <thead>
+                <tr><th>#</th><th>小节</th><th>拍</th><th>时间 (s)</th><th>行号</th></tr>
+              </thead>
+              <tbody id="beatTbody"></tbody>
+            </table>
+            <div class="table-empty" id="tableEmpty" hidden></div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="beat-side">
+        <section class="panel tempo-panel">
+          <div class="panel-head">
+            <span class="panel-title">速度 BPM</span>
+            <span class="state-tag" id="tempoState">等待音频</span>
+          </div>
+          <div class="panel-body">
+            <div class="bpm-display">
+              <span class="bpm-value mono" id="bpmValue">—</span>
+              <span class="bpm-unit">BPM</span>
+            </div>
+            <div class="beat-dots" id="beatDots" aria-hidden="true"></div>
+            <p class="hint tempo-hint" id="tempoHint">载入音频后自动分析速度与首拍位置。</p>
+            <div class="row gap">
+              <button class="btn" type="button" id="halfBtn">½ 减半</button>
+              <button class="btn" type="button" id="doubleBtn">×2 加倍</button>
+            </div>
+            <div class="field-row apply-row">
+              <div class="field">
+                <label for="bpmInput">手动 BPM</label>
+                <input class="input mono" id="bpmInput" type="number" min="30" max="300" step="0.01" value="120">
+              </div>
+              <button class="btn btn-primary" type="button" id="applyBpmBtn">应用</button>
+            </div>
+            <button class="tap-btn" type="button" id="tapBtn">
+              <span>TAP 打拍</span>
+              <small>跟着音乐点按，或按 T 键</small>
+            </button>
+            <p class="hint" id="tapHint">连续点按 4 次以上即可得出速度。</p>
+          </div>
+        </section>
+
+        <section class="panel grid-panel">
+          <div class="panel-head">
+            <span class="panel-title">拍点与行号</span>
+          </div>
+          <div class="panel-body">
+            <div class="field-row two">
+              <div class="field">
+                <label for="offsetInput">首拍偏移 (s)</label>
+                <input class="input mono" id="offsetInput" type="number" step="0.001" value="0">
+              </div>
+              <div class="field">
+                <label for="beatsPerBar">每小节拍数</label>
+                <select class="select" id="beatsPerBar">
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4" selected>4</option>
+                  <option value="6">6</option>
+                  <option value="8">8</option>
+                </select>
+              </div>
+            </div>
+            <div class="row gap nudge">
+              <button class="btn btn-sm" type="button" id="offsetMinus">−10 ms</button>
+              <button class="btn btn-sm" type="button" id="offsetPlus">＋10 ms</button>
+              <button class="btn btn-sm" type="button" id="alignBtn" title="根据波形重新估计首拍位置">重新对齐</button>
+            </div>
+            <div class="row">
+              <button class="btn btn-sm btn-ghost" type="button" id="setFromPosBtn">以播放位置为小节首拍</button>
+            </div>
+            <hr class="sep">
+            <div class="field-row apply-row">
+              <div class="field">
+                <label for="ballSpeedInput">球速（原版速度百分比）</label>
+                <input class="input mono" id="ballSpeedInput" type="number" step="0.001" min="0.01" value="0.825">
+              </div>
+              <button class="btn btn-primary" type="button" id="applySpeedBtn">应用</button>
+            </div>
+            <div class="row gap speed-presets" role="group" aria-label="常见球速">
+              <button class="btn btn-sm speed-preset" type="button" data-speed="0.525" title="原版第 1 关">0.525</button>
+              <button class="btn btn-sm speed-preset" type="button" data-speed="0.825" title="原版常见速度（第 41 / 65 / 122 / 147 / 171 关）">0.825</button>
+              <button class="btn btn-sm speed-preset" type="button" data-speed="1" title="最高速度 8 行/秒">1.0</button>
+              <button class="btn btn-sm speed-preset" type="button" data-speed="1.2" title="高速关卡">1.2</button>
+            </div>
+            <p class="hint" id="speedHint">行/秒 = 3.75 + 4.25 × 球速</p>
+            <div class="field-row two speed-row">
+              <div class="field">
+                <label for="startRowInput">起始行（0 秒）</label>
+                <input class="input mono" id="startRowInput" type="number" step="1" value="2">
+              </div>
+              <div class="field">
+                <label for="rowsPerSecInput">每秒行数</label>
+                <input class="input mono" id="rowsPerSecInput" type="number" step="0.001" min="0.1" value="7.25625">
+              </div>
+            </div>
+            <p class="hint" id="rowHint">行号 = round(起始行 + 秒 × 每秒行数)</p>
+            <p class="hint" id="rowNote">原版球在 y=2 起步；若按 RowOf() 口径（+3），起始行填 3。</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="panel level-panel" id="levelPanel">
+      <div class="panel-head">
+        <span class="panel-title">关卡对轴</span>
+        <span class="state-tag" id="levelState">未载入关卡</span>
+      </div>
+      <div class="panel-body">
+        <div class="level-bar">
+          <button class="btn btn-sm btn-primary" type="button" id="pickLevelBtn">载入关卡 .txt</button>
+          <input id="levelFileInput" type="file" accept=".txt,.tmx,text/plain" hidden>
+          <div class="level-meta" id="levelMeta">
+            <span>载入关卡文件后，会在波形上标出障碍 / 跳跃所在的行，并生成踩拍骨架。</span>
+          </div>
+          <button class="btn btn-sm btn-ghost" type="button" id="clearLevelBtn" hidden>清除关卡</button>
+        </div>
+
+        <div class="level-grid" id="levelBody" hidden>
+          <div class="level-col">
+            <div class="level-sub">
+              <span class="panel-title">对轴检查</span>
+              <label class="check-inline"><input type="checkbox" id="onlyOffCheck"> 只看偏离</label>
+            </div>
+            <div class="sync-tol">
+              <label for="syncTolInput">容差</label>
+              <input class="input mono input-sm" id="syncTolInput" type="number" min="0" max="500" step="5" value="90">
+              <span class="hint">ms</span>
+              <span class="hint sync-legend"><i class="dot dot-ok"></i>踩点 <i class="dot dot-warn"></i>偏离</span>
+            </div>
+            <p class="sync-summary" id="syncSummary">—</p>
+            <div class="table-wrap sync-wrap" id="syncWrap">
+              <table class="beat-table sync-table">
+                <thead>
+                  <tr>
+                    <th>行</th>
+                    <th>到达 (s)</th>
+                    <th>物件</th>
+                    <th>最近拍</th>
+                    <th>偏差</th>
+                    <th>状态</th>
+                  </tr>
+                </thead>
+                <tbody id="syncTbody"></tbody>
+              </table>
+            </div>
+            <p class="table-empty" id="syncEmpty" hidden>没有需要检查的障碍 / 跳跃行。</p>
+          </div>
+
+          <div class="level-col">
+            <div class="level-sub">
+              <span class="panel-title">节拍 → 关卡骨架</span>
+            </div>
+            <div class="field-row two">
+              <div class="field">
+                <label for="markEvery">标记间隔</label>
+                <select class="select" id="markEvery">
+                  <option value="1" selected>每拍</option>
+                  <option value="2">每 2 拍</option>
+                  <option value="bar">每小节</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>标记物件</label>
+                <div class="skel-tile">跳跃板 #2（居中列）+ 地面 #1</div>
+              </div>
+            </div>
+            <p class="hint" id="skelHint">—</p>
+            <div class="row gap skel-actions">
+              <button class="btn btn-sm btn-primary" type="button" id="exportSkeletonBtn">导出骨架 .txt</button>
+              <button class="btn btn-sm" type="button" id="exportSkeletonCsvBtn">导出标记清单 .csv</button>
+              <button class="btn btn-sm btn-ghost" type="button" id="copySkeletonBtn">复制行清单</button>
+            </div>
+            <p class="hint" id="skelNote">
+              骨架按当前球速与起始行生成：地面 #1 铺满；每个标记放在球到达时刻最接近拍点的行（与节拍表行号一致），居中列放跳跃板 #2。
+              导出的文件可直接用「关卡编辑器」打开调整。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="shortcuts hint">快捷键：<kbd>空格</kbd> 播放 / 暂停 · <kbd>T</kbd> 打拍 · <kbd>←</kbd> <kbd>→</kbd> 快退 / 快进 5 秒 · 波形上点击或拖动可定位</p>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <audio id="audioEl" preload="auto"></audio>
+
+  <script src="analyzer.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>
