@@ -986,6 +986,7 @@ kbd {
 
   .beat-side {
     display: flex;
+    align-items: stretch;
   }
 
   .wave-wrap {

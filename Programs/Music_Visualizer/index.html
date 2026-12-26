@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="../../Assets/icon/MusicVisualizer.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>音乐可视化 — Rolling Sky Music Visualizer</title>
+  <meta name="description" content="上传音乐、中心图案与背景，实时生成圆形音乐可视化；每张背景可单独设置切换时刻、转场效果与时长，支持蓄力水波 / 疾速模糊等 9 种转场与 MP4 导出。">
+  <link rel="stylesheet" href="../flat.css">
+  <script src="../theme.js"></script>
+  <script src="../snow.js"></script>
+  <link rel="preload" as="image" href="RollingSkyIcon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="page viz-page" id="vizPage">
+    <nav class="page-nav">
+      <a class="page-nav-back" href="../../index.html">← 全部工具</a>
+      <span class="page-nav-links">
+        <a href="../Level_Editor/index.html">关卡编辑器</a>
+        <a href="../Audio_Beat_Analyzer/index.html">BPM 节拍表</a>
+        <a href="../Game_IconTemplateMaker/index.html">封面生成器</a>
+        <a class="is-current" href="index.html" aria-current="page">音乐可视化</a>
+        <a href="../Level_Editor/instructional-manual/index.html">使用手册</a>
+      </span>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="切换深色 / 浅色主题"></button>
+    </nav>
+
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Music Visualizer / Canvas</div>
+        <h1 class="page-title">音乐可视化</h1>
+      </div>
+      <div class="page-actions">
+        <span class="tag">Canvas 2D</span>
+        <span class="tag">本地处理</span>
+        <span class="tag">MP4 导出</span>
+      </div>
+    </div>
+
+    <section class="panel stage-card" id="stageCard" aria-label="可视化舞台">
+      <div class="stage-area" id="stageArea">
+        <canvas id="vizCanvas" role="img" aria-label="音乐可视化画布"></canvas>
+
+        <div class="stage-hud">
+          <div class="hud-brand">
+            <span class="hud-orb" aria-hidden="true"></span>
+            <div class="hud-copy">
+              <span class="hud-kicker" id="hudKicker">PREVIEW MODE</span>
+              <strong class="hud-title" id="hudTitle">青岚</strong>
+            </div>
+          </div>
+          <div class="hud-right">
+            <span class="hud-pill" id="hudScene">01 / 04</span>
+          </div>
+        </div>
+
+        <div class="stage-rec" id="stageRec" aria-hidden="true"><span></span>REC</div>
+      </div>
+
+      <div class="transport" aria-label="播放与导出">
+        <button class="transport-play" id="playBtn" type="button" aria-label="播放" title="播放 / 暂停（空格）">
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+        </button>
+        <button class="icon-btn transport-icon" id="restartBtn" type="button" aria-label="回到开头" title="回到开头">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5a7.5 7.5 0 1 1 2.2 5.3"/><path d="M4.5 5.5v6h6"/></svg>
+        </button>
+
+        <span class="time" aria-label="播放时间"><span id="curTime">0:00</span><i>/</i><span id="durTime">0:00</span></span>
+
+        <input class="seek" id="seekRange" type="range" min="0" max="1000" step="1" value="0" aria-label="播放进度">
+
+        <div class="volume-wrap">
+          <button class="icon-btn transport-icon" id="muteBtn" type="button" aria-label="静音" title="静音">
+            <svg class="icon-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 3.7V5.8L7.5 9.5z"/><path d="M15.5 9a4.3 4.3 0 0 1 0 6"/><path d="M18 6.5a7.6 7.6 0 0 1 0 11"/></svg>
+            <svg class="icon-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 3.7V5.8L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+          </button>
+          <input class="vol-range" id="volRange" type="range" min="0" max="100" step="1" value="85" aria-label="音量">
+        </div>
+
+        <label class="check-inline" title="单曲循环"><input type="checkbox" id="loopCheck"> 循环</label>
+
+        <span class="transport-sep" aria-hidden="true"></span>
+
+        <button class="btn btn-sm transport-btn" id="shotBtn" type="button" title="保存当前画面为 PNG">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h3l1.3-2h7.4l1.3 2h3v10.5H4z"/><circle cx="12" cy="13.5" r="3.2"/></svg>
+          截图
+        </button>
+        <button class="btn btn-sm transport-btn record-btn" id="recordBtn" type="button" title="导出 MP4 视频（H.264 + AAC）；浏览器不支持时自动回退 WebM">
+          <span class="rec-dot" aria-hidden="true"></span><span id="recordLabel">导出 MP4</span>
+        </button>
+        <button class="icon-btn transport-icon" id="fullscreenBtn" type="button" aria-label="全屏" title="全屏（F）">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <div class="studio-grid">
+      <div class="studio-main">
+
+        <section class="panel scenes-panel" aria-labelledby="scenesTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="scenesTitle">背景图与转场 <span class="panel-count" id="sceneCount">00</span></h2>
+            <div class="head-actions">
+              <div class="scene-nav" role="group" aria-label="手动切换背景">
+                <button class="icon-btn" id="prevSceneBtn" type="button" title="上一张背景（←）" aria-label="上一张背景">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                </button>
+                <button class="icon-btn" id="nextSceneBtn" type="button" title="下一张背景（→）" aria-label="下一张背景">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </button>
+              </div>
+              <button class="btn btn-sm btn-primary" id="addBgBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                上传背景
+              </button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="scene-strip" id="sceneStrip" role="list" aria-label="背景列表"></div>
+
+            <div class="scene-default-label">全局默认转场</div>
+            <div class="transition-grid is-two">
+              <div class="field">
+                <label for="effectSelect">默认转场效果</label>
+                <select class="select" id="effectSelect"></select>
+              </div>
+              <div class="field">
+                <div class="control-head"><label for="durationRange">默认转场时长</label><output id="durationOut">1.6s</output></div>
+                <input class="range" id="durationRange" type="range" min="0.4" max="3.5" step="0.1" value="1.6">
+              </div>
+            </div>
+
+            <div class="cue-box">
+              <div class="cue-head">
+                <span class="cue-title">场景自动切换时间表</span>
+              </div>
+              <div class="scene-schedule" id="sceneSchedule"></div>
+              <p class="hint cue-hint" id="cueHint" hidden></p>
+            </div>
+
+          </div>
+        </section>
+
+        <section class="panel center-panel" aria-labelledby="centerTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="centerTitle">中心图案</h2>
+            <span class="tag" id="centerTag">默认</span>
+          </div>
+          <div class="panel-body">
+            <div class="center-row">
+              <div class="center-preview" aria-hidden="true">
+                <canvas id="centerThumb" width="240" height="240"></canvas>
+              </div>
+              <div class="center-copy">
+                <strong id="centerName">Rolling Sky 图标</strong>
+                <div class="center-actions">
+                  <button class="btn btn-sm btn-primary" id="centerPickBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M8 8.5L12 4.5l4 4"/><path d="M5 15v4.5h14V15"/></svg>
+                    上传图案
+                  </button>
+                  <button class="btn btn-sm btn-ghost" id="centerResetBtn" type="button">恢复默认</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="studio-side">
+        <section class="panel music-panel" aria-labelledby="musicTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="musicTitle">音乐</h2>
+            <span class="tag" id="musicTag">未载入</span>
+          </div>
+          <div class="panel-body">
+            <div class="music-drop" id="musicDrop" role="button" tabindex="0" aria-label="选择或拖入音乐文件">
+              <span class="music-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+              </span>
+              <div>
+                <strong>拖入或点击上传音乐</strong>
+                <span class="hint">MP3 / WAV / M4A / AAC / OGG / FLAC</span>
+              </div>
+            </div>
+            <div class="track-card" id="trackCard" hidden>
+              <div class="track-art" aria-hidden="true"><span class="eq"><i></i><i></i><i></i><i></i></span></div>
+              <div class="track-meta">
+                <strong id="trackName">—</strong>
+                <span id="trackInfo">本地音频</span>
+              </div>
+              <button class="btn btn-sm" id="changeMusicBtn" type="button">更换</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel adjust-panel" aria-labelledby="adjustTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="adjustTitle">画面调节</h2>
+            <button class="btn btn-sm btn-ghost" id="resetOptionsBtn" type="button">重置</button>
+          </div>
+          <div class="panel-body">
+            <div class="control-row">
+              <div class="control-head"><label for="ratioSelect">画面比例</label><output id="ratioOut">16:9</output></div>
+              <select class="select" id="ratioSelect">
+                <option value="16:9">16:9 · 宽屏</option>
+                <option value="4:3">4:3 · 标准</option>
+                <option value="1:1">1:1 · 方形</option>
+                <option value="9:16">9:16 · 竖屏</option>
+                <option value="21:9">21:9 · 超宽</option>
+              </select>
+            </div>
+            <div class="control-row ring-color-row">
+              <div class="control-head">
+                <span>弦波颜色</span>
+                <button type="button" class="btn-reset-inline" id="ringColorsReset">恢复默认</button>
+              </div>
+              <div class="ring-colors">
+                <label class="ring-color" title="第 1 圈（内）· 默认紫 #b281fd">
+                  <input type="color" id="ringColorViolet" value="#b281fd" aria-label="第 1 圈（内）颜色">
+                  <span>① 内</span>
+                </label>
+                <label class="ring-color" title="第 2 圈 · 默认黄 #ffd268">
+                  <input type="color" id="ringColorWarm" value="#ffd268" aria-label="第 2 圈颜色">
+                  <span>②</span>
+                </label>
+                <label class="ring-color" title="第 3 圈 · 默认白 #eefffa">
+                  <input type="color" id="ringColorWhite" value="#eefffa" aria-label="第 3 圈颜色">
+                  <span>③</span>
+                </label>
+                <label class="ring-color" title="第 4 圈（外）· 默认青 #5eeff4">
+                  <input type="color" id="ringColorAccent" value="#5eeff4" aria-label="第 4 圈（外）颜色">
+                  <span>④ 外</span>
+                </label>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><label for="sensRange">弦波振幅</label><output id="sensOut">100%</output></div>
+              <input class="range" id="sensRange" type="range" min="0.4" max="2" step="0.05" value="1">
+            </div>
+            <div class="control-row">
+              <div class="control-head"><label for="sizeRange">中心图案大小</label><output id="sizeOut">100%</output></div>
+              <input class="range" id="sizeRange" type="range" min="0.7" max="1.35" step="0.01" value="1">
+            </div>
+            <div class="control-row">
+              <div class="control-head"><label for="spinRange">中心图案旋转速度</label><output id="spinOut">20%</output></div>
+              <input class="range" id="spinRange" type="range" min="0" max="1" step="0.01" value="0.2" title="0% 静止，100% 最快；默认 20%">
+            </div>
+            <div class="control-row">
+              <div class="control-head"><label for="ringSpinRange">外环图案旋转速度</label><output id="ringSpinOut">20%</output></div>
+              <input class="range" id="ringSpinRange" type="range" min="0" max="1" step="0.01" value="0.2" title="外环分格带的旋转速度；0% 静止，100% 最快，默认与中心图标同速 20%">
+            </div>
+            <div class="control-row">
+              <div class="control-head"><label for="dimRange">背景暗度</label><output id="dimOut">22%</output></div>
+              <input class="range" id="dimRange" type="range" min="0" max="0.65" step="0.01" value="0.22">
+            </div>
+
+            <div class="toggle-grid">
+              <label class="switch-row" for="waveformToggle">
+                <input type="checkbox" id="waveformToggle" checked>
+                <span class="switch" aria-hidden="true"></span>
+                <span>屏幕频谱</span>
+              </label>
+              <label class="switch-row" for="particlesToggle">
+                <input type="checkbox" id="particlesToggle" checked>
+                <span class="switch" aria-hidden="true"></span>
+                <span>氛围粒子</span>
+              </label>
+              <label class="switch-row" for="spectrumToggle">
+                <input type="checkbox" id="spectrumToggle" checked>
+                <span class="switch" aria-hidden="true"></span>
+                <span>底部频谱</span>
+              </label>
+            </div>
+
+            <div class="export-box">
+              <div class="control-head">
+                <span class="export-title">视频导出</span>
+                <output class="export-info" id="exportInfo">1920×1080 · 60 fps · MP4</output>
+              </div>
+              <div class="export-row">
+                <label for="exportResSelect">清晰度</label>
+                <select class="select select-sm" id="exportResSelect">
+                  <option value="1080p">1080p</option>
+                  <option value="720p">720p</option>
+                  <option value="original">跟随画布</option>
+                </select>
+                <label for="exportFpsSelect">帧率</label>
+                <select class="select select-sm" id="exportFpsSelect">
+                  <option value="60">60 fps</option>
+                  <option value="30">30 fps</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+  </main>
+
+  <input type="file" id="audioInput" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm" hidden>
+  <input type="file" id="centerInput" accept="image/*" hidden>
+  <input type="file" id="bgInput" accept="image/*" multiple hidden>
+  <audio id="audioEl" preload="metadata"></audio>
+
+  <div class="drop-veil" id="dropVeil" aria-hidden="true">
+    <div class="drop-veil-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4.5 16.5v3h15v-3"/></svg>
+      <strong>松手导入</strong>
+      <span>音频加入音乐 · 图片加入背景</span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="scene-modal" id="sceneModal" hidden>
+    <div class="scene-modal-card" role="dialog" aria-modal="true" aria-labelledby="sceneModalTitle">
+      <div class="scene-modal-head">
+        <div>
+          <h3 id="sceneModalTitle">场景设置</h3>
+        </div>
+        <button class="icon-btn" id="sceneModalClose" type="button" aria-label="关闭" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-field">
+        <label for="sceneCueInput">切换时刻（音乐播放时间）</label>
+        <div class="cue-input-row">
+          <input class="cue-input" id="sceneCueInput" type="text" inputmode="decimal" placeholder="0:20.5" autocomplete="off" spellcheck="false" aria-describedby="sceneCueHint">
+          <button class="btn btn-sm" id="sceneCueNowBtn" type="button" title="填入当前音乐播放时间">＋ 当前时间</button>
+        </div>
+        <span class="hint" id="sceneCueHint" hidden></span>
+      </div>
+      <div class="modal-grid">
+        <div class="field">
+          <label for="sceneEffectSelect">转场效果</label>
+          <select class="select" id="sceneEffectSelect"></select>
+        </div>
+        <div class="field">
+          <div class="control-head"><label for="sceneDurationRange">转场时长</label><output id="sceneDurationOut">1.6s</output></div>
+          <input class="range" id="sceneDurationRange" type="range" min="0.4" max="3.5" step="0.1" value="1.6">
+          <label class="switch-row modal-inherit" for="sceneDurationInherit">
+            <input type="checkbox" id="sceneDurationInherit" checked>
+            <span class="switch" aria-hidden="true"></span>
+            <span>跟随全局时长</span>
+          </label>
+        </div>
+      </div>
+      <div class="scene-modal-actions">
+        <button class="btn btn-sm btn-ghost" id="sceneClearBtn" type="button">恢复跟随全局</button>
+        <span class="scene-modal-spacer"></span>
+        <button class="btn btn-sm" id="sceneCancelBtn" type="button">取消</button>
+        <button class="btn btn-sm btn-primary" id="sceneSaveBtn" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <img id="defaultCenterImg" src="RollingSkyIcon.png" alt="" hidden>
+
+  <script src="visualizer.js"></script>
+  <script src="RollingSkyIconData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

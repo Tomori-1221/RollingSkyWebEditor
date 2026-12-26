@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="mv-disc" x1="20" y1="18" x2="46" y2="48" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#42d7cf"/>
+      <stop offset="1" stop-color="#0d7f89"/>
+    </linearGradient>
+    <radialGradient id="mv-orb" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(30.5 29.5) rotate(52) scale(9.2)">
+      <stop stop-color="#ffb2ae"/>
+      <stop offset="0.55" stop-color="#ef5d72"/>
+      <stop offset="1" stop-color="#a42d52"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="26.5" stroke="#6fded8" stroke-width="1.5" opacity="0.55"/>
+  <circle cx="32" cy="32" r="22.5" stroke="#6fded8" stroke-width="2" stroke-dasharray="1.2 4.3" stroke-linecap="round" opacity="0.9"/>
+  <circle cx="32" cy="32" r="17.2" fill="url(#mv-disc)" stroke="#d9fffb" stroke-width="1.6"/>
+  <path d="M22.3 38.8c1.7-7.9 5.7-12.7 10.8-14.4l2.6 9.8-13.4 4.6z" fill="#f8d36a" opacity="0.96"/>
+  <circle cx="33.6" cy="31.6" r="8.1" fill="url(#mv-orb)"/>
+  <circle cx="33.6" cy="31.6" r="8.1" stroke="#ffdcd8" stroke-width="1" opacity="0.65"/>
+  <circle cx="21.2" cy="41.4" r="3" fill="#ff9d55"/>
+  <path d="M19.7 42.5l1.4-2.2 1.5 2.2" stroke="#fff" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M3.5 35.2h7.2l2.5-4.9 3 8.3 2.7-5.9 2.4 2.5h3.4M44.4 32.5h4.6l2.5-5.2 2.9 8.6 2.7-6.2 1.9 2.8h1.5" stroke="#b8fff8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="55.8" cy="14" r="2.2" fill="#ffd36e"/>
+</svg>

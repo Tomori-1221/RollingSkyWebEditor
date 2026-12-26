@@ -6,8 +6,8 @@
   var FRAME_SIZE = 1024;
   var HOP = 256;
   var FRAME_OFFSET = (FRAME_SIZE / 2) / TARGET_RATE;
-  var MIN_BPM = 55;
-  var MAX_BPM = 200;
+  var MIN_BPM = 80;
+  var MAX_BPM = 210;
 
   function createFFT(n) {
     var levels = Math.round(Math.log2(n));
