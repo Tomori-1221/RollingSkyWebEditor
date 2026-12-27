@@ -202,6 +202,7 @@
         .tool-grid {
             display: grid;
             grid-template-columns: repeat(12, minmax(0, 1fr));
+            grid-template-rows: 184px 184px 132px 132px 184px;
             grid-auto-rows: 184px;
             gap: 16px;
         }
@@ -510,117 +511,139 @@
             -webkit-line-clamp: 2;
         }
 
-        /* 04 竖向长卡：主题生成器 3×2 */
+        /* 04 竖向长卡：主题生成器 3×2（中排紧凑高度） */
         .tool--portrait {
             grid-column: span 3;
             grid-row: span 2;
-            padding: 22px;
+            padding: 20px;
         }
 
         .tool--portrait .tool-head {
-            gap: 20px 10px;
+            gap: 16px 10px;
         }
 
         .tool--portrait .tool-icon {
-            width: 48px;
-            height: 48px;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+        }
+
+        .tool--portrait .tool-icon img {
+            width: 29px;
+            height: 29px;
+        }
+
+        .tool--portrait .tool-cat {
+            margin-bottom: 5px;
         }
 
         .tool--portrait h3 {
-            font-size: 19px;
+            font-size: 18px;
         }
 
         .tool--portrait p {
-            margin-top: 8px;
-            font-size: 13px;
-            line-height: 1.7;
+            margin-top: 7px;
+            font-size: 12.5px;
+            line-height: 1.65;
         }
 
-        /* 05 中大型卡片：音频 BPM / 节拍表 4×2 */
+        .tool--portrait .tool-tags {
+            padding-top: 16px;
+        }
+
+        /* 05 中大型卡片：音频 BPM / 节拍表 4×2（中排紧凑高度） */
         .tool--medium {
             grid-column: span 4;
             grid-row: span 2;
-            padding: 24px;
+            padding: 20px;
         }
 
         .tool--medium .tool-head {
-            gap: 22px 12px;
+            gap: 18px 12px;
         }
 
         .tool--medium .tool-icon {
-            width: 52px;
-            height: 52px;
-            border-radius: 14px;
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
         }
 
         .tool--medium .tool-icon img {
-            width: 36px;
-            height: 36px;
+            width: 33px;
+            height: 33px;
         }
 
         .tool--medium .tool-arrow {
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
         }
 
         .tool--medium .tool-cat {
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .tool--medium h3 {
-            font-size: 21px;
+            font-size: 20px;
             letter-spacing: -0.03em;
         }
 
         .tool--medium p {
-            margin-top: 9px;
-            font-size: 13.5px;
-            line-height: 1.72;
+            margin-top: 7px;
+            font-size: 13px;
+            line-height: 1.68;
         }
 
-        /* 06 展示型大卡：音乐可视化 5×2 */
+        .tool--medium .tool-tags {
+            padding-top: 16px;
+        }
+
+        /* 06 展示型大卡：CMR 图像查看器 5×2（中排紧凑高度） */
         .tool--showcase {
             grid-column: span 5;
             grid-row: span 2;
-            padding: 24px;
+            padding: 20px;
             border-color: color-mix(in srgb, var(--accent) 14%, var(--line));
             background:
                 linear-gradient(145deg, var(--surface) 50%, color-mix(in srgb, var(--accent-soft) 30%, var(--surface)) 100%);
         }
 
         .tool--showcase .tool-head {
-            gap: 22px 12px;
+            gap: 18px 12px;
         }
 
         .tool--showcase .tool-icon {
-            width: 56px;
-            height: 56px;
+            width: 52px;
+            height: 52px;
             border-radius: 14px;
         }
 
         .tool--showcase .tool-icon img {
-            width: 38px;
-            height: 38px;
+            width: 35px;
+            height: 35px;
         }
 
         .tool--showcase .tool-arrow {
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
         }
 
         .tool--showcase .tool-cat {
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .tool--showcase h3 {
-            font-size: 26px;
+            font-size: 24px;
             letter-spacing: -0.03em;
         }
 
         .tool--showcase p {
-            margin-top: 9px;
-            font-size: 13.5px;
-            line-height: 1.72;
+            margin-top: 8px;
+            font-size: 13px;
+            line-height: 1.68;
+        }
+
+        .tool--showcase .tool-tags {
+            padding-top: 16px;
         }
 
         /* 07 横向短卡：封面生成器、Tile 查询器、图标编辑器 4×1 */
@@ -716,6 +739,7 @@
 
             .tool-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-rows: none;
                 grid-auto-rows: auto;
             }
 
@@ -737,12 +761,12 @@
 
             .tool--portrait,
             .tool--medium {
-                min-height: 340px;
+                min-height: 300px;
             }
 
             .tool--showcase {
                 grid-column: span 2;
-                min-height: 300px;
+                min-height: 290px;
             }
 
             .tool--strip {
@@ -794,6 +818,7 @@
 
             .tool-grid {
                 grid-template-columns: minmax(0, 1fr);
+                grid-template-rows: none;
                 gap: 12px;
             }
 
@@ -959,38 +984,38 @@
                     </ul>
                 </a>
 
-                <a href="Programs/CMR_Decryptor/index.html" class="tool tool--wide" target="_blank" rel="noopener noreferrer">
+                <a href="Programs/Music_Visualizer/index.html" class="tool tool--wide" target="_blank" rel="noopener noreferrer">
                     <div class="tool-head">
-                        <span class="tool-icon"><img src="Assets/icon/Crusher.webp" alt=""></span>
+                        <span class="tool-icon"><img src="Assets/icon/MusicVisualizer.svg" alt=""></span>
                         <span class="tool-arrow"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
                         <div class="tool-copy">
-                            <span class="tool-cat">图像转换</span>
-                            <h3>CMR 图像查看器</h3>
-                            <p>解码 CMR 图像并预览，也可把普通图片转换为 CMR 格式。</p>
+                            <span class="tool-cat">视觉生成</span>
+                            <h3>音乐可视化</h3>
+                            <p>上传音乐、中心图案与背景，生成随节拍律动的圆形可视化舞台，支持场景转场、MP4 导出与 PNG 截图。</p>
                         </div>
                     </div>
                 </a>
 
-                <a href="Programs/Level_Colorsets/index.html" class="tool tool--small" target="_blank" rel="noopener noreferrer">
+                <a href="Programs/Game_IconTemplateMaker/index.html" class="tool tool--small" target="_blank" rel="noopener noreferrer">
                     <div class="tool-head">
-                        <span class="tool-icon"><img src="Assets/icon/Fragile.webp" alt=""></span>
+                        <span class="tool-icon"><img src="Programs/Game_IconTemplateMaker/Icon.png" alt=""></span>
                         <span class="tool-arrow"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
                         <div class="tool-copy">
-                            <span class="tool-cat">配色参考</span>
-                            <h3>颜色对照表</h3>
-                            <p>关卡主题配色速查，点击任意色块即可复制颜色值。</p>
+                            <span class="tool-cat">图标制作</span>
+                            <h3>图标编辑器</h3>
+                            <p>创建属于你自己的 Rolling Sky 游戏图标。</p>
                         </div>
                     </div>
                 </a>
 
-                <a href="Programs/Level_Encryptor/index.html" class="tool tool--small" target="_blank" rel="noopener noreferrer">
+                <a href="Programs/Level_Thumbnail_Maker/index.html" class="tool tool--small" target="_blank" rel="noopener noreferrer">
                     <div class="tool-head">
-                        <span class="tool-icon"><img src="Assets/icon/Jumpad.webp" alt=""></span>
+                        <span class="tool-icon"><img src="Assets/icon/Riser.webp" alt=""></span>
                         <span class="tool-arrow"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
                         <div class="tool-copy">
-                            <span class="tool-cat">加密处理</span>
-                            <h3>关卡加密器</h3>
-                            <p>对关卡数据做加密与解密，生成可被编辑器识别的文件。</p>
+                            <span class="tool-cat">封面设计</span>
+                            <h3>封面生成器</h3>
+                            <p>制作关卡视频封面，可保存工程以便下次继续调整。</p>
                         </div>
                     </div>
                 </a>
@@ -1027,31 +1052,42 @@
                     </ul>
                 </a>
 
-                <a href="Programs/Music_Visualizer/index.html" class="tool tool--showcase" target="_blank" rel="noopener noreferrer">
+                <a href="Programs/CMR_Decryptor/index.html" class="tool tool--showcase" target="_blank" rel="noopener noreferrer">
                     <div class="tool-head">
-                        <span class="tool-icon"><img src="Assets/icon/MusicVisualizer.svg" alt=""></span>
+                        <span class="tool-icon"><img src="Assets/icon/Crusher.webp" alt=""></span>
                         <span class="tool-arrow"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
                         <div class="tool-copy">
-                            <span class="tool-cat">视觉生成</span>
-                            <h3>音乐可视化</h3>
-                            <p>上传音乐、中心图案与背景，生成随节拍律动的圆形可视化舞台，支持场景转场、MP4 导出与 PNG 截图。</p>
+                            <span class="tool-cat">图像转换</span>
+                            <h3>CMR 图像查看器</h3>
+                            <p>解码 CMR 图像并预览，也可把普通图片转换为 CMR 格式，方便直接检查与整理关卡素材。</p>
                         </div>
                     </div>
                     <ul class="tool-tags" aria-label="主要功能">
-                        <li>圆形舞台</li>
-                        <li>场景转场</li>
-                        <li>MP4 导出</li>
+                        <li>解码预览</li>
+                        <li>格式转换</li>
                     </ul>
                 </a>
 
-                <a href="Programs/Level_Thumbnail_Maker/index.html" class="tool tool--strip" target="_blank" rel="noopener noreferrer">
+                <a href="Programs/Level_Colorsets/index.html" class="tool tool--strip" target="_blank" rel="noopener noreferrer">
                     <div class="tool-head">
-                        <span class="tool-icon"><img src="Assets/icon/Riser.webp" alt=""></span>
+                        <span class="tool-icon"><img src="Assets/icon/Fragile.webp" alt=""></span>
                         <span class="tool-arrow"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
                         <div class="tool-copy">
-                            <span class="tool-cat">封面设计</span>
-                            <h3>封面生成器</h3>
-                            <p>制作关卡视频封面，可保存工程以便下次继续调整。</p>
+                            <span class="tool-cat">配色参考</span>
+                            <h3>颜色对照表</h3>
+                            <p>关卡主题配色速查，点击任意色块即可复制颜色值。</p>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="Programs/Level_Encryptor/index.html" class="tool tool--strip" target="_blank" rel="noopener noreferrer">
+                    <div class="tool-head">
+                        <span class="tool-icon"><img src="Assets/icon/Jumpad.webp" alt=""></span>
+                        <span class="tool-arrow"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+                        <div class="tool-copy">
+                            <span class="tool-cat">加密处理</span>
+                            <h3>关卡加密器</h3>
+                            <p>对关卡数据做加密与解密，生成可被编辑器识别的文件。</p>
                         </div>
                     </div>
                 </a>
@@ -1064,18 +1100,6 @@
                             <span class="tool-cat">数据查询</span>
                             <h3>Tile 查询器</h3>
                             <p>查询 Tile ID 对应的名称、GeoBuffers 与预览图。</p>
-                        </div>
-                    </div>
-                </a>
-
-                <a href="Programs/Game_IconTemplateMaker/index.html" class="tool tool--strip" target="_blank" rel="noopener noreferrer">
-                    <div class="tool-head">
-                        <span class="tool-icon"><img src="Programs/Game_IconTemplateMaker/Icon.png" alt=""></span>
-                        <span class="tool-arrow"><svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
-                        <div class="tool-copy">
-                            <span class="tool-cat">图标制作</span>
-                            <h3>图标编辑器</h3>
-                            <p>创建属于你自己的 Rolling Sky 游戏图标。</p>
                         </div>
                     </div>
                 </a>
