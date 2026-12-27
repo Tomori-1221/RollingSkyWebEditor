@@ -19,7 +19,8 @@
   var BUILTINS = [
     { key: "allo", label: "Allo Bold", file: "Allo-Bold.otf", family: "RS Allo" },
     { key: "outfit", label: "Outfit Variable", file: "Outfit-Variable.ttf", family: "RS Outfit" },
-    { key: "urbanist", label: "Urbanist Bold", file: "Urbanist-Bold.ttf", family: "RS Urbanist" }
+    { key: "urbanist", label: "Urbanist Bold", file: "Urbanist-Bold.ttf", family: "RS Urbanist" },
+    { key: "sen", label: "Sen Bold", file: "Sen-Bold.ttf", family: "RS Sen" }
   ];
 
   var registry = Object.create(null);

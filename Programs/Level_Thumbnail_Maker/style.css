@@ -341,7 +341,7 @@
 
 .template-picker {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -507,6 +507,58 @@
     linear-gradient(#ffffff, #d7e6f7) 100% 38% / 41% 15% no-repeat,
     linear-gradient(#ffffff, #d7e6f7) 0 64% / 100% 16% no-repeat,
     linear-gradient(#ffffff, #d7e6f7) 0 88% / 100% 12% no-repeat;
+}
+
+.template-thumb-levellist {
+  background: #0b0c10;
+}
+.template-thumb-levellist::before {
+  content: "";
+  position: absolute;
+  left: 30%;
+  top: 7%;
+  width: 50%;
+  height: 86%;
+  border-radius: 3px;
+  background: linear-gradient(#2c3f86 0 26%, #2fb6e6 26% 58%, #459fee 100%);
+}
+.template-thumb-levellist::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  top: 7%;
+  width: 32%;
+  height: 86%;
+  border-radius: 2px;
+  background: linear-gradient(#f2ad3e 0%, #e6c063 60%, #e8b24a 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+.template-thumb-alternate {
+  background: linear-gradient(108deg, #3f4552 0 56%, #e0b356 56% 100%);
+}
+.template-thumb-alternate::before {
+  content: "";
+  position: absolute;
+  left: 5%;
+  top: 7%;
+  width: 63%;
+  height: 26%;
+  background:
+    linear-gradient(#1b2530, #1b2530) 0 0 / 46% 100% no-repeat,
+    linear-gradient(#1b2530, #1b2530) 100% 0 / 46% 100% no-repeat;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px #5b93b8;
+}
+.template-thumb-alternate::after {
+  content: "";
+  position: absolute;
+  left: 5%;
+  top: 41%;
+  width: 60%;
+  height: 53%;
+  background: linear-gradient(135deg, #f7b23b, #d9a341);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px #5b93b8;
 }
 
 .template-info {

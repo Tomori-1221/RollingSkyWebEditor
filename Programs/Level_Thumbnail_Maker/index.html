@@ -85,6 +85,26 @@
                     </span>
                   </span>
                 </label>
+                <label class="template-option">
+                  <input type="radio" name="template" value="levellist">
+                  <span class="template-card">
+                    <span class="template-thumb template-thumb-levellist" aria-hidden="true"></span>
+                    <span class="template-info">
+                      <strong>模板五</strong>
+                      <em>关卡列表</em>
+                    </span>
+                  </span>
+                </label>
+                <label class="template-option">
+                  <input type="radio" name="template" value="alternate">
+                  <span class="template-card">
+                    <span class="template-thumb template-thumb-alternate" aria-hidden="true"></span>
+                    <span class="template-info">
+                      <strong>模板六</strong>
+                      <em>新版 RSGD</em>
+                    </span>
+                  </span>
+                </label>
               </div>
             </div>
 
@@ -137,9 +157,33 @@
                 </button>
               </div>
             </div>
+            <div class="form-group" data-template="alternate">
+              <label>附加标识</label>
+              <div class="toggle-group">
+                <div class="toggle-switch active" id="altnewToggle" onclick="toggleCheckbox(this, 'altnew')"></div>
+                <span class="toggle-label-text">New 标签</span>
+              </div>
+              <div class="toggle-group">
+                <div class="toggle-switch active" id="altcolevelToggle" onclick="toggleCheckbox(this, 'altcolevel')"></div>
+                <span class="toggle-label-text">Co-Level 徽标</span>
+              </div>
+              <div class="toggle-group">
+                <div class="toggle-switch active" id="altlevelToggle" onclick="toggleCheckbox(this, 'altlevel')"></div>
+                <span class="toggle-label-text">关卡编号</span>
+              </div>
+              <input id="altnew" type="checkbox" checked style="display:none;">
+              <input id="altcolevel" type="checkbox" checked style="display:none;">
+              <input id="altlevel" type="checkbox" checked style="display:none;">
+            </div>
 
-            <div class="form-section" data-template="classic card poster plate">背景</div>
-            <div class="form-group" data-template="classic card plate">
+            <div class="form-section" data-template="alternate">主画面</div>
+            <div class="form-group" data-template="alternate">
+              <label for="gameplay">上传关卡主画面</label>
+              <input id="gameplay" type="file" accept="image/png, image/jpeg">
+            </div>
+
+            <div class="form-section" data-template="classic card poster plate alternate">背景</div>
+            <div class="form-group" data-template="classic card plate alternate">
               <label for="background">上传关卡背景图片</label>
               <input id="background" type="file" accept="image/png, image/jpeg">
             </div>
@@ -208,6 +252,14 @@
               <label for="plateaccent">背景主题色</label>
               <input id="plateaccent" type="color" value="#2f80d2">
             </div>
+            <div class="form-group" data-template="alternate">
+              <label for="bordergrad1">面板边框渐变色 1</label>
+              <input id="bordergrad1" type="color" value="#000000">
+            </div>
+            <div class="form-group" data-template="alternate">
+              <label for="bordergrad2">面板边框渐变色 2</label>
+              <input id="bordergrad2" type="color" value="#000000">
+            </div>
 
             <div class="form-section" data-template="card">卡片</div>
             <div class="form-group" data-template="card">
@@ -243,7 +295,7 @@
               <input type="radio" id="opt_crown_yes" name="opt_crown" value="true" style="display:none;">
               <input type="radio" id="opt_crown_no" name="opt_crown" value="false" checked style="display:none;">
             </div>
-            <div class="form-group" data-template="card poster plate">
+            <div class="form-group" data-template="card poster plate levellist alternate">
               <label>显示皇冠</label>
               <div class="toggle-group">
                 <div class="toggle-switch" id="cardcrownToggle" onclick="toggleCheckbox(this, 'cardcrown')"></div>
@@ -251,7 +303,7 @@
               </div>
               <input id="cardcrown" type="checkbox" style="display:none;">
             </div>
-            <div class="form-group" data-template="card poster plate">
+            <div class="form-group" data-template="card poster plate levellist alternate">
               <label for="cardcrowncount">皇冠数量</label>
               <input id="cardcrowncount" type="number" min="1" max="3" step="1" value="3">
             </div>
@@ -272,7 +324,7 @@
                 <output>100%</output>
               </div>
             </div>
-            <div class="form-group" data-template="card poster plate">
+            <div class="form-group" data-template="card poster plate levellist alternate">
               <label for="cardtitlecolor">关卡名称颜色</label>
               <input id="cardtitlecolor" type="color" value="#ffffff">
             </div>
@@ -282,6 +334,26 @@
                 <input id="cardtitlesize" type="range" min="30" max="250" step="1" value="100" class="slider" oninput="syncCardOutputs()">
                 <output class="output-neutral" id="cardtitlesizeValue">100%</output>
               </div>
+            </div>
+
+            <div class="form-section" data-template="alternate">关卡编号</div>
+            <div class="form-group" data-template="alternate">
+              <label for="levelno">关卡编号</label>
+              <input id="levelno" type="text" value="1">
+            </div>
+
+            <div class="form-section" data-template="levellist">关卡计数</div>
+            <div class="form-group" data-template="levellist">
+              <label for="listlevelnow">当前关卡</label>
+              <input id="listlevelnow" type="text" value="10">
+            </div>
+            <div class="form-group" data-template="levellist">
+              <label for="listleveltotal">关卡总数</label>
+              <input id="listleveltotal" type="text" value="10">
+            </div>
+            <div class="form-group" data-template="levellist">
+              <label for="countcolor">关卡计数颜色</label>
+              <input id="countcolor" type="color" value="#67c7e5">
             </div>
 
             <div class="form-section" data-template="card poster">作者名称</div>
@@ -310,16 +382,20 @@
               <label for="levelgemscolor">钻石数量颜色</label>
               <input id="levelgemscolor" type="color" value="#75cfdc">
             </div>
-            <div class="form-group" data-template="card poster plate">
+            <div class="form-group" data-template="card poster plate levellist alternate">
               <label for="cardgems">钻石数量</label>
               <input id="cardgems" type="number" min="0" max="999" step="1" value="20">
             </div>
-            <div class="form-group" data-template="card poster plate">
+            <div class="form-group" data-template="card poster plate levellist alternate">
               <label for="cardgemscolor">钻石图标颜色</label>
               <input id="cardgemscolor" type="color" value="#ffffff">
             </div>
+            <div class="form-group" data-template="levellist alternate">
+              <label for="cardgemsmax">钻石上限</label>
+              <input id="cardgemsmax" type="number" min="0" max="999" step="1" value="20">
+            </div>
 
-            <div class="form-section" data-template="classic">百分比</div>
+            <div class="form-section" data-template="classic levellist alternate">百分比</div>
             <div class="form-group" data-template="classic">
               <label for="levelpercentcolor">百分比颜色</label>
               <input id="levelpercentcolor" type="color" value="#f8b74f">
@@ -335,18 +411,34 @@
                 <output class="output-neutral">100</output>
               </div>
             </div>
+            <div class="form-group" data-template="levellist alternate">
+              <label for="percentv">百分比</label>
+              <input id="percentv" type="number" min="0" max="100" step="1" value="100">
+            </div>
+            <div class="form-group" data-template="levellist alternate">
+              <label for="percentcolor">百分比颜色</label>
+              <input id="percentcolor" type="color" value="#7f41d7">
+            </div>
 
-            <div class="form-section" data-template="card poster plate">星级</div>
-            <div class="form-group" data-template="card poster plate">
+            <div class="form-section" data-template="card poster plate levellist alternate">星级</div>
+            <div class="form-group" data-template="card poster plate levellist alternate">
               <label for="cardstars">星级数量</label>
               <div class="range-row">
                 <input id="cardstars" type="range" min="1" max="10" step="1" value="3" class="slider" oninput="syncCardOutputs()">
                 <output class="output-neutral" id="cardstarsValue">3 星</output>
               </div>
             </div>
-            <div class="form-group" data-template="card poster plate">
+            <div class="form-group" data-template="card poster plate levellist alternate">
               <label for="cardstarscolor">星级图标颜色</label>
               <input id="cardstarscolor" type="color" value="#ffffff">
+            </div>
+            <div class="form-group" data-template="alternate">
+              <label for="stargrad1">星条渐变色 1</label>
+              <input id="stargrad1" type="color" value="#000000">
+            </div>
+            <div class="form-group" data-template="alternate">
+              <label for="stargrad2">星条渐变色 2</label>
+              <input id="stargrad2" type="color" value="#000000">
             </div>
 
             <div class="form-section" data-template="card">标签文字</div>
@@ -362,8 +454,8 @@
               </div>
             </div>
 
-            <div class="form-section" data-template="card poster plate">钻石数值文字</div>
-            <div class="form-group" data-template="card poster plate">
+            <div class="form-section" data-template="card poster plate levellist alternate">钻石数值文字</div>
+            <div class="form-group" data-template="card poster plate levellist alternate">
               <label for="cardvaluecolor">钻石数值文字颜色</label>
               <input id="cardvaluecolor" type="color" value="#ffffff">
             </div>
@@ -466,8 +558,9 @@
 
   <script src="../font-picker.js?v=20261224a"></script>
   <script src="card-assets.js"></script>
+  <script src="rsgd-assets.js"></script>
   <script src="global.js"></script>
-  <script src="index.js?v=20261224f"></script>
+  <script src="index.js?v=20261228a"></script>
   <script>
     function toggleCrown(element) {
         element.classList.toggle('active');

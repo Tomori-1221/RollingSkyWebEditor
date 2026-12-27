@@ -4,14 +4,31 @@ function main() {
   var template = "classic";
   var templateFontSeq = 0;
   var cardAssets = window.RSCardAssets || {};
-  var TEMPLATE_DEFAULT_NAME = { classic: "Level Name", card: "Massif", poster: "Massif", plate: "Massif" };
+  var rsgdAssets = window.RSGDAssets || {};
+  var TEMPLATE_DEFAULT_NAME = {
+    classic: "Level Name",
+    card: "Massif",
+    poster: "Massif",
+    plate: "Massif",
+    levellist: "Massif",
+    alternate: "Massif",
+  };
   var COLOR_INPUTS = [
     ["cardtitlecolor", "title", "#1c63b5"],
     ["cardauthorcolor", "author", "#2a78c4"],
     ["cardvaluecolor", "value", "#1c63b5"],
     ["cardgemscolor", "gems", "#2f80d2"],
     ["cardstarscolor", "star", "#2f80d2"],
+    ["percentcolor", "percent", "#7f41d7"],
+    ["countcolor", "count", "#67c7e5"],
+    ["bordergrad1", "border1", "#000000"],
+    ["bordergrad2", "border2", "#000000"],
+    ["stargrad1", "star1", "#000000"],
+    ["stargrad2", "star2", "#000000"],
   ];
+  var COLOR_KEYS = COLOR_INPUTS.map(function (c) {
+    return c[1];
+  });
   var ACCENT_INPUTS = { poster: ["posteraccent", "#5b4bff"], plate: ["plateaccent", "#2f80d2"] };
   function rgba(hex, a) {
     var h = String(hex || "").replace("#", "");
@@ -21,7 +38,9 @@ function main() {
     return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
   }
   function makeColors(v) {
-    return { title: v[0], author: v[1], value: v[2], gems: v[3], star: v[4] };
+    var o = {};
+    for (var i = 0; i < COLOR_KEYS.length; i++) o[COLOR_KEYS[i]] = (v && v[i]) || COLOR_INPUTS[i][2];
+    return o;
   }
   function makeJointItems() {
     var arr = [];
@@ -54,7 +73,30 @@ function main() {
       colors: makeColors(["#1c63b5", "#2a78c4", "#1c63b5", "#2f80d2", "#2f80d2"]),
       joint: { on: false, count: 3, items: makeJointItems() },
     },
+    levellist: {
+      cover: "",
+      bg: "",
+      fontKey: "sen",
+      radius: 0,
+      colors: makeColors(["#ffffff", "#ffffff", "#b5e7f8", "#ffffff", "#2f80d2", "#7f41d7", "#67c7e5"]),
+    },
+    alternate: {
+      cover: "",
+      bg: "",
+      frame: "",
+      fontKey: "sen",
+      radius: 0,
+      colors: makeColors(["#000000", "#000000", "#ffffff", "#000000", "#ffffff", "#000000", "#67c7e5", "#000000", "#000000", "#000000", "#000000"]),
+    },
   };
+  var rsgdImages = {};
+  ["levellistbg", "world1", "star", "crownOk", "crownUn", "diamond", "massif", "gameplay", "colevel"].forEach(function (k) {
+    var im = new Image();
+    im.src = rsgdAssets[k] || "";
+    rsgdImages[k] = im;
+  });
+  var frameImg = new Image();
+  frameImg.src = rsgdAssets.gameplay || "";
   
   var cardBadge = "";
    
@@ -256,10 +298,29 @@ function main() {
   }
 
   
+  function isWhiteImage(img) {
+    if (img.__rsWhite !== undefined) return img.__rsWhite;
+    var cv = document.createElement("canvas");
+    cv.width = 24;
+    cv.height = 24;
+    var cx = cv.getContext("2d");
+    cx.drawImage(img, 0, 0, 24, 24);
+    var d = cx.getImageData(0, 0, 24, 24).data;
+    var ok = !0;
+    for (var i = 0; i < d.length; i += 4) {
+      if (d[i + 3] > 110 && (d[i] < 232 || d[i + 1] < 232 || d[i + 2] < 232)) {
+        ok = !1;
+        break;
+      }
+    }
+    img.__rsWhite = ok;
+    return ok;
+  }
+
   function tintedImage(img, color) {
     if (!isImgReady(img)) return null;
     var c = String(color || "#ffffff").toLowerCase();
-    if (c === "#ffffff" || c === "#fff" || c === "white") return img;
+    if ((c === "#ffffff" || c === "#fff" || c === "white") && isWhiteImage(img)) return img;
     var cache = img.__rsTint || (img.__rsTint = {});
     if (cache[c]) return cache[c];
     var cv = document.createElement("canvas");
@@ -1536,10 +1597,14 @@ function main() {
       var cardBg = currentBgSrc(tpl);
       if (cardImages.background.src !== cardBg) cardImages.background.src = cardBg;
     }
+    if (tpl === "alternate") {
+      var fsrc = templateState.alternate.frame || rsgdAssets.gameplay || "";
+      if (frameImg.src !== fsrc) frameImg.src = fsrc;
+    }
   }
 
   function selectTemplateFont(tpl) {
-    var key = templateState[tpl].fontKey || (tpl === "classic" ? "allo" : "outfit");
+    var key = templateState[tpl].fontKey || (tpl === "classic" ? "allo" : tpl === "levellist" || tpl === "alternate" ? "sen" : "outfit");
     if (!window.RSFonts || !fontPicker) {
       fontKey = key;
       return;
@@ -1560,7 +1625,10 @@ function main() {
     opts = opts || {};
     var prev = template;
     saveColorState(prev);
-    template = tpl === "card" || tpl === "poster" || tpl === "plate" ? tpl : "classic";
+    template =
+      tpl === "card" || tpl === "poster" || tpl === "plate" || tpl === "levellist" || tpl === "alternate"
+        ? tpl
+        : "classic";
     var groups = document.querySelectorAll("[data-template]");
     for (var i = 0; i < groups.length; i++) {
       var want = groups[i].getAttribute("data-template");
@@ -1636,6 +1704,461 @@ function main() {
   }
 
    
+  function colorVal(id, fb) {
+    var el = document.getElementById(id);
+    return (el && el.value) || fb || "#ffffff";
+  }
+
+  function renderLevelList() {
+    var Wd = 1024,
+      Hd = ratioH();
+    if (b.width !== Wd || b.height !== Hd) {
+      b.width = Wd;
+      b.height = Hd;
+    }
+    var g = b.getContext("2d");
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = "source-over";
+    g.filter = "none";
+    g.shadowBlur = 0;
+    g.shadowOffsetX = 0;
+    g.shadowOffsetY = 0;
+    g.shadowColor = "rgba(0,0,0,0)";
+    g.imageSmoothingEnabled = !0;
+    g.imageSmoothingQuality = "high";
+    g.textBaseline = "alphabetic";
+    g.lineJoin = "miter";
+
+    g.fillStyle = "#000000";
+    g.fillRect(0, 0, Wd, Hd);
+    var fullH = Hd;
+    Hd = (Wd * 9) / 16;
+    g.translate(0, (fullH - Hd) / 2);
+
+    var bgImg = getRectImg(rsgdImages, "levellistbg");
+    if (bgImg) g.drawImage(bgImg, Wd * 0.19275, Hd * 0.0625, Wd * 0.6117, Hd * 0.873611);
+
+    var coverH = Hd * 0.873611;
+    var coverW = ((Hd * 513) / 800) * 0.873611;
+    var coverX = Wd * 0.19275;
+    var coverY = Hd * 0.0625;
+    if (isImgReady(p)) drawCoverFit(g, p, coverX, coverY, coverW, coverH);
+    else {
+      g.fillStyle = "#161b26";
+      g.fillRect(coverX, coverY, coverW, coverH);
+    }
+
+    var titleText = (document.getElementById("levelname").value || "").trim() || TEMPLATE_DEFAULT_NAME.levellist;
+    var titleSize = (Hd * 0.9) / Math.max(12, titleText.length);
+    var maxTitleW = Wd * 0.29;
+    g.textAlign = "center";
+    g.font = fontSpec(titleSize, 700);
+    var tw = g.measureText(titleText).width;
+    if (tw > maxTitleW) titleSize *= maxTitleW / tw;
+    g.font = fontSpec(titleSize, 700);
+    g.fillStyle = colorVal("cardtitlecolor", "#ffffff");
+    g.fillText(titleText, Wd * 0.655, Hd * 0.18);
+
+    var stars = clamp(Math.round(numVal("cardstars", 3)), 1, 10);
+    var starImg = tintedImage(getRectImg(rsgdImages, "star"), colorVal("cardstarscolor", "#2f80d2"));
+    if (starImg) {
+      var starSize = Wd * 0.031;
+      var starPitch = Wd * 0.033;
+      var starStart = Wd * 0.562;
+      var starAvail = Wd * 0.198;
+      if (stars > 1 && (stars - 1) * starPitch + starSize > starAvail) {
+        starPitch = Math.max(starSize * 0.62, (starAvail - starSize) / (stars - 1));
+      }
+      for (var j = 0; j < stars; j++) {
+        g.drawImage(starImg, starStart + j * starPitch, Hd * 0.328, starSize, starSize);
+      }
+    }
+
+    var showCrown = document.getElementById("cardcrown").checked;
+    var crowns = clamp(Math.round(numVal("cardcrowncount", 3)), 1, 3);
+    if (showCrown) {
+      var okImg = getRectImg(rsgdImages, "crownOk");
+      var unImg = getRectImg(rsgdImages, "crownUn");
+      var cSize = Wd * 0.061;
+      var cxs = [0.55, 0.62, 0.69];
+      for (var ci = 0; ci < 3; ci++) {
+        var cimg = ci < crowns ? okImg : unImg;
+        if (cimg) g.drawImage(cimg, Wd * cxs[ci], Hd * 0.433, cSize, cSize);
+      }
+    }
+
+    var gems = clamp(Math.round(numVal("cardgems", 20)), 0, 999);
+    var gemsMax = clamp(Math.round(numVal("cardgemsmax", 20)), 0, 999);
+    var gemImg = tintedImage(getRectImg(rsgdImages, "diamond"), colorVal("cardgemscolor", "#ffffff"));
+    if (gemImg) g.drawImage(gemImg, Wd * 0.564, showCrown ? Hd * 0.557 : Hd * 0.521, Wd * 0.05, Wd * 0.05);
+
+    var diaColor = colorVal("cardvaluecolor", "#ffffff");
+    g.textAlign = "left";
+    g.font = fontSpec(Hd * 0.076, 700);
+    g.fillStyle = diaColor;
+    g.fillText(gems + "/" + gemsMax, Wd * 0.621, showCrown ? Hd * 0.629 : Hd * 0.592);
+
+    var pct = clamp(Math.round(numVal("percentv", 100)), 0, 100);
+    g.textAlign = "center";
+    g.font = fontSpec(Hd * 0.115, 700);
+    g.fillStyle = colorVal("percentcolor", "#7f41d7");
+    g.fillText(pct + "%", Wd * 0.658, showCrown ? Hd * 0.751 : Hd * 0.714);
+
+    var lvlNow = (document.getElementById("listlevelnow").value || "").trim() || "0";
+    var lvlTotal = (document.getElementById("listleveltotal").value || "").trim() || "0";
+    g.textAlign = "right";
+    g.font = fontSpec(Hd * 0.06, 700);
+    g.fillStyle = colorVal("countcolor", "#67c7e5");
+    g.fillText(lvlNow + "/" + lvlTotal, Wd * 0.796, Hd * 0.913);
+
+    g.restore();
+  }
+
+  function renderAlternate() {
+    var Wd = 1024,
+      Hd = ratioH();
+    if (b.width !== Wd || b.height !== Hd) {
+      b.width = Wd;
+      b.height = Hd;
+    }
+    var g = b.getContext("2d");
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = "source-over";
+    g.filter = "none";
+    g.shadowBlur = 0;
+    g.shadowOffsetX = 0;
+    g.shadowOffsetY = 0;
+    g.shadowColor = "rgba(0,0,0,0)";
+    g.imageSmoothingEnabled = !0;
+    g.imageSmoothingQuality = "high";
+    g.textBaseline = "middle";
+    g.lineJoin = "miter";
+
+    var border1 = colorVal("bordergrad1", "#000000");
+    var border2 = colorVal("bordergrad2", "#000000");
+    var titleColor = colorVal("cardtitlecolor", "#000000");
+    var pctColor = colorVal("percentcolor", "#000000");
+    var gemColor = colorVal("cardgemscolor", "#000000");
+    var starColor = colorVal("cardstarscolor", "#ffffff");
+    var borderGrad = g.createLinearGradient(0, 0, 0, Hd);
+    borderGrad.addColorStop(0, border1);
+    borderGrad.addColorStop(1, border2);
+    var borderW = Wd * 0.006;
+    var Hv = Math.min(Hd, (Wd * 9) / 16);
+
+    g.fillStyle = "#0c0f14";
+    g.fillRect(0, 0, Wd, Hd);
+
+    var bg = cardImages.background;
+    if (isImgReady(bg)) {
+      var ir = bg.naturalWidth / bg.naturalHeight;
+      var cr = Wd / Hd;
+      var dw, dh;
+      if (ir > cr) {
+        dh = Hd;
+        dw = Hd * ir;
+      } else {
+        dw = Wd;
+        dh = Wd / ir;
+      }
+      g.save();
+      g.filter = "blur(1px)";
+      g.drawImage(bg, (Wd - dw) / 5, (Hd - dh) / 5, dw, dh);
+      g.restore();
+      g.fillStyle = "rgba(0,0,0,0.45)";
+      g.fillRect(0, 0, Wd, Hd);
+    }
+
+    g.save();
+    g.beginPath();
+    g.moveTo(Wd * 0.745, 0);
+    g.lineTo(Wd, 0);
+    g.lineTo(Wd, Hd);
+    g.lineTo(Wd * 0.66, Hd);
+    g.closePath();
+    g.clip();
+    if (isImgReady(p)) drawCoverFit(g, p, Wd - Wd * 0.39 * 0.92, 0, Wd * 0.39, Hd);
+    g.restore();
+
+    g.beginPath();
+    g.moveTo(Wd * 0.745, 0);
+    g.lineTo(Wd * 0.752, 0);
+    g.lineTo(Wd * 0.662, Hd);
+    g.lineTo(Wd * 0.655, Hd);
+    g.closePath();
+    g.fillStyle = borderGrad;
+    g.fill();
+
+    function drawPanelBg(x0, y0, x1, y1, x2, y2, x3, y3, px, py, pw, ph, fromTop) {
+      g.save();
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.lineTo(x1, y1);
+      g.lineTo(x2, y2);
+      g.lineTo(x3, y3);
+      g.closePath();
+      g.save();
+      g.clip();
+      if (isImgReady(bg)) {
+        var zoom = 4.5;
+        var ch = (bg.naturalHeight * 0.5) / zoom;
+        var cw = ch * (pw / ph);
+        if (cw > bg.naturalWidth) {
+          cw = bg.naturalWidth;
+          ch = cw / (pw / ph);
+        }
+        var cx = (bg.naturalWidth - cw) / 2;
+        var cy = fromTop ? bg.naturalHeight * 0.05 : bg.naturalHeight - ch;
+        g.drawImage(bg, cx, cy, cw, ch, px, py, pw, ph);
+      } else {
+        g.fillStyle = "#1c222b";
+        g.fillRect(px, py, pw, ph);
+      }
+      g.fillStyle = "rgba(0,0,0,0.45)";
+      g.fillRect(px, py, pw, ph);
+      g.restore();
+      g.lineWidth = borderW;
+      g.strokeStyle = borderGrad;
+      g.stroke();
+      g.restore();
+    }
+
+    var lp = [Wd * 0.05, Hd * 0.06, Wd * 0.36, Hd * 0.06, Wd * 0.34, Hd * 0.325, Wd * 0.05, Hd * 0.325];
+    drawPanelBg(lp[0], lp[1], lp[2], lp[3], lp[4], lp[5], lp[6], lp[7], lp[0], lp[1], lp[2] - lp[0], lp[5] - lp[1], !0);
+
+    var rp = [Wd * 0.39, Hd * 0.06, Wd * 0.685, Hd * 0.06, Wd * 0.665, Hd * 0.325, Wd * 0.37, Hd * 0.325];
+    drawPanelBg(rp[0], rp[1], rp[2], rp[3], rp[4], rp[5], rp[6], rp[7], rp[6], rp[1], rp[2] - rp[6], rp[5] - rp[1], false);
+
+    var titleText = (document.getElementById("levelname").value || "").trim() || TEMPLATE_DEFAULT_NAME.alternate;
+    var showCrown = document.getElementById("cardcrown").checked;
+    var crowns = clamp(Math.round(numVal("cardcrowncount", 3)), 1, 3);
+    var nameLen = Array.from(titleText).length;
+    var titleSize = Hv * 0.085;
+    var maxW = Wd * 0.3;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = fontSpec(titleSize, 700);
+    var lines = [titleText];
+    if (g.measureText(titleText).width > maxW) {
+      var words = titleText.split(" ");
+      if (words.length > 1) {
+        var b1 = "",
+          b2 = "",
+          bd = Infinity;
+        for (var wi = 1; wi < words.length; wi++) {
+          var l1 = words.slice(0, wi).join(" "),
+            l2 = words.slice(wi).join(" ");
+          var w1 = g.measureText(l1).width,
+            w2 = g.measureText(l2).width;
+          var mw = Math.max(w1, w2);
+          if (mw < bd) {
+            bd = mw;
+            b1 = l1;
+            b2 = l2;
+          }
+        }
+        if (b1) lines = [b1, b2];
+      }
+    }
+    var minSize = Hv * 0.04;
+    var titleY = showCrown ? (lines.length > 1 ? Hd * 0.125 : Hd * 0.135) : Hd * 0.195;
+    var topLimit = Hd * 0.075;
+    while (titleSize > minSize) {
+      g.font = fontSpec(titleSize, 700);
+      var wA = g.measureText(lines[0]).width;
+      var wB = lines.length > 1 ? g.measureText(lines[1]).width : 0;
+      var fitsW = wA <= maxW && wB <= maxW;
+      var fitsH = lines.length < 2 || titleY - titleSize * 0.45 - titleSize * 0.37 >= topLimit;
+      if (fitsW && fitsH) break;
+      titleSize -= Hv * 0.003;
+    }
+    if (titleSize < minSize) titleSize = minSize;
+    g.font = fontSpec(titleSize, 700);
+    var lineH = titleSize * 0.9;
+    g.save();
+    g.shadowColor = titleColor;
+    g.shadowBlur = Hv * 0.035;
+    g.fillStyle = titleColor;
+    if (lines.length === 1) g.fillText(lines[0], Wd * 0.205, titleY, maxW);
+    else {
+      g.fillText(lines[0], Wd * 0.205, titleY - lineH / 2, maxW);
+      g.fillText(lines[1], Wd * 0.205, titleY + lineH / 2, maxW);
+    }
+    g.restore();
+
+    if (showCrown) {
+      var okImg = getRectImg(rsgdImages, "crownOk");
+      var unImg = getRectImg(rsgdImages, "crownUn");
+      var cSize = Hv * 0.095;
+      var cxs = [0.12, 0.177, 0.235];
+      for (var ci = 0; ci < 3; ci++) {
+        var cimg = ci < crowns ? okImg : unImg;
+        if (cimg) g.drawImage(cimg, Wd * cxs[ci], Hd * 0.195, cSize, cSize);
+      }
+    }
+
+    var pct = clamp(Math.round(numVal("percentv", 100)), 0, 100);
+    g.save();
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = fontSpec(Hv * 0.122, 700);
+    g.globalAlpha = 0.35;
+    g.fillStyle = "#000000";
+    g.fillText(pct + "%", Wd * 0.527 + Wd * 0.004, Hd * 0.14 + Hd * 0.006);
+    g.globalAlpha = 1;
+    g.fillStyle = pctColor;
+    g.fillText(pct + "%", Wd * 0.527, Hd * 0.14);
+    g.restore();
+
+    var gems = clamp(Math.round(numVal("cardgems", 20)), 0, 999);
+    var gemsMax = clamp(Math.round(numVal("cardgemsmax", 20)), 0, 999);
+    var gemImg = tintedImage(getRectImg(rsgdImages, "diamond"), gemColor);
+    if (gemImg) g.drawImage(gemImg, Wd * 0.437, Hd * 0.218, Hv * 0.082, Hv * 0.082);
+    g.fillStyle = colorVal("cardvaluecolor", "#ffffff");
+    g.textAlign = "left";
+    g.textBaseline = "middle";
+    g.font = fontSpec(Hv * 0.095, 700);
+    var curW = g.measureText(String(gems)).width;
+    g.fillText(String(gems), Wd * 0.492, Hd * 0.27);
+    g.font = fontSpec(Hv * 0.06, 700);
+    g.fillText("/" + gemsMax, Wd * 0.494 + curW, Hd * 0.279);
+
+    var mp = [Wd * 0.05, Hd * 0.385, Wd * 0.66, Hd * 0.385, Wd * 0.62, Hd * 0.94, Wd * 0.05, Hd * 0.94];
+    g.save();
+    g.beginPath();
+    g.moveTo(mp[0], mp[1]);
+    g.lineTo(mp[2], mp[3]);
+    g.lineTo(mp[4], mp[5]);
+    g.lineTo(mp[6], mp[7]);
+    g.closePath();
+    g.clip();
+    if (isImgReady(frameImg)) drawCoverFit(g, frameImg, Wd * 0.055, Hd * 0.385, Wd * 0.605, Hd * 0.555);
+    else {
+      g.fillStyle = "#151b24";
+      g.fillRect(mp[0], mp[1], mp[2] - mp[0], mp[5] - mp[1]);
+    }
+    g.restore();
+    g.beginPath();
+    g.moveTo(mp[0], mp[1]);
+    g.lineTo(mp[2], mp[3]);
+    g.lineTo(mp[4], mp[5]);
+    g.lineTo(mp[6], mp[7]);
+    g.closePath();
+    g.lineWidth = borderW;
+    g.strokeStyle = borderGrad;
+    g.stroke();
+
+    var gx = Wd * 0.5565,
+      gy = Hd * 0.39,
+      gw = Wd * 0.1,
+      gh = Hd * 0.5446;
+    g.save();
+    g.beginPath();
+    g.moveTo(gx + gw * 0.38, gy);
+    g.lineTo(gx + gw, gy);
+    g.lineTo(gx + gw * 0.62, gy + gh);
+    g.lineTo(gx, gy + gh);
+    g.closePath();
+    g.clip();
+    var sg = g.createLinearGradient(gx, gy + gh, gx, gy);
+    sg.addColorStop(0, colorVal("stargrad1", "#000000"));
+    sg.addColorStop(1, colorVal("stargrad2", "#000000"));
+    g.globalCompositeOperation = "lighter";
+    g.globalAlpha = 0.65;
+    g.fillStyle = sg;
+    g.fillRect(gx, gy, gw, gh);
+    g.restore();
+
+    var stars = clamp(Math.round(numVal("cardstars", 3)), 1, 10);
+    var starImg = tintedImage(getRectImg(rsgdImages, "star"), starColor);
+    if (starImg) {
+      g.save();
+      g.shadowColor = "rgba(255,255,255,0.9)";
+      g.shadowBlur = Hv * 0.018;
+      var ss = Hv * 0.075;
+      var stepX = Wd * 0.0065;
+      var stepY = Hd * 0.087;
+      if (stars > 1 && Hd * 0.835 - (stars - 1) * stepY < Hd * 0.4) {
+        stepY = (Hd * 0.835 - Hd * 0.4) / (stars - 1);
+      }
+      for (var si = 0; si < stars; si++) {
+        g.drawImage(starImg, Wd * 0.57 + si * stepX, Hd * 0.835 - si * stepY, ss, ss);
+      }
+      g.restore();
+    }
+
+    var lvlX = Wd * 0.075;
+    var lvlY = Hd * 0.92;
+    var coImg = getRectImg(rsgdImages, "colevel");
+    if (coImg && document.getElementById("altcolevel").checked) {
+      var ih = Hv * 0.35;
+      var iw = (ih * coImg.naturalWidth) / coImg.naturalHeight;
+      g.drawImage(coImg, lvlX - Wd * 0.055, lvlY - ih + Hd * 0.085, iw, ih);
+    }
+    var levelNo = (document.getElementById("levelno").value || "").trim();
+    if (document.getElementById("altlevel").checked && levelNo) {
+      var lf = Hv * 0.09;
+      g.save();
+      g.textAlign = "left";
+      g.textBaseline = "bottom";
+      g.font = fontSpec(lf, 700);
+      var lg = g.createLinearGradient(lvlX, lvlY - lf, lvlX, lvlY);
+      lg.addColorStop(0, colorVal("stargrad2", "#000000"));
+      lg.addColorStop(1, colorVal("stargrad1", "#000000"));
+      g.lineWidth = Hv * 0.018;
+      g.lineJoin = "round";
+      g.lineCap = "round";
+      g.strokeStyle = lg;
+      g.strokeText("Lv." + levelNo, lvlX, lvlY);
+      g.fillStyle = "#ffffff";
+      g.fillText("Lv." + levelNo, lvlX, lvlY);
+      g.restore();
+    }
+
+    if (document.getElementById("altnew").checked) {
+      var nx0 = Wd * 0.045,
+        nx1 = Wd * 0.185,
+        nx2 = Wd * 0.175,
+        ny0 = Hd * 0.375,
+        ny1 = Hd * 0.48;
+      g.beginPath();
+      g.moveTo(nx0, ny0);
+      g.lineTo(nx1, ny0);
+      g.lineTo(nx2, ny1);
+      g.lineTo(nx0, ny1);
+      g.closePath();
+      g.fillStyle = "#ffffff";
+      g.fill();
+      var ix0 = Wd * 0.052,
+        ix1 = Wd * 0.178,
+        ix2 = Wd * 0.169,
+        iy0 = Hd * 0.385,
+        iy1 = Hd * 0.47;
+      g.beginPath();
+      g.moveTo(ix0, iy0);
+      g.lineTo(ix1, iy0);
+      g.lineTo(ix2, iy1);
+      g.lineTo(ix0, iy1);
+      g.closePath();
+      g.fillStyle = "rgba(16,36,58,0.82)";
+      g.fill();
+      g.lineWidth = Wd * 0.003;
+      g.strokeStyle = "#7fa6c4";
+      g.stroke();
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillStyle = "#ffffff";
+      g.font = fontSpec(Hv * 0.075, 700);
+      g.fillText("NEW", Wd * 0.112, (iy0 + iy1) / 2);
+    }
+
+    g.restore();
+  }
+
   var renderPending = !1;
   function e() {
     if (renderPending) return;
@@ -1646,6 +2169,14 @@ function main() {
     });
   }
   function renderNow() {
+    if (template === "alternate") {
+      renderAlternate();
+      return;
+    }
+    if (template === "levellist") {
+      renderLevelList();
+      return;
+    }
     if (template === "plate") {
       renderPlate();
       return;
@@ -1881,6 +2412,7 @@ function main() {
           (t.innerHTML = e[A].value);
   }
   function a() {
+    saveColorState(template);
     var e = "world1";
     try {
       e = document
@@ -2019,29 +2551,11 @@ function main() {
       "{:}" +
       projectImagePart(templateState.plate.joint.items[4].src) +
       "{:}" +
-      [
-        templateState.plate.colors.title,
-        templateState.plate.colors.author,
-        templateState.plate.colors.value,
-        templateState.plate.colors.gems,
-        templateState.plate.colors.star,
-      ].join(",") +
+      COLOR_KEYS.map(function (k) { return templateState.plate.colors[k] || "#000000"; }).join(",") +
       "{:}" +
-      [
-        templateState.card.colors.title,
-        templateState.card.colors.author,
-        templateState.card.colors.value,
-        templateState.card.colors.gems,
-        templateState.card.colors.star,
-      ].join(",") +
+      COLOR_KEYS.map(function (k) { return templateState.card.colors[k] || "#000000"; }).join(",") +
       "{:}" +
-      [
-        templateState.poster.colors.title,
-        templateState.poster.colors.author,
-        templateState.poster.colors.value,
-        templateState.poster.colors.gems,
-        templateState.poster.colors.star,
-      ].join(",") +
+      COLOR_KEYS.map(function (k) { return templateState.poster.colors[k] || "#000000"; }).join(",") +
       "{:}" +
       projectImagePart(templateState.plate.cover) +
       "{:}" +
@@ -2057,7 +2571,35 @@ function main() {
       "{:}" +
       (document.getElementById("platebrightness") ? document.getElementById("platebrightness").value : "100") +
       "{:}" +
-      (document.getElementById("plateglassstrength") ? document.getElementById("plateglassstrength").value : "100");
+      (document.getElementById("plateglassstrength") ? document.getElementById("plateglassstrength").value : "100") +
+      "{:}" +
+      projectImagePart(templateState.levellist.cover) +
+      "{:}" +
+      COLOR_KEYS.map(function (k) { return templateState.levellist.colors[k] || "#000000"; }).join(",") +
+      "{:}" +
+      projectImagePart(templateState.alternate.cover) +
+      "{:}" +
+      projectImagePart(templateState.alternate.bg) +
+      "{:}" +
+      projectImagePart(templateState.alternate.frame) +
+      "{:}" +
+      COLOR_KEYS.map(function (k) { return templateState.alternate.colors[k] || "#000000"; }).join(",") +
+      "{:}" +
+      (document.getElementById("altnew").checked ? "1" : "0") +
+      "{:}" +
+      (document.getElementById("altcolevel").checked ? "1" : "0") +
+      "{:}" +
+      (document.getElementById("altlevel").checked ? "1" : "0") +
+      "{:}" +
+      document.getElementById("listlevelnow").value +
+      "{:}" +
+      document.getElementById("listleveltotal").value +
+      "{:}" +
+      document.getElementById("levelno").value +
+      "{:}" +
+      document.getElementById("cardgemsmax").value +
+      "{:}" +
+      document.getElementById("percentv").value;
     g("thumbnailProject-" + e + ".rsthumbnail", encodeBase64Utf8(A));
   }
   function g(e, A) {
@@ -2096,7 +2638,10 @@ function main() {
               e(document.getElementById("flipcanvas"), L[14]),
               (document.getElementById("levelnamesize").value = L[15]),
               (document.getElementById("padHoriz").value = L[16]);
-            var savedTemplate = L[20] === "card" || L[20] === "poster" || L[20] === "plate" ? L[20] : "classic";
+            var savedTemplate =
+              L[20] === "card" || L[20] === "poster" || L[20] === "plate" || L[20] === "levellist" || L[20] === "alternate"
+                ? L[20]
+                : "classic";
             if (L.length > 20) {
               document.getElementById("cardauthor").value = L[21] || "";
               document.getElementById("cardcrown").checked = "true" == L[22];
@@ -2218,6 +2763,39 @@ function main() {
               document.getElementById("platebrightness").value = L[68];
             if (document.getElementById("plateglassstrength") && "" !== L[69] && undefined !== L[69])
               document.getElementById("plateglassstrength").value = L[69];
+            if (undefined !== L[70]) templateState.levellist.cover = L[70] ? projectImageSrc(L[70]) : "";
+            if (L[71]) {
+              var lc = String(L[71]).split(",");
+              for (var li = 0; li < COLOR_KEYS.length; li++) {
+                if (/^#[0-9a-f]{6}$/i.test(lc[li] || "")) templateState.levellist.colors[COLOR_KEYS[li]] = lc[li];
+              }
+            }
+            if (undefined !== L[72]) templateState.alternate.cover = L[72] ? projectImageSrc(L[72]) : "";
+            if (undefined !== L[73]) templateState.alternate.bg = L[73] ? projectImageSrc(L[73]) : "";
+            if (undefined !== L[74]) templateState.alternate.frame = L[74] ? projectImageSrc(L[74]) : "";
+            if (L[75]) {
+              var ac = String(L[75]).split(",");
+              for (var ai = 0; ai < COLOR_KEYS.length; ai++) {
+                if (/^#[0-9a-f]{6}$/i.test(ac[ai] || "")) templateState.alternate.colors[COLOR_KEYS[ai]] = ac[ai];
+              }
+            }
+            if (undefined !== L[76]) {
+              document.getElementById("altnew").checked = L[76] !== "0";
+              document.getElementById("altnewToggle").classList.toggle("active", L[76] !== "0");
+            }
+            if (undefined !== L[77]) {
+              document.getElementById("altcolevel").checked = L[77] !== "0";
+              document.getElementById("altcolevelToggle").classList.toggle("active", L[77] !== "0");
+            }
+            if (undefined !== L[78]) {
+              document.getElementById("altlevel").checked = L[78] !== "0";
+              document.getElementById("altlevelToggle").classList.toggle("active", L[78] !== "0");
+            }
+            if (undefined !== L[79]) document.getElementById("listlevelnow").value = L[79];
+            if (undefined !== L[80]) document.getElementById("listleveltotal").value = L[80];
+            if (undefined !== L[81]) document.getElementById("levelno").value = L[81];
+            if (undefined !== L[82] && "" !== L[82]) document.getElementById("cardgemsmax").value = L[82];
+            if (undefined !== L[83] && "" !== L[83]) document.getElementById("percentv").value = L[83];
             applyRatioUI();
             applyTemplate(savedTemplate, { keepName: !0, skipFont: !0 });
             restoreFont(L[17], L[18], L[19]);
@@ -2325,12 +2903,16 @@ function main() {
     card: cardAssets.cover || p.src,
     poster: cardAssets.cover || p.src,
     plate: cardAssets.cover || p.src,
+    levellist: rsgdAssets.world1 || cardAssets.cover || p.src,
+    alternate: rsgdAssets.world1 || cardAssets.cover || p.src,
   };
   var DEFAULT_BG = {
     classic: W.src,
     card: cardAssets.background || "",
     poster: cardAssets.background || "",
     plate: cardAssets.cover || "",
+    levellist: "",
+    alternate: rsgdAssets.massif || "",
   };
   var c = new Image();
   c.src =
@@ -2372,6 +2954,19 @@ function main() {
         l();
       }),
     document
+      .getElementById("gameplay")
+      .addEventListener("change", function () {
+        var file = document.getElementById("gameplay").files[0];
+        if (!file) return;
+        var fr = new FileReader();
+        fr.readAsDataURL(file);
+        fr.addEventListener("load", function () {
+          templateState.alternate.frame = fr.result;
+          frameImg.src = fr.result;
+          e();
+        });
+      }),
+    document
       .getElementById("uploadpreset")
       .addEventListener("change", function () {
         n();
@@ -2390,7 +2985,9 @@ function main() {
       })),
      
      
-    [p, W, E, o, c, bgCardImg, cardImages.background, cardImages.crown, cardImages.diamond, cardImages.star, cardImages.newBadge, cardImages.loveBadge].forEach(function (im) {
+    [p, W, E, o, c, bgCardImg, frameImg, cardImages.background, cardImages.crown, cardImages.diamond, cardImages.star, cardImages.newBadge, cardImages.loveBadge]
+      .concat(Object.keys(rsgdImages).map(function (k) { return rsgdImages[k]; }))
+      .forEach(function (im) {
       var prev = im.onload;
       im.onload = function (ev) {
         if (typeof prev === "function") prev(ev);
@@ -2445,7 +3042,11 @@ function main() {
   window.__syncPlateOutputs = syncPlateOutputs;
   applyBadgeUI();
   applyTemplate(
-    /(?:^|[#&])plate(?:$|[&])/i.test(location.hash)
+    /(?:^|[#&])alternate(?:$|[&])/i.test(location.hash)
+      ? "alternate"
+      : /(?:^|[#&])levellist(?:$|[&])/i.test(location.hash)
+      ? "levellist"
+      : /(?:^|[#&])plate(?:$|[&])/i.test(location.hash)
       ? "plate"
       : /(?:^|[#&])poster(?:$|[&])/i.test(location.hash)
       ? "poster"
