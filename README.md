@@ -45,21 +45,32 @@ python3 -m http.server 8765
 
 ## 设计系统
 
-全站共用一套平面风格的设计语言，定义在 `Programs/flat.css`：
+全站采用 **Google Material Design 3（Material You）** 的设计语言，定义在 `Programs/flat.css`（工具页 + 首页）与 `Programs/Level_Editor/m3.css`（编辑器）：
 
 ```css
---bg / --surface / --surface-alt / --field     /* 四级底色 */
---ink / --ink-2 / --ink-3                      /* 三级文字 */
---line / --line-2                              /* 两级描边 */
---accent / --accent-ink / --accent-soft        /* 强调色及其配套 */
---accent-fill / --accent-fill-hov              /* 实心按钮 */
+/* 颜色角色（seed #0B57D0，深浅两套） */
+--md-primary / --md-on-primary / --md-primary-container / --md-on-primary-container
+--md-secondary / --md-tertiary      /* 以及各自的 container 角色 */
+--md-surface / --md-on-surface / --md-on-surface-variant
+--md-surface-container-lowest … --md-surface-container-highest   /* 5 级容器 */
+--md-outline / --md-outline-variant
+/* 形状 · 海拔 · 动效 */
+--md-shape-xs/sm/md/lg/xl = 4 / 8 / 12 / 16 / 28 px
+--md-elev-1/2/3
+--md-ease = cubic-bezier(.2, 0, 0, 1)
 ```
 
-- **没有窗口拟物**：早期版本照搬了 macOS 窗口（交通灯按钮、毛玻璃、圆角阴影），现在全部改为「页面 + 细边框分区」，阴影只用于浮层。
-- **深浅双主题**：`Programs/theme.js` 读取 `localStorage.theme`，用 `<html data-theme="light">` 表示浅色，默认深色。每个页面放一个 `<button data-theme-toggle>` 即可，脚本会自动注入太阳 / 月亮图标并同步 `aria-label`。编辑器另有一套 `--flat-*` 变量，在 `Programs/Level_Editor/light.css` 里做浅色覆盖。
-- **统一页面骨架**：`.page` + `.page-nav`（返回 / 兄弟工具 / 主题按钮）+ `.page-head`（eyebrow、标题、说明、右侧操作）+ 内容区。工具页不再有独立顶栏。
-- **响应式**：960 / 1100 / 760 px 三个断点，窄屏下导航折行、双栏自动堆叠。
-- **圣诞雪花**：`Programs/snow.js` 在页面底部注入一张 `position: fixed` 的 Canvas 覆盖层（`pointer-events: none`，不拦截任何操作），持续绘制飘落雪片；深色主题用白雪、浅色主题用冷灰蓝，窗口缩放自动适配，系统开启「减少动态效果」（`prefers-reduced-motion`）时自动停用。各页面在 `theme.js` 之后引入该脚本即可生效。
+- **字体**：Roboto（自托管 `Assets/font/Roboto-Variable.woff2`，300–700）为主字体，中文回退 Noto Sans SC / PingFang SC；代码与数据用 `Assets/font/RobotoMono-Variable.woff2`。
+- **颜色体系**：以 `#0B57D0` 为种子色生成 Material 3 色板；`html[data-theme="light"]` 切换整套浅色角色：首次访问跟随系统 `prefers-color-scheme`，手动切换后写入 `localStorage.theme` 并固定下来（未手动选择时会继续跟随系统变化）。`Programs/theme.js` 负责读取偏好、注入 light_mode / dark_mode 图标，并在首页滚动时给顶栏加海拔。
+- **兼容别名**：`--bg / --surface / --surface-alt / --field / --ink / --ink-2 / --ink-3 / --line / --line-2 / --accent* / --radius*` 保留为上面颜色角色的别名，各工具页的私有样式无需改动即可跟随主题。
+- **形状与海拔**：面板 28px 圆角（`surface-container-low`，无描边）、次级卡片 24px、输入框 12px 填充式；按钮、芯片、FAB 全部为全圆角并带状态层。浮层（菜单 / 底部导航 / 工具托盘）使用 elevation 阴影。
+- **顶栏**：首页为 64px 毛玻璃顶栏 + pill 导航 tabs（选中态 `secondary-container`），滚动后加上 `elevation-2` 阴影；工具页为 `.page-nav`（返回胶囊 + 可横向滚动的 text tabs + 圆形主题按钮），窄屏下 tabs 横向滚动。锚点跳转留有 88px 的 `scroll-padding-top`，不会被吸顶栏挡住。
+- **底部导航**：首页在 ≤720px 显示 Material 底部导航栏（首页 / 编辑器 / 查询 / 手册），指示器为 64×32 的状态药丸。
+- **首页卡片**：12 列栅格，按语义着色的 Material 卡片——`.tool--feature`（primary-container，6×2）、`.tool--showcase`（tertiary-container，5×2）、`.tool--strip` / `.tool--medium` / `.tool--portrait` / `.tool--small`；≤1040px 收为 6 列，≤760px 两列，≤560px 单列列表。
+- **图标**：使用 Material Symbols 风格的实心路径，少量内联为 SVG sprite（`#i-home`、`#i-edit`、`#i-search`、`#i-book`、`#i-arrow`），避免加载整套图标字体。
+- **编辑器**：自带样式表（`light.css`、`flat-override.css`、`editor-tools.css`），最后加载 `Programs/Level_Editor/m3.css` 把 `--flat-* / --mainbg / --inputbg / --buttonbg-*` 等变量映射到 Material 3 色板，并把开始页改成 28px 圆角卡片 + 填充式输入框 + 胶囊按钮；工作区托盘、底部面板与调色板继承同一套令牌。
+- **响应式**：1040 / 860 / 760 / 560 / 420 px 断点，双栏自动堆叠。
+- **动效与无障碍**：`Programs/snow.js` 已停用（保留为空 IIFE 以兼容旧引用），装饰性动画让位于 Material 状态层（hover 8% / active 12%）与过渡；统一 3px `:focus-visible` 焦点环、`::selection` 取 primary-container，并在 `prefers-reduced-motion` 下关闭过渡。使用手册目录为 M3 navigation drawer 列表，滚动时自动高亮当前章节。
 
 ---
 
@@ -190,13 +201,14 @@ RollingSkyWebEditor-main/
 ├── lang.js                       # 编辑器多语言兼容层（补齐缺失的 Lang API）
 ├── Assets/
 │   ├── icon/                     # 首页工具卡图标
-│   └── *.png                     # 站点装饰图
+│   ├── font/                     # Roboto / Roboto Mono（自托管，另有历史 Allo/Sen/Urbanist）
+│   └── *.png / *.webp            # 站点装饰图
 ├── Programs/
 │   ├── flat.css                  # 全站设计令牌与通用组件
 │   ├── tileset.css               # Tile 切割规则（0–2840，编辑器与 Tile 查询共用）
 │   ├── theme.js                  # 深浅主题切换
-│   ├── snow.js                   # 全站雪花特效（固定 Canvas 覆盖层）
-│   ├── Level_Editor/             # 01 编辑器（analytics.js 为核心逻辑，editor-tools.js 为撤销 / 矩形 / 直线 / 选区 / 小地图）
+│   ├── snow.js                   # 已停用（保留为兼容用的空脚本）
+│   ├── Level_Editor/             # 01 编辑器（analytics.js 为核心逻辑，editor-tools.js 为撤销 / 矩形 / 直线 / 选区 / 小地图，m3.css 为 Material 3 皮肤）
 │   ├── CMR_Decryptor/            # 02
 │   ├── Level_Colorsets/          # 03
 │   ├── Level_Encryptor/          # 04
@@ -242,11 +254,11 @@ tileset=../tileset/tileset01.png,64,64,0,0
 **加一个工具**
 
 1. 在 `Programs/` 下新建目录与 `index.html`
-2. 引入 `../flat.css` 与 `../theme.js`，套用 `.page` / `.page-nav` / `.page-head` 骨架，放一个 `<button data-theme-toggle>`
-3. 在首页 `index.html` 的 `.tool-grid` 里加一张卡片（图标放 `Assets/icon/`）
+2. 引入 `../flat.css` 与 `../theme.js`，套用 `.page` / `.page-nav` / `.page-head` 骨架，放一个 `<button data-theme-toggle>`；组件用 `.panel` / `.btn.btn-primary` / `.field` / `.tag`
+3. 在首页 `index.html` 的 `.tool-grid` 里加一张卡片（图标放 `Assets/icon/`），按内容量选择 `.tool--feature / --showcase / --medium / --small / --strip`
 4. 在其他工具页的 `.page-nav-links` 里补上入口
 
-**改主题色**：只改 `Programs/flat.css` 里的两段 `:root`（深 / 浅）即可，所有页面与编辑器（`light.css` 里另有 `--flat-*` 映射）会一起生效。
+**改主题色**：修改 `Programs/flat.css` 中 `:root`（深色）与 `html[data-theme="light"]`（浅色）里的 `--md-*` 角色（`--md-primary` 及其 container / on-* 配套），页面与工具会自动跟随；编辑器另在 `Programs/Level_Editor/m3.css` 的 `--m3-*` 和 `--flat-*` 映射里同步。
 
 ---
 

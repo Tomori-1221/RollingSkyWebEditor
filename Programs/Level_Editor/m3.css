@@ -1,0 +1,510 @@
+/* ==========================================================================
+   Rolling Sky Web Editor · Material 3 skin
+   Loaded last so it can re-tune the editor (which ships its own stylesheets)
+   to the same Google Material Design language as the rest of the toolbox.
+   ========================================================================== */
+
+:root {
+    color-scheme: dark;
+
+    /* Material 3 scheme (dark, seed #0B57D0) */
+    --m3-primary: #aac7ff;
+    --m3-on-primary: #0a305f;
+    --m3-primary-container: #284777;
+    --m3-on-primary-container: #d7e3ff;
+    --m3-secondary-container: #3f4759;
+    --m3-on-secondary-container: #dbe2f9;
+    --m3-tertiary: #dec0f1;
+    --m3-tertiary-container: #5b3c73;
+    --m3-surface: #111318;
+    --m3-on-surface: #e2e2e9;
+    --m3-on-surface-variant: #c4c6d0;
+    --m3-surface-container-lowest: #0c0e13;
+    --m3-surface-container-low: #191c20;
+    --m3-surface-container: #1d2024;
+    --m3-surface-container-high: #282a2f;
+    --m3-surface-container-highest: #33353a;
+    --m3-outline: #8e9099;
+    --m3-outline-variant: #3f424b;
+    --m3-elev-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+    --m3-elev-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+    --m3-elev-3: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.3);
+    --m3-ease: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Editor tokens mapped onto the scheme */
+    --mainbg: #111318;
+    --maintxt: #e2e2e9;
+    --alttxt: #aac7ff;
+    --tilebg: #1b1e24;
+    --tilegrid: #343841;
+    --tileblank: #20242b;
+    --header: #1d2024;
+    --toolbarbg: #1d2024;
+    --hropacity: 12%;
+    --inputbg: #282a2f;
+    --input-brd-sty: solid;
+    --input-brd-col: #474a53;
+    --button-brd-sty: solid;
+    --button-brd-col: #474a53;
+    --buttonbg-def: #25282e;
+    --buttonbg-hov: #30343b;
+
+    --flat-bg: #111318;
+    --flat-surface: #1d2024;
+    --flat-surface-alt: #282a2f;
+    --flat-canvas: #16181d;
+    --flat-grid: #343841;
+    --flat-ink: #e2e2e9;
+    --flat-ink-2: #c4c6d0;
+    --flat-ink-3: #9aa0ac;
+    --flat-line: #2c2f36;
+    --flat-line-2: #474a53;
+    --flat-accent: #aac7ff;
+    --flat-accent-fill: #3d67b8;
+    --flat-accent-fill-hov: #4a78cc;
+    --flat-accent-soft: #284777;
+    --flat-radius: 12px;
+    --flat-radius-sm: 8px;
+}
+
+html[data-theme="light"] {
+    color-scheme: light;
+
+    --m3-primary: #415f91;
+    --m3-on-primary: #ffffff;
+    --m3-primary-container: #d6e3ff;
+    --m3-on-primary-container: #284777;
+    --m3-secondary-container: #d9e2f4;
+    --m3-on-secondary-container: #3b4453;
+    --m3-tertiary: #156d75;
+    --m3-tertiary-container: #b7ebf0;
+    --m3-surface: #f9f9ff;
+    --m3-on-surface: #191c20;
+    --m3-on-surface-variant: #43474e;
+    --m3-surface-container-lowest: #ffffff;
+    --m3-surface-container-low: #f4f5fa;
+    --m3-surface-container: #eef0f6;
+    --m3-surface-container-high: #e8eaf0;
+    --m3-surface-container-highest: #dfe2e9;
+    --m3-outline: #74777f;
+    --m3-outline-variant: #c3c6cf;
+
+    --alttxt: #415f91;
+    --tilebg: #eef0f6;
+    --tilegrid: #c3c6cf;
+    --tileblank: #e8eaf0;
+    --header: #eef0f6;
+    --toolbarbg: #eef0f6;
+    --inputbg: #ffffff;
+    --input-brd-col: #c3c6cf;
+    --button-brd-col: #c3c6cf;
+    --buttonbg-def: #eef0f6;
+    --buttonbg-hov: #e1e4eb;
+
+    --flat-bg: #f9f9ff;
+    --flat-surface: #eef0f6;
+    --flat-surface-alt: #e8eaf0;
+    --flat-canvas: #ffffff;
+    --flat-grid: #c3c6cf;
+    --flat-ink: #191c20;
+    --flat-ink-2: #43474e;
+    --flat-ink-3: #5d6169;
+    --flat-line: #d6d9e0;
+    --flat-line-2: #c3c6cf;
+    --flat-accent: #415f91;
+    --flat-accent-fill: #0b57d0;
+    --flat-accent-fill-hov: #1b66dd;
+    --flat-accent-soft: #d6e3ff;
+}
+
+html,
+body {
+    background-color: var(--m3-surface) !important;
+    color: var(--m3-on-surface) !important;
+    font-family: "Roboto", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+        "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif !important;
+}
+
+/* ---------- Top bar & menus ---------- */
+
+.header {
+    background: var(--m3-surface-container) !important;
+    border-bottom: 1px solid var(--m3-outline-variant) !important;
+}
+
+.menu {
+    border-radius: 8px;
+    color: var(--m3-on-surface) !important;
+    padding: 8px 14px !important;
+    transition: background-color 0.15s var(--m3-ease);
+}
+
+.menu:hover {
+    background: color-mix(in srgb, var(--m3-on-surface) 8%, transparent) !important;
+}
+
+.menu > span,
+.menu a {
+    color: var(--m3-on-surface) !important;
+    font-weight: 500;
+}
+
+.menu select {
+    background: var(--m3-surface-container-highest) !important;
+    color: var(--m3-on-surface) !important;
+    border: 1px solid transparent !important;
+    border-radius: 8px !important;
+    padding: 3px 8px !important;
+}
+
+.contents {
+    background: var(--m3-surface-container-high) !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+    box-shadow: var(--m3-elev-3) !important;
+    padding: 6px !important;
+    min-width: 220px !important;
+}
+
+.contents button {
+    border-radius: 10px !important;
+    color: var(--m3-on-surface) !important;
+    padding: 9px 12px !important;
+    font-size: 13px !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.contents button:hover {
+    background: color-mix(in srgb, var(--m3-on-surface) 10%, transparent) !important;
+}
+
+c-keybind {
+    color: var(--m3-on-surface-variant) !important;
+}
+
+/* ---------- Start menu (lobby card) ---------- */
+
+#startmenu {
+    padding: 64px 24px 96px !important;
+}
+
+#startmenu .startmenu-content {
+    box-sizing: border-box !important;
+    max-width: 720px !important;
+    padding: 36px 44px 44px !important;
+    background: var(--m3-surface-container-low) !important;
+    border: 1px solid var(--m3-outline-variant) !important;
+    border-radius: 28px !important;
+    box-shadow: var(--m3-elev-2) !important;
+}
+
+#startmenu .startmenu-nav {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 24px !important;
+}
+
+#startmenu .startmenu-back {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    height: 40px !important;
+    margin: 0 !important;
+    padding: 0 18px 0 12px !important;
+    border-radius: 999px !important;
+    color: var(--m3-primary) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+    transition: background-color 0.15s var(--m3-ease);
+}
+
+#startmenu .startmenu-back:hover {
+    background: color-mix(in srgb, var(--m3-primary) 10%, transparent) !important;
+    color: var(--m3-primary) !important;
+}
+
+#startmenu .startmenu-theme,
+.toolbar-theme {
+    display: inline-grid !important;
+    place-items: center;
+    width: 40px !important;
+    height: 40px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--m3-on-surface-variant) !important;
+    cursor: pointer;
+    transition: background-color 0.15s var(--m3-ease);
+}
+
+#startmenu .startmenu-theme:hover,
+.toolbar-theme:hover {
+    background: color-mix(in srgb, var(--m3-on-surface) 10%, transparent) !important;
+}
+
+#startmenu .startmenu-content h1 {
+    font-size: 34px !important;
+    line-height: 42px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0 !important;
+    margin: 0 0 6px !important;
+    color: var(--m3-on-surface) !important;
+}
+
+#startmenu .startmenu-content h10 {
+    display: block !important;
+    margin: 0 0 4px !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.02em !important;
+    text-transform: none !important;
+    font-style: normal !important;
+    color: var(--m3-primary) !important;
+}
+
+#startmenu .startmenu-divider {
+    height: 1px !important;
+    margin: 28px 0 !important;
+    background: var(--m3-outline-variant) !important;
+    opacity: 0.7;
+}
+
+#startmenu .startmenu-card h2 {
+    font-size: 16px !important;
+    line-height: 24px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0 !important;
+    color: var(--m3-on-surface) !important;
+    margin: 0 0 6px !important;
+}
+
+#startmenu .startmenu-card p,
+#startmenu .startmenu-card p span {
+    font-size: 14px !important;
+    line-height: 22px !important;
+    color: var(--m3-on-surface-variant) !important;
+}
+
+/* Filled text fields */
+#startmenu .startmenu-input {
+    height: 52px !important;
+    max-width: 100% !important;
+    margin: 16px 0 0 !important;
+    padding: 0 16px !important;
+    background: var(--m3-surface-container-highest) !important;
+    border: 1px solid transparent !important;
+    border-bottom: 1px solid var(--m3-outline) !important;
+    border-radius: 12px 12px 4px 4px !important;
+    color: var(--m3-on-surface) !important;
+    font-size: 15px !important;
+    transition: border-color 0.15s var(--m3-ease), box-shadow 0.15s var(--m3-ease);
+}
+
+#startmenu .startmenu-input:hover {
+    border-bottom-color: var(--m3-on-surface) !important;
+}
+
+#startmenu .startmenu-input:focus {
+    outline: none !important;
+    border-bottom: 2px solid var(--m3-primary) !important;
+    padding-bottom: 1px !important;
+}
+
+#startmenu input[type="file"].startmenu-input {
+    max-width: 100% !important;
+    height: 56px !important;
+    padding: 10px 10px 10px 12px !important;
+    display: block !important;
+    line-height: 34px;
+    color: var(--m3-on-surface-variant) !important;
+}
+
+#startmenu input[type="file"]::file-selector-button {
+    height: 36px;
+    margin-right: 14px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--m3-secondary-container);
+    color: var(--m3-on-secondary-container);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* Buttons */
+#startmenu .startmenu-button,
+.exportmenu-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px !important;
+    margin-top: 20px !important;
+    padding: 0 24px !important;
+    border: 1px solid var(--m3-outline) !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--m3-primary) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: background-color 0.15s var(--m3-ease), box-shadow 0.15s var(--m3-ease);
+}
+
+#startmenu .startmenu-button:hover,
+.exportmenu-button:hover {
+    background: color-mix(in srgb, var(--m3-primary) 10%, transparent) !important;
+    border-color: var(--m3-primary) !important;
+    color: var(--m3-primary) !important;
+}
+
+#startmenu .startmenu-button.primary,
+.exportmenu-button.primary {
+    background: var(--m3-primary) !important;
+    border-color: var(--m3-primary) !important;
+    color: var(--m3-on-primary) !important;
+}
+
+#startmenu .startmenu-button.primary:hover,
+.exportmenu-button.primary:hover {
+    background: color-mix(in srgb, var(--m3-on-primary) 8%, var(--m3-primary)) !important;
+    filter: none !important;
+    color: var(--m3-on-primary) !important;
+}
+
+/* ---------- Workspace chrome ---------- */
+
+.checkcontainer {
+    background: var(--m3-surface-container) !important;
+    border-top: 1px solid var(--m3-outline-variant) !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    border-radius: 28px 28px 0 0 !important;
+    color: var(--m3-on-surface-variant) !important;
+}
+
+.checkcontainer label,
+.checkcontainer span {
+    color: var(--m3-on-surface-variant);
+}
+
+.checkcontainer input[type="checkbox"] {
+    border-radius: 4px;
+}
+
+.palpos {
+    border-radius: 999px !important;
+    border: 1px solid var(--m3-outline-variant) !important;
+    background: transparent !important;
+    color: var(--m3-on-surface-variant) !important;
+    height: 30px;
+    padding: 0 12px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.palpos.active,
+.palpos[aria-pressed="true"] {
+    background: var(--m3-secondary-container) !important;
+    border-color: transparent !important;
+    color: var(--m3-on-secondary-container) !important;
+}
+
+#selmenu {
+    background: var(--m3-surface-container-low) !important;
+    border-top: 1px solid var(--m3-outline-variant) !important;
+    border-radius: 28px 28px 0 0 !important;
+}
+
+#selmenuContent .tileGroup .tileGroupTitle {
+    color: var(--m3-on-surface-variant) !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.04em !important;
+}
+
+.sl-tray {
+    background: var(--m3-surface-container-high) !important;
+    border: 1px solid var(--m3-outline-variant) !important;
+    border-radius: 28px !important;
+    box-shadow: var(--m3-elev-2) !important;
+    padding: 8px !important;
+    gap: 4px !important;
+}
+
+.sl-btn {
+    border-radius: 999px !important;
+    color: var(--m3-on-surface-variant) !important;
+}
+
+.sl-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--m3-on-surface) 10%, transparent) !important;
+    color: var(--m3-on-surface) !important;
+}
+
+.sl-btn.on,
+.sl-tray .brushcontainer c-sel.selected {
+    background: var(--m3-secondary-container) !important;
+    color: var(--m3-on-secondary-container) !important;
+    border-radius: 999px !important;
+}
+
+.sl-divider {
+    background: var(--m3-outline-variant) !important;
+}
+
+.sl-label {
+    color: var(--m3-on-surface-variant) !important;
+}
+
+/* Export dialog */
+#exportmenu {
+    background: var(--m3-surface-container-low) !important;
+    border-radius: 28px !important;
+    border: 1px solid var(--m3-outline-variant) !important;
+    box-shadow: var(--m3-elev-3) !important;
+}
+
+#exportmenu h1,
+#exportmenu h2,
+#exportmenu h3 {
+    font-weight: 500;
+    color: var(--m3-on-surface);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+
+::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--m3-on-surface) 26%, transparent) !important;
+    border-radius: 999px !important;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--m3-on-surface) 40%, transparent) !important;
+    background-clip: content-box;
+}
+
+/* Back-link icon (editor does not load flat.css) */
+.mi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+}
+
+.mi svg {
+    display: block;
+}
