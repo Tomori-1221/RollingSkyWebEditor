@@ -2,7 +2,7 @@
   "use strict";
 
   var TARGET_RATE = 22050;
-  var MAX_ANALYZE_SECONDS = 90;
+  var MAX_ANALYZE_SECONDS = 180;
   var FRAME_SIZE = 1024;
   var HOP = 256;
   var FRAME_OFFSET = (FRAME_SIZE / 2) / TARGET_RATE;
@@ -193,23 +193,34 @@
     return spectrum.mag[i] * (1 - f) + spectrum.mag[i + 1] * f;
   }
 
-  function beatOccupancy(odf, frameRate, bpm, ref) {
-    var frames = odf.length;
+  function buildMaxEnvelope(odf, ref, radius) {
+    var n = odf.length;
+    var out = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      var a = Math.max(0, i - radius);
+      var b = Math.min(n - 1, i + radius);
+      var peak = 0;
+      for (var j = a; j <= b; j++) if (odf[j] > peak) peak = odf[j];
+      var v = peak / ref;
+      out[i] = v > 1 ? 1 : v;
+    }
+    return out;
+  }
+
+  function beatOccupancy(env, frameRate, bpm, steps) {
+    var frames = env.length;
     var period = (60 / bpm) * frameRate;
     if (!isFinite(period) || period <= 2 || period > frames / 2) return 0;
-    var win = Math.min(2.5, Math.max(1, period * 0.08));
-    var steps = 48;
+    var phaseSteps = steps || 32;
     var best = 0;
-    for (var s = 0; s < steps; s++) {
-      var phase = (s / steps) * period;
+    for (var s = 0; s < phaseSteps; s++) {
+      var phase = (s / phaseSteps) * period;
       var sum = 0;
       var count = 0;
       for (var pos = phase; pos < frames - 1; pos += period) {
-        var a = Math.max(0, Math.floor(pos - win));
-        var b = Math.min(frames - 1, Math.ceil(pos + win));
-        var peak = 0;
-        for (var i = a; i <= b; i++) if (odf[i] > peak) peak = odf[i];
-        sum += Math.min(1, peak / ref);
+        var i = Math.floor(pos);
+        var f = pos - i;
+        sum += env[i] * (1 - f) + env[i + 1] * f;
         count++;
       }
       var v = count ? sum / count : 0;
@@ -218,11 +229,11 @@
     return best;
   }
 
-  function combStrength(odf, frameRate, bpm) {
+  function combStrength(odf, frameRate, bpm, steps) {
     var frames = odf.length;
     var period = (60 / bpm) * frameRate;
     if (!isFinite(period) || period <= 2 || period > frames / 2) return 0;
-    var steps = 96;
+    var steps = steps || 64;
     var best = 0;
     for (var s = 0; s < steps; s++) {
       var phase = (s / steps) * period;
@@ -254,6 +265,7 @@
     var wsum = 1.875;
     var sigma = 1;
     var occPow = 0.45;
+    var maxEnv = buildMaxEnvelope(odf, ref, 3);
     function score(bpm) {
       var f = bpm / 60;
       var s = 0;
@@ -263,43 +275,68 @@
         s += weights[h] * spectrumAt(spectrum, frameRate, hz);
       }
       s /= wsum;
-      var occ = beatOccupancy(odf, frameRate, bpm, ref);
+      var occ = beatOccupancy(maxEnv, frameRate, bpm, 32);
       var prior = Math.exp(-0.5 * Math.pow(Math.log2(bpm / 120) / sigma, 2));
       return s * Math.pow(occ, occPow) * prior;
     }
-    var bestBpm = 120;
-    var bestScore = -Infinity;
-    for (var b = MIN_BPM; b <= MAX_BPM; b += 0.25) {
-      var sc = score(b);
-      if (sc > bestScore) {
-        bestScore = sc;
-        bestBpm = b;
-      }
+    var grid = [];
+    for (var b = MIN_BPM; b <= MAX_BPM; b += 0.25) grid.push(b);
+    var scores = [];
+    for (var gi = 0; gi < grid.length; gi++) scores.push(score(grid[gi]));
+    var cands = [];
+    for (var ci = 0; ci < grid.length; ci++) {
+      var left = ci > 0 ? scores[ci - 1] : -Infinity;
+      var right = ci < scores.length - 1 ? scores[ci + 1] : -Infinity;
+      if (scores[ci] >= left && scores[ci] >= right) cands.push({ bpm: grid[ci], score: scores[ci] });
     }
-    var coarse = bestBpm;
-    var fineBest = coarse;
-    var fineScore = -Infinity;
-    for (var d = -0.6; d <= 0.6; d += 0.005) {
-      var b2 = coarse + d;
-      if (b2 < MIN_BPM || b2 > MAX_BPM) continue;
-      var cs = combStrength(odf, frameRate, b2);
-      if (cs > fineScore) {
-        fineScore = cs;
-        fineBest = b2;
+    cands.sort(function (a, b) { return b.score - a.score; });
+    function refine(start) {
+      var lo = Math.max(MIN_BPM, start - 0.4);
+      var hi = Math.min(MAX_BPM, start + 0.4);
+      var stages = [[lo, hi, 0.02, 64], [0, 0, 0.002, 128], [0, 0, 0.0004, 256]];
+      var best = start;
+      var bestVal = -Infinity;
+      var range = [lo, hi];
+      for (var si = 0; si < stages.length; si++) {
+        var a = range[0];
+        var z = range[1];
+        var step = stages[si][2];
+        var phaseSteps = stages[si][3];
+        var localBest = -Infinity;
+        var localBpm = best;
+        var count = Math.round((z - a) / step);
+        for (var q = 0; q <= count; q++) {
+          var v = a + q * step;
+          if (v < MIN_BPM || v > MAX_BPM) continue;
+          var val = combStrength(odf, frameRate, v, phaseSteps);
+          if (val > localBest) {
+            localBest = val;
+            localBpm = v;
+          }
+        }
+        best = localBpm;
+        bestVal = localBest;
+        range = [Math.max(MIN_BPM, best - step * 2), Math.min(MAX_BPM, best + step * 2)];
       }
-    }
-    var fine2 = fineBest;
-    var fine2Score = fineScore;
-    for (var d2 = -0.02; d2 <= 0.02; d2 += 0.001) {
-      var b3 = fineBest + d2;
-      if (b3 < MIN_BPM || b3 > MAX_BPM) continue;
-      var cs2 = combStrength(odf, frameRate, b3);
-      if (cs2 > fine2Score) {
-        fine2Score = cs2;
-        fine2 = b3;
+      var e = 0.0002;
+      var y0 = combStrength(odf, frameRate, best - e, 256);
+      var y1 = combStrength(odf, frameRate, best, 256);
+      var y2 = combStrength(odf, frameRate, best + e, 256);
+      var den = y0 - 2 * y1 + y2;
+      if (den < 0) {
+        var shift = 0.5 * (y0 - y2) / den;
+        if (shift > -1 && shift < 1) best += shift * e;
       }
+      return { bpm: Math.max(MIN_BPM, Math.min(MAX_BPM, best)), value: y1 };
     }
-    bestBpm = fine2;
+    var bestRefined = null;
+    var top = cands.slice(0, 3);
+    for (var ti = 0; ti < top.length; ti++) {
+      var ref1 = refine(top[ti].bpm);
+      ref1.score = score(ref1.bpm);
+      if (!bestRefined || ref1.score > bestRefined.score) bestRefined = ref1;
+    }
+    var bestBpm = bestRefined ? bestRefined.bpm : grid[0];
     var lag = (60 / bestBpm) * frameRate;
     var ac = 0;
     if (lag >= 1 && lag < frames - 2) {

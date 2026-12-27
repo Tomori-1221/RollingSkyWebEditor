@@ -224,7 +224,7 @@
     var hint;
     if (state.autoDetected) {
       hint = "置信度 " + Math.round(state.confidence * 100) + "% · 每拍 " + p.toFixed(3) + " s";
-      if (state.duration > 90.5) hint += " · 检测取前 90 秒";
+      if (state.duration > 180.5) hint += " · 检测取前 180 秒";
     } else {
       hint = "手动设定 · 每拍 " + p.toFixed(3) + " s";
     }
