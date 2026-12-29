@@ -1,6 +1,6 @@
 /* ==========================================================================
    ColorSet 可视化编辑
-   - 数据：colorsets-data.js（由 MaterialManager.cs colorSets 解析出的 214 组、83 参数）
+   - 数据：colorsets-data.js（由 MaterialManager_colorSets_114.cs 解析出的 114 组、83 参数）
    - 参数顺序严格遵循 ColorSet.cs 构造函数
    - 编辑结果保存在 localStorage；可导出单条/整段 C# 与 JSON
    ========================================================================== */
@@ -13,7 +13,9 @@
 
   const $ = (id) => document.getElementById(id);
   const WHITE = [255, 255, 255];
-  const STORAGE_KEY = 'rs-colorset-editor-v1';
+  const SOURCE_FILE = (window.RS_COLORSET_DATA && window.RS_COLORSET_DATA.sourceFile) || 'MaterialManager.cs';
+  // 214→114 预设库替换后升级存储键，避免旧 214 组的本地覆盖值污染新数据
+  const STORAGE_KEY = 'rs-colorset-editor-v2';
   const N_PARAMS = 83;
 
   /* ---------- ColorSet 参数索引（ColorSet.cs 构造函数顺序） ---------- */
@@ -250,7 +252,7 @@
 
     try {
       const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (stored && stored.version === 1) {
+      if (stored && stored.version === 2) {
         if (stored.overrides && typeof stored.overrides === 'object') {
           Object.keys(stored.overrides).forEach((id) => {
             const p = state.byId.get(id);
@@ -318,7 +320,7 @@
     });
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: 1, currentId: state.currentId, overrides, custom
+        version: 2, currentId: state.currentId, overrides, custom
       }));
     } catch (e) {
       if (!state.warnedQuota) {
@@ -525,7 +527,7 @@
     } else {
       parts.push(`colorSets[${p.origNo - 1}]`);
     }
-    if (p.line) parts.push(`MaterialManager.cs:${p.line}`);
+    if (p.line) parts.push(`${esc(SOURCE_FILE)}:${p.line}`);
     if (p.note && !p.custom) parts.push(esc(p.note));
     if (isDirty(p)) parts.push(`<span class="meta-flag">已修改</span>`);
     let html = parts.join('<span class="meta-dot"></span>');
@@ -1382,7 +1384,7 @@
       },
       {
         label: '全部 · C#', filename: 'MaterialManager.colorSets.cs.txt', mime: 'text/plain',
-        note: `原版 ${RAW.length} 组 + 自定义 ${customCount} 组，可整段替换 <code>MaterialManager.cs</code> 中的 <code>colorSets</code> 声明。自定义预设追加在末尾，不改变原版数组下标。`,
+        note: `基础 ${RAW.length} 组 + 自定义 ${customCount} 组，可整段替换 <code>MaterialManager.cs</code> 中的 <code>colorSets</code> 声明。自定义预设追加在末尾，不改变基础数组下标。`,
         get: () => csArrayFor(all)
       },
       {
