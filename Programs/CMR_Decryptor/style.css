@@ -181,10 +181,11 @@ html.dark-mode .icon-moon {
   background: var(--bg);
 }
 
-.drop-zone-icon-image img {
+.drop-zone-icon-image svg {
   width: 32px;
   height: 32px;
-  object-fit: contain;
+  display: block;
+  color: var(--ink);
   opacity: 0.85;
 }
 
@@ -356,6 +357,11 @@ html.dark-mode .icon-moon {
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
+}
+
+.batch-remove svg {
+  display: block;
+  pointer-events: none;
 }
 
 .batch-remove:hover {

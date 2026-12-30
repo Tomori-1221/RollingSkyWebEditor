@@ -560,33 +560,33 @@
    
 
   var ICONS = {
-    select:
-      '<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3.5 3"/>',
-    rect: '<rect x="4" y="6" width="16" height="12" rx="1" fill="currentColor" stroke="none"/>',
-    line: '<path d="M6 18 18 6"/><rect x="3" y="15" width="6" height="6" rx="1" fill="currentColor" stroke="none"/><rect x="15" y="3" width="6" height="6" rx="1" fill="currentColor" stroke="none"/>',
-    undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
-    redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
-    map: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15"/><path d="M15 6v15"/>',
+    select: "M200-120q-33 0-56.5-23.5T120-200v-120q0-17 11.5-28.5T160-360q17 0 28.5 11.5T200-320v120h120q17 0 28.5 11.5T360-160q0 17-11.5 28.5T320-120H200Zm560 0H640q-17 0-28.5-11.5T600-160q0-17 11.5-28.5T640-200h120v-120q0-17 11.5-28.5T800-360q17 0 28.5 11.5T840-320v120q0 33-23.5 56.5T760-120ZM120-640v-120q0-33 23.5-56.5T200-840h120q17 0 28.5 11.5T360-800q0 17-11.5 28.5T320-760H200v120q0 17-11.5 28.5T160-600q-17 0-28.5-11.5T120-640Zm640 0v-120H640q-17 0-28.5-11.5T600-800q0-17 11.5-28.5T640-840h120q33 0 56.5 23.5T840-760v120q0 17-11.5 28.5T800-600q-17 0-28.5-11.5T760-640Z",
+    rect: "M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Z",
+    line: "M201-240q0-17 11-28l480-480q11-12 27.5-12t28.5 12q11 11 11 28t-11 28L268-212q-11 11-28 11t-28-11q-11-11-11-28Z",
+    undo: "M320-200q-17 0-28.5-11.5T280-240q0-17 11.5-28.5T320-280h244q63 0 109.5-40T720-420q0-60-46.5-100T564-560H312l76 76q11 11 11 28t-11 28q-11 11-28 11t-28-11L188-572q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l144-144q11-11 28-11t28 11q11 11 11 28t-11 28l-76 76h252q97 0 166.5 63T800-420q0 94-69.5 157T564-200H320Z",
+    redo: "M648-560H396q-63 0-109.5 40T240-420q0 60 46.5 100T396-280h244q17 0 28.5 11.5T680-240q0 17-11.5 28.5T640-200H396q-97 0-166.5-63T160-420q0-94 69.5-157T396-640h252l-76-76q-11-11-11-28t11-28q11-11 28-11t28 11l144 144q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L628-428q-11 11-28 11t-28-11q-11-11-11-28t11-28l76-76Z",
+    map: "m574-129-214-75-186 72q-10 4-19.5 2.5T137-136q-8-5-12.5-13.5T120-169v-561q0-13 7.5-23t20.5-15l186-63q6-2 12.5-3t13.5-1q7 0 13.5 1t12.5 3l214 75 186-72q10-4 19.5-2.5T823-824q8 5 12.5 13.5T840-791v561q0 13-7.5 23T812-192l-186 63q-6 2-12.5 3t-13.5 1q-7 0-13.5-1t-12.5-3Zm-14-89v-468l-160-56v468l160 56Z",
   };
   function icon(name) {
     return (
-      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<svg viewBox="0 -960 960 960" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="' +
       ICONS[name] +
-      "</svg>"
+      '"/></svg>'
     );
   }
 
   var TOOL_DEFS = [
-    { id: "select", title: "选区：拖拽框选，拖动选区框可移动；Ctrl/⌘+C 复制、X 剪切、V 粘贴、Shift+V 镜像粘贴、A 全选、Delete 清空" },
-    { id: "rect", title: "矩形填充：拖拽出一个矩形，整块填成当前笔刷的地编" },
-    { id: "line", title: "直线：从一个格子拖到另一个格子，沿连线摆放当前笔刷的地编" },
+    { id: "select", label: "选区工具", title: "选区：拖拽框选，拖动选区框可移动；Ctrl/⌘+C 复制、X 剪切、V 粘贴、Shift+V 镜像粘贴、A 全选、Delete 清空" },
+    { id: "rect", label: "矩形填充", title: "矩形填充：拖拽出一个矩形，整块填成当前笔刷的地编" },
+    { id: "line", label: "直线工具", title: "直线：从一个格子拖到另一个格子，沿连线摆放当前笔刷的地编" },
   ];
 
-  function mkButton(cls, html, title) {
+  function mkButton(cls, html, title, label) {
     var b = document.createElement("button");
     b.type = "button";
     b.className = cls;
     b.title = title;
+    if (label) b.setAttribute("aria-label", label);
     b.innerHTML = html;
     return b;
   }
@@ -636,7 +636,7 @@
 
     for (var i = 0; i < TOOL_DEFS.length; i++) {
       (function (def) {
-        var b = mkButton("sl-btn", icon(def.id), def.title);
+        var b = mkButton("sl-btn", icon(def.id), def.title, def.label);
         b.addEventListener("click", function () {
           setTool(def.id);
         });
@@ -647,8 +647,8 @@
 
     rowEl.appendChild(mkDivider());
 
-    undoBtn = mkButton("sl-btn", icon("undo"), "撤销（Ctrl/⌘ + Z）");
-    redoBtn = mkButton("sl-btn", icon("redo"), "重做（Ctrl/⌘ + Shift + Z 或 Ctrl/⌘ + Y）");
+    undoBtn = mkButton("sl-btn", icon("undo"), "撤销（Ctrl/⌘ + Z）", "撤销");
+    redoBtn = mkButton("sl-btn", icon("redo"), "重做（Ctrl/⌘ + Shift + Z 或 Ctrl/⌘ + Y）", "重做");
     undoBtn.addEventListener("click", undo);
     redoBtn.addEventListener("click", redo);
     rowEl.appendChild(undoBtn);
@@ -656,7 +656,7 @@
 
     rowEl.appendChild(mkDivider());
 
-    mmBtn = mkButton("sl-btn", icon("map"), "小地图：局部方形预览与全局轨道，点击或拖动跳转");
+    mmBtn = mkButton("sl-btn", icon("map"), "小地图：局部方形预览与全局轨道，点击或拖动跳转", "小地图");
     mmBtn.addEventListener("click", mmToggle);
     rowEl.appendChild(mmBtn);
     tray.appendChild(rowEl);

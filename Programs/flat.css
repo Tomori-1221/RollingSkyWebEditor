@@ -1184,6 +1184,95 @@ select {
 }
 
 /* ==========================================================================
+   Mobile ergonomics (phones) — safe-area, touch targets
+   ========================================================================== */
+
+@media (max-width: 720px) {
+  /* 1) 底部导航为系统手势/安全区让路，并给内容留出同高的滚动余量 */
+  .bottom-nav {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+  }
+
+  body.has-bottom-nav {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.has-bottom-nav .site-footer {
+    padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 2) 顶部横向菜单：把可点击的胶囊撑到 44px，不改变字号与文案 */
+  .page-nav-links a,
+  .page-nav-back,
+  .page-nav .icon-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .page-nav-links a {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  /* 横向菜单可滚动：仅在仍有内容可滚动时，右侧做渐变淡出提示 */
+  .page-nav-links {
+    scroll-padding-inline: 4px;
+  }
+
+  .page-nav-links.is-scrollable {
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 36px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 36px), transparent 100%);
+  }
+
+  /* 滑到最右后右侧不再淡出，改为提示左侧还有内容 */
+  .page-nav-links.is-scrollable.is-scroll-end {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px);
+    mask-image: linear-gradient(to right, transparent 0, #000 24px);
+  }
+
+  /* 3) 首屏 CTA：压缩纵向节奏，保证 390×844 首屏内完整可见且落在拇指区 */
+  .hero {
+    padding-top: 28px;
+  }
+
+  .hero-kicker {
+    margin-bottom: 14px;
+  }
+
+  .hero-lede {
+    margin-top: 14px;
+  }
+
+  .hero-actions {
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .hero-actions .fab,
+  .hero-actions .btn-tonal {
+    height: 52px;
+    padding-left: 18px;
+    padding-right: 18px;
+    font-size: 14px;
+  }
+
+  .hero-meta {
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .hero-actions .fab,
+  .hero-actions .btn-tonal {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+/* ==========================================================================
    Typography enforcement
    ========================================================================== */
 

@@ -29,7 +29,7 @@ body {
   letter-spacing: -0.02em;
 }
 
-.cs-header h1 img {
+.cs-header h1 svg {
   width: 32px;
   height: 32px;
   object-fit: contain;
@@ -149,7 +149,7 @@ td.copied {
     font-size: 20px;
     gap: 10px;
   }
-  .cs-header h1 img {
+  .cs-header h1 svg {
     width: 26px;
     height: 26px;
   }

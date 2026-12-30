@@ -1,9 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect x="6" y="27" width="5" height="10" rx="2.5" fill="#6f9bf5"/>
-  <rect x="15" y="20" width="5" height="24" rx="2.5" fill="#6f9bf5"/>
-  <rect x="24" y="11" width="5" height="42" rx="2.5" fill="#8fb0ff"/>
-  <rect x="33" y="22" width="5" height="20" rx="2.5" fill="#6f9bf5"/>
-  <rect x="42" y="15" width="5" height="34" rx="2.5" fill="#8fb0ff"/>
-  <rect x="51" y="25" width="5" height="14" rx="2.5" fill="#6f9bf5"/>
-  <circle cx="55.5" cy="12" r="3.5" fill="#ffcf6e"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#1f6feb"/>
+  <g transform="translate(8 56) scale(0.05)">
+    <path fill="#fff" d="M280-280v-400q0-17 11.5-28.5T320-720q17 0 28.5 11.5T360-680v400q0 17-11.5 28.5T320-240q-17 0-28.5-11.5T280-280Zm160 160v-720q0-17 11.5-28.5T480-880q17 0 28.5 11.5T520-840v720q0 17-11.5 28.5T480-80q-17 0-28.5-11.5T440-120ZM120-440v-80q0-17 11.5-28.5T160-560q17 0 28.5 11.5T200-520v80q0 17-11.5 28.5T160-400q-17 0-28.5-11.5T120-440Zm480 160v-400q0-17 11.5-28.5T640-720q17 0 28.5 11.5T680-680v400q0 17-11.5 28.5T640-240q-17 0-28.5-11.5T600-280Zm160-160v-80q0-17 11.5-28.5T800-560q17 0 28.5 11.5T840-520v80q0 17-11.5 28.5T800-400q-17 0-28.5-11.5T760-440Z"/>
+  </g>
 </svg>

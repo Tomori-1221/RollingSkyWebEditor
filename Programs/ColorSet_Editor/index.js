@@ -1,9 +1,3 @@
-/* ==========================================================================
-   ColorSet 可视化编辑
-   - 数据：colorsets-data.js（由 MaterialManager_colorSets_114.cs 解析出的 114 组、83 参数）
-   - 参数顺序严格遵循 ColorSet.cs 构造函数
-   - 编辑结果保存在 localStorage；可导出单条/整段 C# 与 JSON
-   ========================================================================== */
 (() => {
   'use strict';
 
@@ -14,11 +8,10 @@
   const $ = (id) => document.getElementById(id);
   const WHITE = [255, 255, 255];
   const SOURCE_FILE = (window.RS_COLORSET_DATA && window.RS_COLORSET_DATA.sourceFile) || 'MaterialManager.cs';
-  // 214→114 预设库替换后升级存储键，避免旧 214 组的本地覆盖值污染新数据
-  const STORAGE_KEY = 'rs-colorset-editor-v2';
+
+  const STORAGE_KEY = 'rs-colorset-editor-v3';
   const N_PARAMS = 83;
 
-  /* ---------- ColorSet 参数索引（ColorSet.cs 构造函数顺序） ---------- */
   const IDX = {
     Primary: 0, Secondary: 3,
     GuiLight: 6, GuiLightAlt: 9, GuiMid: 12, GuiMidAlt: 15, GuiDark: 18,
@@ -33,72 +26,67 @@
     FogStart: 81, FogEnd: 82
   };
 
-  const c = (key, idx, label, hint) => ({ key, idx, kind: 'color', label, hint });
-  const s = (key, idx, label, hint, min, max, step) => ({ key, idx, kind: 'scalar', label, hint, min, max, step });
+  const c = (key, idx, label) => ({ key, idx, kind: 'color', label });
+  const s = (key, idx, label, min, max, step) => ({ key, idx, kind: 'scalar', label, min, max, step });
 
   const GROUPS = [
     {
       id: 'scene', label: '场景',
-      intro: '场景组决定镜头背景、地面棋盘与雾效。<code>BackgroundFog</code> 是相机清屏色；<code>ForegroundFog</code> 同时用于雾、地面与轨道调色；雾距在游戏内是相机到雾边界的距离。',
       fields: [
-        c('Primary', IDX.Primary, '主题主色', 'Primary · 地面棋盘主色与轨道亮边'),
-        c('Secondary', IDX.Secondary, '主题副色', 'Secondary · 地面棋盘副色'),
-        c('BackgroundFog', IDX.BackgroundFog, '背景雾色', 'BackgroundFog · 相机背景 / 远景'),
-        c('ForegroundFog', IDX.ForegroundFog, '前景雾色', 'ForegroundFog · 雾色、地面与分数文字基色'),
-        s('FogStart', IDX.FogStart, '雾起始距离', 'FogStart · 开始起雾的世界距离', 0, 60, 1),
-        s('FogEnd', IDX.FogEnd, '雾结束距离', 'FogEnd · 完全被雾覆盖的距离（应大于起始距离）', 1, 120, 1)
+        c('Primary', IDX.Primary, '主题主色'),
+        c('Secondary', IDX.Secondary, '主题副色'),
+        c('BackgroundFog', IDX.BackgroundFog, '背景雾色'),
+        c('ForegroundFog', IDX.ForegroundFog, '前景雾色'),
+        s('FogStart', IDX.FogStart, '雾起始距离', 0, 60, 1),
+        s('FogEnd', IDX.FogEnd, '雾结束距离', 1, 120, 1)
       ]
     },
     {
       id: 'ball', label: '球体',
-      intro: '<code>BallDiff</code> 是球体漫反射基色，<code>BallSpec</code> 与 <code>BallSpecAmbi</code> 叠出玻璃高光；能量色从球心向外过渡，也就是 Rolling Sky 标志性的滚动光球。',
       fields: [
-        c('BallDiff', IDX.BallDiff, '球体漫反射', 'BallDiff · 球体基色'),
-        c('BallSpec', IDX.BallSpec, '球体高光', 'BallSpec · 镜面高光 / 钻石高光（PickupSpec 引用它）'),
-        c('BallSpecAmbi', IDX.BallSpecAmbi, '球体环境高光', 'BallSpecAmbi · 轮廓与氛围光'),
-        c('EnergyHigh', IDX.EnergyHigh, '能量高光色', 'EnergyHigh · 球内能量最亮处'),
-        c('Energy', IDX.Energy, '能量主色', 'Energy · 球内能量主色'),
-        c('EnergyLow', IDX.EnergyLow, '能量低光色', 'EnergyLow · 能量边缘与低光')
+        c('BallDiff', IDX.BallDiff, '球体漫反射'),
+        c('BallSpec', IDX.BallSpec, '球体高光'),
+        c('BallSpecAmbi', IDX.BallSpecAmbi, '球体环境高光'),
+        c('EnergyHigh', IDX.EnergyHigh, '能量高光色'),
+        c('Energy', IDX.Energy, '能量主色'),
+        c('EnergyLow', IDX.EnergyLow, '能量低光色')
       ]
     },
     {
       id: 'pickup', label: '钻石',
-      intro: '钻石由 <code>PickupDiff</code> 漫反射与 <code>PickupRefl</code> 反射描边构成；五组粒子色中，原版把 0 与 4 的透明度设为 0，实际可见的是 1–3。',
       fields: [
-        c('PickupDiff', IDX.PickupDiff, '钻石漫反射', 'PickupDiff · 钻石本体主色'),
-        c('PickupRefl', IDX.PickupRefl, '钻石反射描边', 'PickupRefl · 切面线与外描边'),
-        c('PickupParticles0', IDX.PickupParticles0, '粒子色 0', 'PickupParticles0 · 原版 α = 0'),
-        c('PickupParticles1', IDX.PickupParticles1, '粒子色 1', 'PickupParticles1 · 原版 α ≈ 50%'),
-        c('PickupParticles2', IDX.PickupParticles2, '粒子色 2', 'PickupParticles2 · 原版 α ≈ 50%'),
-        c('PickupParticles3', IDX.PickupParticles3, '粒子色 3', 'PickupParticles3 · 原版 α ≈ 50%'),
-        c('PickupParticles4', IDX.PickupParticles4, '粒子色 4', 'PickupParticles4 · 原版 α = 0')
+        c('PickupDiff', IDX.PickupDiff, '钻石漫反射'),
+        c('PickupRefl', IDX.PickupRefl, '钻石反射描边'),
+        c('PickupParticles0', IDX.PickupParticles0, '粒子色 0'),
+        c('PickupParticles1', IDX.PickupParticles1, '粒子色 1'),
+        c('PickupParticles2', IDX.PickupParticles2, '粒子色 2'),
+        c('PickupParticles3', IDX.PickupParticles3, '粒子色 3'),
+        c('PickupParticles4', IDX.PickupParticles4, '粒子色 4')
       ]
     },
     {
       id: 'enemy', label: '敌人',
-      intro: '敌人整体使用 <code>EnemySpec</code> 基色，并叠加高光强度与光泽度：数值越高，棱线越亮、高光越锐利。',
       fields: [
-        c('EnemySpec', IDX.EnemySpec, '敌人基色', 'EnemySpec · 敌人材质主色'),
-        s('EnemySpecAmnt', IDX.EnemySpecAmnt, '高光强度', '_Specular · 原版常见 0.5 – 2', 0, 4, 0.05),
-        s('EnemyGloss', IDX.EnemyGloss, '光泽度', '_Gloss · 原版常见 0.1 – 2', 0, 4, 0.05)
+        c('EnemySpec', IDX.EnemySpec, '敌人基色'),
+        s('EnemySpecAmnt', IDX.EnemySpecAmnt, '高光强度', -1, 4, 0.01),
+        s('EnemyGloss', IDX.EnemyGloss, '光泽度', 0, 4, 0.01)
       ]
     },
     {
       id: 'gui', label: '界面',
-      intro: '界面组控制 HUD 文字、暂停菜单、按钮、揭示环与遮罩染色。遮罩透明度为 0 时不会染色；<code>GuiOverlayAlpha</code> 是唯一位于颜色中间的浮点参数（index 30）。',
       fields: [
-        c('GuiLight', IDX.GuiLight, '亮色文字', 'GuiLight · 主要文字与进度滑块'),
-        c('GuiLightAlt', IDX.GuiLightAlt, '次亮文字', 'GuiLightAlt · 次要文字 / 钻石计数'),
-        c('GuiMid', IDX.GuiMid, '中间色', 'GuiMid · 菜单标题条 / 控件描边'),
-        c('GuiMidAlt', IDX.GuiMidAlt, '按钮底色', 'GuiMidAlt · 菜单按钮填充'),
-        c('GuiDark', IDX.GuiDark, '暗色底', 'GuiDark · 面板底色'),
-        c('GuiButtonText', IDX.GuiButtonText, '按钮文字', 'GuiButtonText · 按钮上的文字'),
-        c('GuiReveal', IDX.GuiReveal, '揭示环', 'GuiReveal · 菜单揭示环 / 高亮标记'),
-        c('GuiOverlay', IDX.GuiOverlay, '遮罩染色', 'GuiOverlay · 菜单遮罩颜色'),
-        s('GuiOverlayAlpha', IDX.GuiOverlayAlpha, '遮罩透明度', 'GuiOverlayAlpha · 0 = 完全透明，1 = 完全不透明', 0, 1, 0.01)
+        c('GuiLight', IDX.GuiLight, '亮色文字'),
+        c('GuiLightAlt', IDX.GuiLightAlt, '次亮文字'),
+        c('GuiMid', IDX.GuiMid, '中间色'),
+        c('GuiMidAlt', IDX.GuiMidAlt, '按钮底色'),
+        c('GuiDark', IDX.GuiDark, '暗色底'),
+        c('GuiButtonText', IDX.GuiButtonText, '按钮文字'),
+        c('GuiReveal', IDX.GuiReveal, '揭示环'),
+        c('GuiOverlay', IDX.GuiOverlay, '遮罩染色'),
+        s('GuiOverlayAlpha', IDX.GuiOverlayAlpha, '遮罩透明度', 0, 1, 0.005)
       ]
     },
-    { id: 'derived', label: '派生', intro: '', fields: [] }
+    { id: 'derived', label: '派生', fields: [] }
   ];
 
   const FIELDS = [];
@@ -109,7 +97,6 @@
   const COLOR_INDEX = new Set();
   FIELDS.forEach((f) => { if (f.kind === 'color') { COLOR_INDEX.add(f.idx); COLOR_INDEX.add(f.idx + 1); COLOR_INDEX.add(f.idx + 2); } });
 
-  /* ---------- 派生色定义（ColorSet.cs 构造函数内计算） ---------- */
   const DERIVED_DEFS = [
     { key: 'Camera', label: '相机背景', formula: '= BackgroundFog', get: (v) => colAt(v, IDX.BackgroundFog) },
     { key: 'Score', label: '分数文字', formula: 'ForegroundFog → 白 65%', get: (v) => mixRgb(colAt(v, IDX.ForegroundFog), WHITE, 0.65) },
@@ -125,7 +112,6 @@
   ];
   const DERIVED_BY_KEY = Object.fromEntries(DERIVED_DEFS.map((d) => [d.key, d]));
 
-  /* ---------- 小型工具 ---------- */
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const lerp = (a, b, t) => a + (b - a) * t;
   const pad3 = (n) => String(n).padStart(3, '0');
@@ -207,7 +193,6 @@
     return true;
   }
 
-  /* ---------- 状态 ---------- */
   const state = {
     presets: [],
     byId: new Map(),
@@ -252,7 +237,7 @@
 
     try {
       const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (stored && stored.version === 2) {
+      if (stored && stored.version === 3) {
         if (stored.overrides && typeof stored.overrides === 'object') {
           Object.keys(stored.overrides).forEach((id) => {
             const p = state.byId.get(id);
@@ -299,12 +284,11 @@
         }
         if (stored.currentId && state.byId.has(stored.currentId)) state.currentId = stored.currentId;
       }
-    } catch (e) { /* 忽略损坏的本地存储 */ }
+    } catch (e) {}
 
     if (!state.byId.has(state.currentId)) state.currentId = state.presets[0] ? state.presets[0].id : null;
   }
 
-  /* ---------- 持久化 ---------- */
   function saveNow() {
     const overrides = {};
     const custom = [];
@@ -320,7 +304,7 @@
     });
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: 2, currentId: state.currentId, overrides, custom
+        version: 3, currentId: state.currentId, overrides, custom
       }));
     } catch (e) {
       if (!state.warnedQuota) {
@@ -334,9 +318,8 @@
     state.saveTimer = setTimeout(saveNow, 260);
   }
 
-  /* ---------- 预设列表 ---------- */
   function searchMatch(p, tokens) {
-    // 索引/名称与颜色分开：“#005” 这类 #纯数字 只匹配预设编号，避免误中任意颜色里的 005
+
     const indexParts = [p.name || '', p.note || '', p.custom ? '自定义 custom' : ''];
     if (!p.custom) indexParts.push('#' + pad3(p.origNo), '#' + p.origNo, pad3(p.origNo));
     const indexHay = indexParts.join(' ').toLowerCase();
@@ -402,9 +385,9 @@
     const scroller = $('presetList');
     const top = preserveScroll ? scroller.scrollTop : 0;
     if (!list.length) {
-      let msg = '没有匹配的 ColorSet<br>试试 #编号、名称或 #RRGGBB';
+      let msg = '没有匹配的 ColorSet';
       if (!state.query.trim()) {
-        msg = state.filter === 'modified' ? '还没有修改过的预设' : '还没有自定义预设<br>点击下方「复制当前」创建';
+        msg = state.filter === 'modified' ? '还没有修改过的预设' : '还没有自定义预设';
       }
       scroller.innerHTML = `<div class="preset-empty">${msg}</div>`;
     } else {
@@ -483,7 +466,6 @@
     }
   }
 
-  /* ---------- 选择 / 头部 / 历史 ---------- */
   function selectPreset(id, opts = {}) {
     if (!state.byId.has(id)) return;
     if (state.currentId === id && !opts.force) { syncListActive(); return; }
@@ -585,7 +567,6 @@
     afterBulkChange();
   }
 
-  /* ---------- 参数编辑器 ---------- */
   function updateGroupTabs() {
     const tabs = $('groupTabs');
     tabs.querySelectorAll('button').forEach((b) => {
@@ -597,7 +578,7 @@
 
   function renderGroupTabs() {
     $('groupTabs').innerHTML = GROUPS.map((g) => {
-      const count = g.id === 'derived' ? '自动' : String(g.fields.length);
+      const count = g.id === 'derived' ? String(DERIVED_DEFS.length) : String(g.fields.length);
       return `<button type="button" role="tab" data-group="${g.id}" aria-selected="${g.id === state.group}" class="${g.id === state.group ? 'is-active' : ''}">${esc(g.label)}<small>${count}</small></button>`;
     }).join('');
   }
@@ -614,7 +595,7 @@
         : '';
       return `<div class="field-row" data-field="${f.key}" data-kind="color" data-idx="${f.idx}">
         <div class="field-head">
-          <div><span class="field-label">${esc(f.label)}<code class="field-key">${f.key}</code></span><span class="field-hint">${esc(f.hint)}</span><span class="field-hint field-hint--warn"${over ? '' : ' hidden'}>${esc(warnText)}</span></div>
+          <div><span class="field-label">${esc(f.label)}<code class="field-key">${f.key}</code></span><span class="field-hint field-hint--warn"${over ? '' : ' hidden'}>${esc(warnText)}</span></div>
         </div>
         <div class="color-controls">
           <input class="color-picker" type="color" value="${hx.toLowerCase()}" aria-label="${f.key} 颜色选择器">
@@ -630,7 +611,7 @@
     const val = Number(p.v[f.idx]);
     return `<div class="field-row" data-field="${f.key}" data-kind="scalar" data-idx="${f.idx}">
       <div class="field-head">
-        <div><span class="field-label">${esc(f.label)}<code class="field-key">${f.key}</code></span><span class="field-hint">${esc(f.hint)}</span></div>
+        <div><span class="field-label">${esc(f.label)}<code class="field-key">${f.key}</code></span></div>
       </div>
       <div class="scalar-controls">
         <input class="scalar-range" type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${val}" aria-label="${f.key} 滑块">
@@ -659,10 +640,9 @@
     updateGroupTabs();
     const g = GROUPS.find((x) => x.id === state.group) || GROUPS[0];
     if (g.id === 'derived') {
-      scroller.innerHTML = `<div class="group-intro">以下颜色由 ColorSet 构造函数自动计算，不能直接修改；点击卡片可以复制 HEX。修改任意输入分组后它们会同步更新。</div>
-        <div class="palette-grid" style="margin-top:12px">${derivedCardsHTML()}</div>`;
+      scroller.innerHTML = `<div class="palette-grid">${derivedCardsHTML()}</div>`;
     } else {
-      scroller.innerHTML = (g.intro ? `<div class="group-intro">${g.intro}</div>` : '') + g.fields.map(fieldRowHTML).join('');
+      scroller.innerHTML = g.fields.map(fieldRowHTML).join('');
     }
     scroller.scrollTop = 0;
   }
@@ -707,7 +687,6 @@
     });
   }
 
-  /* ---------- 编辑后的同步 ---------- */
   function afterPresetEdited(f) {
     const p = current();
     if (!p) return;
@@ -764,7 +743,6 @@
     toast(p.custom ? '已恢复初始数值' : '已恢复原版 ColorSet');
   }
 
-  /* ---------- 颜色 / 数值输入事件 ---------- */
   function applyColorEdit(f, rgb, row, source) {
     const p = current();
     if (!p) return;
@@ -786,7 +764,6 @@
     p.v[f.idx] = Number(value);
     syncRow(row, f, source);
 
-    // 雾距约束：FogEnd 必须大于 FogStart，否则自动同步另一项。
     let coupledKey = null, coupledHint = '';
     if (f.key === 'FogStart' && p.v[IDX.FogEnd] <= p.v[f.idx]) {
       p.v[IDX.FogEnd] = Math.min(120, p.v[f.idx] + 1);
@@ -824,7 +801,7 @@
           const rgb = hexToRgb(t.value);
           if (rgb) applyColorEdit(f, rgb, row, 'picker');
         } else if (t.classList.contains('hex-input')) {
-          const rgb = hexToRgb(t.value); // 输入时只接受完整 6 位
+          const rgb = hexToRgb(t.value);
           if (rgb) applyColorEdit(f, rgb, row, 'hex');
         } else if (t.matches('.rgb-input input')) {
           if (t.value === '') return;
@@ -883,7 +860,7 @@
         if (n !== Number(current().v[f.idx])) applyScalarEdit(f, n, row, 'scalar-number');
         else syncRow(row, f, 'all');
       } else if (t.classList.contains('scalar-range')) {
-        // 拖动结束后值已经应用；这里只做一次规范化显示
+
         syncRow(row, f, 'all');
       }
     });
@@ -923,7 +900,6 @@
     });
   }
 
-  /* ---------- 自定义预设操作 ---------- */
   function addCustomPreset(values, name, sourceIndex = null, meta = {}) {
     let seq = state.customSeq++;
     while (state.byId.has('c' + seq)) seq = state.customSeq++;
@@ -939,7 +915,6 @@
     return p;
   }
 
-  // 新建自定义预设后，如果当前筛选/搜索把它藏起来了，就切回全部并清空搜索，避免"编辑着看不见的项"
   function revealForNewPreset(p) {
     if (visiblePresets().some((x) => x.id === p.id)) return;
     state.filter = 'all';
@@ -1017,7 +992,6 @@
     });
   }
 
-  /* ---------- 色板总览 ---------- */
   function swatchCardHTML(f) {
     return `<button type="button" class="swatch-card" data-copy-key="${f.key}" data-palette-color="${f.key}" title="点击复制 HEX">
       <span class="swatch-card-color"></span>
@@ -1031,7 +1005,7 @@
     </button>`;
   }
   function scalarCardHTML(f) {
-    return `<div class="swatch-card is-derived" data-palette-scalar="${f.key}" title="${esc(f.hint)}">
+    return `<div class="swatch-card is-derived" data-palette-scalar="${f.key}">
       <span class="swatch-card-color swatch-card-color--scalar"><span class="swatch-card-value"></span></span>
       <span class="swatch-card-body"><strong>${esc(f.label)}</strong><small>${f.key} · idx ${f.idx}</small></span>
     </div>`;
@@ -1051,7 +1025,7 @@
     parts.push(`<section><h3 class="palette-group-title">数值参数 <small>SCALARS</small></h3><div class="palette-grid">`);
     scalarFields.forEach((f) => parts.push(scalarCardHTML(f)));
     parts.push('</div></section>');
-    parts.push(`<section><h3 class="palette-group-title">派生色 <small>ColorSet 自动计算</small></h3><div class="palette-grid">`);
+    parts.push(`<section><h3 class="palette-group-title">派生色</h3><div class="palette-grid">`);
     DERIVED_DEFS.forEach((def) => parts.push(derivedCardHTML(def)));
     parts.push('</div></section>');
     $('paletteBoard').innerHTML = parts.join('');
@@ -1114,14 +1088,13 @@
     copyText(hx).then((ok) => toast(ok ? `已复制 ${label} ${hx}` : '复制失败，请手动选择文本'));
   }
 
-  /* ---------- 导入 / 导出 ---------- */
   async function copyText(text) {
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(text);
         return true;
       }
-    } catch (e) { /* 使用降级方案 */ }
+    } catch (e) {}
     try {
       const ta = document.createElement('textarea');
       ta.value = text;
@@ -1374,42 +1347,35 @@
     const tabs = [
       {
         label: '当前 · C#', filename: fileSlug(cur) + '.cs.txt', mime: 'text/plain',
-        note: `当前预设 <code>${esc(presetLabel(cur))}</code> 的单条 C# 构造调用。`,
         get: () => currentCs(cur)
       },
       {
         label: '当前 · JSON', filename: fileSlug(cur) + '.json', mime: 'application/json',
-        note: '当前预设的完整 83 参数 JSON，可直接再次导入。',
         get: () => currentJson(cur)
       },
       {
         label: '全部 · C#', filename: 'MaterialManager.colorSets.cs.txt', mime: 'text/plain',
-        note: `基础 ${RAW.length} 组 + 自定义 ${customCount} 组，可整段替换 <code>MaterialManager.cs</code> 中的 <code>colorSets</code> 声明。自定义预设追加在末尾，不改变基础数组下标。`,
         get: () => csArrayFor(all)
       },
       {
         label: '变更 · JSON', filename: 'colorsets-changed.json', mime: 'application/json',
-        note: `仅包含被修改的原版预设与全部自定义预设（当前 ${affected.length} 组）。`,
         get: () => changedJson()
       }
     ];
     let active = 0;
     openModalShell('导出 / 生成代码',
       `<div class="modal-tabs" id="exportTabs"></div>
-       <p class="modal-note" id="exportNote"></p>
        <textarea class="code-area" id="exportArea" readonly spellcheck="false"></textarea>`,
       `<button class="btn btn-ghost" type="button" data-close>关闭</button>
        <button class="btn" id="modalDownload" type="button">下载文件</button>
        <button class="btn btn-primary" id="modalCopy" type="button">复制内容</button>`);
     const tabsEl = $('exportTabs');
-    const noteEl = $('exportNote');
     const areaEl = $('exportArea');
     tabsEl.innerHTML = tabs.map((t, i) => `<button type="button" class="modal-tab" data-tab="${i}">${esc(t.label)}</button>`).join('');
     function show(i) {
       active = clamp(i, 0, tabs.length - 1);
       tabsEl.querySelectorAll('.modal-tab').forEach((b, j) => b.classList.toggle('is-active', j === active));
       areaEl.value = tabs[active].get();
-      noteEl.innerHTML = tabs[active].note;
     }
     tabsEl.addEventListener('click', (e) => {
       const b = e.target.closest('.modal-tab');
@@ -1435,13 +1401,12 @@
 
   function openImportModal() {
     openModalShell('导入 ColorSet',
-      `<p class="modal-note">支持粘贴 <code>new ColorSet(...)</code>、整段 <code>MaterialManager.cs</code>、导出的 JSON，或选择文本文件。每组必须恰好 83 个参数。</p>
-       <div class="import-row">
+      `<div class="import-row">
          <label class="btn btn-sm file-btn">选择文件…<input type="file" id="importFile" accept=".txt,.cs,.json,application/json,text/plain"></label>
          <span class="modal-note" id="importFileName">未选择文件</span>
        </div>
-       <textarea class="code-area" id="importArea" spellcheck="false" placeholder="在此粘贴 new ColorSet(...) 或 JSON …"></textarea>
-       <p class="modal-note" id="importStatus">粘贴或选择文件后会自动解析。</p>`,
+       <textarea class="code-area" id="importArea" spellcheck="false" placeholder="粘贴 new ColorSet(...) 或 JSON"></textarea>
+       <p class="modal-note" id="importStatus"></p>`,
       `<button class="btn btn-ghost" type="button" data-close>取消</button>
        <button class="btn" id="btnImportApply" type="button" disabled>应用到当前预设</button>
        <button class="btn btn-primary" id="btnImportNew" type="button" disabled>导入为自定义预设</button>`);
@@ -1456,13 +1421,13 @@
       applyBtn.disabled = true;
       newBtn.disabled = true;
       if (!area.value.trim()) {
-        status.textContent = '粘贴或选择文件后会自动解析。';
+        status.textContent = '';
         status.style.color = '';
         return;
       }
       try {
         parsed = parseImportText(area.value);
-        status.textContent = `识别到 ${parsed.length} 组 ColorSet，每组 83 个参数。`;
+        status.textContent = `识别到 ${parsed.length} 组 ColorSet`;
         status.style.color = 'var(--ok)';
         applyBtn.disabled = parsed.length !== 1;
         newBtn.disabled = parsed.length < 1;
@@ -1512,7 +1477,6 @@
     });
   }
 
-  /* ---------- Toast ---------- */
   let toastTimer = null;
   function toast(msg) {
     const el = $('toast');
@@ -1523,7 +1487,6 @@
     toastTimer = setTimeout(() => el.classList.remove('is-show'), 2300);
   }
 
-  /* ---------- 初始化与事件绑定 ---------- */
   function bindGlobalEvents() {
     $('presetList').addEventListener('click', (e) => {
       const item = e.target.closest('.preset-item');

@@ -1441,7 +1441,7 @@ c-keybind {
 }
 
 c-sel.\30 {
-    background: url(eraser.png) !important;
+    background-image: none !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
     opacity: 1;
@@ -1521,7 +1521,7 @@ c-sel.\30.erasing {
 }
 
 .clp {
-    background: url(colorpicker.png) !important;
+    background-image: none !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
     background-size: 55% !important;
@@ -1534,7 +1534,7 @@ c-sel.\30.erasing {
 }
 
 .idb {
-    background: url(idbrush.png) !important;
+    background-image: none !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
     background-size: 63% !important;
@@ -1547,7 +1547,7 @@ c-sel.\30.erasing {
 }
 
 .rnd {
-    background: url(random.png) !important;
+    background-image: none !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
     background-size: 62% !important;
@@ -1565,7 +1565,7 @@ c-sel.\30.erasing {
 }
 
 .georepl {
-    background: url(geobrush.png) !important;
+    background-image: none !important;
      
     background-position: center !important;
     background-repeat: no-repeat !important;
@@ -1586,7 +1586,7 @@ c-sel.\30.erasing {
 }
 
 .georeplAlt {
-    background: url(geobrushAlt.png) !important;
+    background-image: none !important;
      
     background-position: center !important;
     background-repeat: no-repeat !important;
@@ -1605,6 +1605,36 @@ c-sel.\30.erasing {
 	filter: brightness(100%) sepia(100) saturate(75) hue-rotate(165deg);
 	transition: filter 0.15s;
 }
+
+c-sel.\30::after,
+c-sel.clp::after,
+c-sel.idb::after,
+c-sel.rnd::after,
+c-sel.georepl::after,
+c-sel.georeplAlt::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 24px;
+    height: 24px;
+    transform: translate(-50%, -50%);
+    background-color: #e8ebf0;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    pointer-events: none;
+}
+
+c-sel.\30::after { -webkit-mask-image: var(--mi-eraser); mask-image: var(--mi-eraser); }
+c-sel.clp::after { -webkit-mask-image: var(--mi-colorize); mask-image: var(--mi-colorize); }
+c-sel.idb::after { -webkit-mask-image: var(--mi-idb); mask-image: var(--mi-idb); }
+c-sel.rnd::after { -webkit-mask-image: var(--mi-shuffle); mask-image: var(--mi-shuffle); }
+c-sel.georepl::after,
+c-sel.georeplAlt::after { -webkit-mask-image: var(--mi-brush); mask-image: var(--mi-brush); }
 
 hr {
 	width: 100%;
@@ -1900,29 +1930,20 @@ button:hover {
 }
 
 #loadersvg {
-	width: 30vh;
-	height: 30vh;
+width: 30vh;
+height: 35vh;
+color: var(--flat-ink, #191c20);
 }
 
 #outer {
-	animation: outer 2s infinite linear;
+transform-box: fill-box;
+transform-origin: center;
+animation: loaderSpin 1.1s linear infinite;
 }
 
-#inner {
-	animation: inner 2s infinite linear;
+@keyframes loaderSpin {
+to { transform: rotate(360deg); }
 }
-
-@keyframes outer {
-	0% {transform: matrix(1, 0, 0, 1, 256, 256) rotate(0deg);}
-	100% {transform: matrix(1, 0, 0, 1, 256, 256) rotate(360deg);}
-}
-
-@keyframes inner {
-	0% {transform: matrix(1, 0, 0, 1, 256, 256) rotate(90deg);}
-	100% {transform: matrix(1, 0, 0, 1, 256, 256) rotate(-450deg);}
-}
-
- 
 
 #obstaclecount {
     position: fixed;
@@ -2062,18 +2083,41 @@ c-tile:nth-last-child(35n-4):not(.\31 81):not(.\31 82):not(.\31 83):not(.\31 84)
     right: -9pt;
 }
 
+#tprev::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    transform: translate(-50%, -50%);
+    background-color: var(--maintxt, #e8ebf0);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    pointer-events: none;
+}
+
+#tprev.colorpicker::after { -webkit-mask-image: var(--mi-colorize); mask-image: var(--mi-colorize); }
+#tprev.erase::after { -webkit-mask-image: var(--mi-eraser); mask-image: var(--mi-eraser); }
+#tprev.startGeo::after,
+#tprev.endGeo::after { -webkit-mask-image: var(--mi-brush); mask-image: var(--mi-brush); }
+
 #tprev.colorpicker {
-    background: url(colorpicker.png) !important;
+    background-image: none !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
     background-size: 55% !important;
     background-color: var(--mainbg) !important;
     opacity: 1;
-    filter: brightness(80%) sepia(0) saturate(75) hue-rotate(165deg);
+    filter: none !important;
 }
 
 #tprev.erase {
-    background: url(eraser.png) !important;
+    background-image: none !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
     background-size: 63% !important;
@@ -2087,22 +2131,22 @@ c-tile:nth-last-child(35n-4):not(.\31 81):not(.\31 82):not(.\31 83):not(.\31 84)
 }
 
 #tprev.startGeo {
-    background: url(geobrush.png) !important;
+    background-image: none !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
     background-size: 95% !important;
     background-color: var(--mainbg) !important;
-    filter: brightness(80%) sepia(0) saturate(75) hue-rotate(165deg);
+    filter: none !important;
     opacity: 1;
 }
 
 #tprev.endGeo {
-    background: url(geobrushAlt.png) !important;
+    background-image: none !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
     background-size: 95% !important;
     background-color: var(--mainbg) !important;
-    filter: brightness(80%) sepia(0) saturate(75) hue-rotate(165deg);
+    filter: none !important;
     opacity: 1;
 }
 

@@ -1392,21 +1392,22 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
     position: relative;
 }
 
-.brushcontainer c-sel.rnd::before {
-    content: "#";
+.brushcontainer c-sel.rnd::after {
+    content: "";
     position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 1;
-    color: #e8ebf0;
+    top: 50%;
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    transform: translate(-50%, -50%);
+    background-color: #e8ebf0;
+    -webkit-mask: var(--mi-shuffle) center / contain no-repeat;
+    mask: var(--mi-shuffle) center / contain no-repeat;
+    pointer-events: none;
 }
 
-.brushcontainer c-sel.rnd.selected::before {
-    color: #fff;
+.brushcontainer c-sel.rnd.selected::after {
+    background-color: #fff;
 }
 
 
@@ -1532,8 +1533,12 @@ body:has(#exportmenu[style*="block"]) #level {
 
  
 .checkcontainer .brushcontainer c-sel.rnd::before {
-    font-size: 20px !important;
-    line-height: 1 !important;
+    content: none !important;
+}
+
+.checkcontainer .brushcontainer c-sel.rnd::after {
+    width: 24px;
+    height: 24px;
 }
 
 
@@ -1548,22 +1553,42 @@ body:has(#exportmenu[style*="block"]) #level {
     background-position: center !important;
 }
 
-.checkcontainer .brushcontainer c-sel[class="0"] {
-    background-image: url(brushicon_eraser.png) !important;
+.checkcontainer .brushcontainer c-sel::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: 24px !important;
+    height: 24px !important;
+    transform: translate(-50%, -50%) !important;
+    background-color: #e8ebf0 !important;
+    background-image: none !important;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    pointer-events: none !important;
 }
 
-.checkcontainer .brushcontainer c-sel.clp {
-    background-image: url(brushicon_picker.png) !important;
+.checkcontainer .brushcontainer c-sel[class="0"]::after {
+    -webkit-mask-image: var(--mi-eraser);
+    mask-image: var(--mi-eraser);
 }
 
-.checkcontainer .brushcontainer c-sel.georepl {
-    background-image: url(brushicon_geo.png) !important;
-    background-position: center 34% !important;
+.checkcontainer .brushcontainer c-sel.clp::after {
+    -webkit-mask-image: var(--mi-colorize);
+    mask-image: var(--mi-colorize);
 }
 
-.checkcontainer .brushcontainer c-sel.georeplAlt {
-    background-image: url(brushicon_geo.png) !important;
-    background-position: center 34% !important;
+.checkcontainer .brushcontainer c-sel.georepl::after,
+.checkcontainer .brushcontainer c-sel.georeplAlt::after {
+    top: 38% !important;
+    width: 26px !important;
+    height: 26px !important;
+    -webkit-mask-image: var(--mi-brush);
+    mask-image: var(--mi-brush);
 }
 
  
@@ -1595,7 +1620,7 @@ body:has(#exportmenu[style*="block"]) #level {
 
  
 .checkcontainer .brushcontainer c-sel[class~="0"] {
-    background-image: url(brushicon_eraser.png) !important;
+    background-image: none !important;
 }
 
  
@@ -1608,6 +1633,10 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
 .checkcontainer .brushcontainer c-sel.selected {
     border-radius: 13px !important;
     background-color: var(--flat-accent-fill, #3f6fe0) !important;
+}
+
+.checkcontainer .brushcontainer c-sel.selected::after {
+    background-color: #fff !important;
 }
 
 

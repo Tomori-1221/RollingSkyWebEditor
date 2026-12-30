@@ -172,6 +172,12 @@
   line-height: 1;
 }
 
+.icon-btn.btn-xs svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
 .wave-wrap {
   position: relative;
   height: 208px;
