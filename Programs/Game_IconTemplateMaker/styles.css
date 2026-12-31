@@ -1134,3 +1134,81 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   .cp-row input[type="text"] { font-size: 16px; }
   .cp-row input[type="text"] { height: 30px; }
 }
+
+
+/* ==========================================================================
+   移动端：触控目标与版式
+   ========================================================================== */
+@media (max-width: 720px) {
+  /* 小按钮（展开/复位等）加大命中区 */
+  .link-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  /* 输入框 */
+  .field input[type="text"],
+  .field input[type="number"],
+  .field select,
+  .file-label,
+  .inline-toggle {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  /* 颜色字段按钮 */
+  .color-field-host,
+  .color-field {
+    min-height: 44px;
+  }
+
+  /* 勾选行：整行可点 */
+  .check-row {
+    min-height: 44px;
+    padding: 10px 0;
+  }
+
+  .check-row input[type="checkbox"],
+  .inline-toggle input[type="checkbox"] {
+    min-width: 28px;
+    min-height: 28px;
+    width: 28px;
+    height: 28px;
+  }
+
+  /* 滑块加高命中区 */
+  .range-line input[type="range"] {
+    height: 44px;
+  }
+
+  /* 卡片内边距放宽，标题行换行 */
+  .card {
+    padding: 20px 16px 24px;
+  }
+
+  .card-head {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .card-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  /* 顶部栏在窄屏折行 */
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+}

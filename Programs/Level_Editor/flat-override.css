@@ -1772,9 +1772,11 @@ pre {
 
 
 @media (max-width: 760px) {
+    /* 这里不要给 html/body 设 overflow：
+       根元素一旦声明 overflow，浏览器的滚动视口就与 body 的溢出规则脱节，
+       移动端的滚轮与触摸滑动会失效。横向溢出已由各页栅格本身控制。 */
     html, body {
         max-width: 100%;
-        overflow-x: hidden;
     }
 
     #startmenu {

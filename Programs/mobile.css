@@ -1,0 +1,359 @@
+/* ==========================================================================
+   Rolling Sky WebEditor — 移动端体验层 (≤ 720px)
+   目标：触控目标 ≥44px、版式留白更舒展、滑动不被劫持、安全区适配。
+   在各页私有样式之后加载，统一覆盖全站移动端表现。
+   ========================================================================== */
+
+@media (max-width: 720px) {
+  /* ---------- 基础：字号与行高放大，减少拥挤 ---------- */
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 72px;
+  }
+
+  body {
+    font-size: 16px;
+    line-height: 26px;
+    /* 避免 iOS 上橡皮筋回弹露出白边 */
+    overscroll-behavior-y: none;
+  }
+
+  /* ---------- 页面留白：拉开节奏 ---------- */
+  .page {
+    padding: var(--spacing-24) var(--spacing-16)
+      calc(var(--spacing-64) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .page-head {
+    row-gap: var(--spacing-16);
+    padding-bottom: var(--spacing-24);
+    margin-bottom: var(--spacing-32);
+  }
+
+  .page-title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .page-sub {
+    margin-top: var(--spacing-8);
+    font-size: 16px;
+    line-height: 26px;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    margin-bottom: var(--spacing-8);
+  }
+
+  /* ---------- 面板：内边距与段落节奏 ---------- */
+  .panel {
+    margin-bottom: var(--spacing-16);
+  }
+
+  .panel-head {
+    flex-wrap: wrap;
+    row-gap: var(--spacing-8);
+    padding: var(--spacing-16) var(--spacing-16) var(--spacing-12);
+  }
+
+  .panel-title {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .panel-body {
+    padding: var(--spacing-16) var(--spacing-16) var(--spacing-24);
+  }
+
+  .panel-body > * + * {
+    margin-top: var(--spacing-16);
+  }
+
+  /* ---------- 栅格：移动端单列并加大间隙 ---------- */
+  .grid {
+    gap: var(--spacing-16);
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* ---------- 按钮与触控目标：统一 ≥44px ---------- */
+  .btn,
+  button.btn,
+  .btn-sm,
+  .chip,
+  .tag,
+  .icon-btn {
+    min-height: 44px;
+  }
+
+  .btn-sm {
+    padding: 10px 16px;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* 输入控件：16px 起步，避免 iOS 聚焦时自动放大页面 */
+  .input,
+  .textarea:not(.data),
+  .select,
+  input[type="text"],
+  input[type="number"],
+  input[type="search"],
+  input[type="email"],
+  input[type="url"],
+  select,
+  textarea {
+    font-size: 16px;
+    line-height: 26px;
+    min-height: 44px;
+  }
+
+  .textarea {
+    line-height: 26px;
+  }
+
+  /* 分段控件 */
+  .segmented {
+    min-height: 44px;
+  }
+
+  .segmented button {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  /* 勾选框：扩大命中区域（视觉尺寸不变） */
+  input[type="checkbox"],
+  input[type="radio"] {
+    min-width: 28px;
+    min-height: 28px;
+    width: 28px;
+    height: 28px;
+    margin: 0 6px 0 0;
+  }
+
+  /* 取色器：原生色板默认只有 20px 高，窄屏放大到 44px 便于点选 */
+  input[type="color"] {
+    width: 100%;
+    min-width: 100%;
+    height: 44px;
+    min-height: 44px;
+    padding: 2px;
+    border: 2px solid var(--color-black, #000);
+    background: transparent;
+  }
+
+  /* 小尺寸图标按钮 / 内联按钮：补足 44px 触控高度 */
+  .toolbar-theme,
+  .btn-reset-inline {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* 返回类文字链：保证 44px 触控高度 */
+  a.startmenu-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* 范围滑块：加高命中区（覆盖各页私有样式的小高度） */
+  input[type="range"],
+  input[type="range"].scalar-range,
+  .range-row input[type="range"],
+  .slider,
+  .transport .seek,
+  .transport .vol-range {
+    height: 44px !important;
+    min-height: 44px;
+    background: transparent;
+  }
+
+  /* 文件选择按钮 */
+  input[type="file"]::file-selector-button {
+    height: 44px;
+    padding: 0 var(--spacing-16);
+  }
+
+  /* ---------- 链接与文字链：增大行高与点击区 ---------- */
+  .hint {
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .page-actions {
+    gap: var(--spacing-8);
+  }
+
+  .page-actions > * {
+    flex: 1 1 100%;
+  }
+
+  .page-actions .btn {
+    width: 100%;
+  }
+
+  /* ---------- 横向滚动容器：可惯性滑动 + 边缘提示 ---------- */
+  .page-nav-links,
+  .table-wrap,
+  .panel-scroll,
+  .tilesContainer,
+  .palette-board,
+  .preset-list,
+  .cs-palette-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .table-wrap {
+    /* 移动端表格：允许横向滑动查看全部列 */
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-wrap table {
+    min-width: max-content;
+  }
+
+  /* ---------- 表格单元格：加大触控与可读性 ---------- */
+  table {
+    font-size: 13px;
+  }
+
+  thead th,
+  tbody td {
+    padding: 10px 12px;
+  }
+
+  /* ---------- 顶部导航：更舒展，链接不挤 ---------- */
+  .topbar-in {
+    height: 64px;
+    padding: 0 var(--spacing-16);
+  }
+
+  .page-nav {
+    padding: var(--spacing-8) var(--spacing-16) var(--spacing-8);
+    row-gap: var(--spacing-8);
+  }
+
+  .page-nav-links a {
+    padding-left: var(--spacing-16);
+    padding-right: var(--spacing-16);
+    min-height: 44px;
+  }
+
+  /* ---------- 页脚与底部导航：安全区 ---------- */
+  .site-footer {
+    padding: var(--spacing-32)
+      max(var(--spacing-16), calc((100% - var(--w)) / 2 + var(--spacing-16)))
+      calc(var(--spacing-32) + env(safe-area-inset-bottom, 0px));
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-12);
+  }
+
+  .bottom-nav {
+    display: flex;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+  }
+
+  body.has-bottom-nav {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ---------- 通用：禁止双击缩放，保留滚动 ---------- */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  /* 避免 iOS 长按弹出系统菜单干扰操作 */
+  .btn,
+  .icon-btn,
+  .chip {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+/* ---------- 超窄屏（≤ 400px）再收一档 ---------- */
+@media (max-width: 400px) {
+  .page {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  /* 页头导航使用负边距通栏，边距需与 .page 内边距一致，否则会溢出 */
+  .page > .page-nav,
+  .manual > .page-nav {
+    margin-left: -12px;
+    margin-right: -12px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .page-title {
+    font-size: 24px;
+  }
+
+  .btn,
+  button.btn {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+}
+
+/* ---------- 音乐可视化器：传输条在窄屏折行 ---------- */
+@media (max-width: 720px) {
+  .transport {
+    flex-wrap: wrap;
+  }
+
+  /* 主行动按钮独占一行，避免横向溢出（basis 100% + 不收缩） */
+  .transport .btn.transport-btn {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+
+  /* 其余控件按内容宽度排列并允许换行 */
+  .transport .time,
+  .transport .check-inline {
+    flex: 0 0 auto;
+  }
+
+  .transport .icon-btn,
+  .transport-play {
+    flex: 0 0 44px;
+  }
+
+  /* 传输条内所有盒模型统一 border-box：
+     否则 44px 宽 + 2px 描边 + padding 会把最后一格顶出屏幕 */
+  .transport,
+  .transport * {
+    box-sizing: border-box;
+  }
+
+  /* 分隔线在窄屏隐藏，给控件让出空间 */
+  .transport .transport-sep {
+    display: none;
+  }
+}

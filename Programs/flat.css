@@ -232,9 +232,14 @@ a {
   border-radius: 0;
 }
 
+@media (hover: hover) {
+
+
 a:hover {
   text-decoration: none;
 }
+}
+
 
 img {
   max-width: 100%;
@@ -334,9 +339,14 @@ img {
   letter-spacing: var(--tracking-heading);
 }
 
+@media (hover: hover) {
+
+
 .brand:hover {
   text-decoration: none;
 }
+}
+
 
 .brand-mark {
   width: 36px;
@@ -384,12 +394,17 @@ img {
   transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
+@media (hover: hover) {
+
+
 .topbar-links a:hover,
 .topbar-links button:hover {
   background: var(--ink);
   color: var(--canvas);
   text-decoration: none;
 }
+}
+
 
 .topbar-links a.is-current {
   background: var(--ink);
@@ -449,11 +464,16 @@ img {
   transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
+@media (hover: hover) {
+
+
 .page-nav-back:hover {
   background: var(--ink);
   color: var(--canvas) !important;
   text-decoration: none;
 }
+}
+
 
 .page-nav-links {
   margin-left: auto;
@@ -474,11 +494,16 @@ img {
   transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
+@media (hover: hover) {
+
+
 .page-nav-links a:hover {
   background: var(--ink);
   color: var(--canvas);
   text-decoration: none;
 }
+}
+
 
 .page-nav a.is-current {
   background: var(--ink);
@@ -509,10 +534,15 @@ img {
     border-color var(--motion) linear;
 }
 
+@media (hover: hover) {
+
+
 .icon-btn:hover {
   background: var(--ink);
   color: var(--canvas);
 }
+}
+
 
 .icon-btn:active {
   background: var(--color-signal-pink);
@@ -599,10 +629,15 @@ img {
   color: var(--card-ink);
   overflow: hidden;
   transition: background-color var(--motion) linear, color var(--motion) linear;
-}.panel:hover {
+}
+
+@media (hover: hover) {
+.panel:hover {
   background: var(--card-bg);
   color: var(--card-ink);
-}.panel-head {
+}
+}
+.panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -669,12 +704,17 @@ button.btn {
     color var(--motion) linear;
 }
 
+@media (hover: hover) {
+
+
 .btn:hover {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--canvas);
   text-decoration: none;
 }
+}
+
 
 .btn:active {
   background: var(--color-signal-pink);
@@ -702,11 +742,16 @@ button.btn {
   color: var(--canvas);
 }
 
+@media (hover: hover) {
+
+
 .btn.btn-primary:hover {
   background: var(--canvas);
   border-color: var(--ink);
   color: var(--ink);
 }
+}
+
 
 .btn.btn-primary:active {
   background: var(--color-signal-pink);
@@ -728,11 +773,16 @@ button.btn {
   padding-right: var(--spacing-16);
 }
 
+@media (hover: hover) {
+
+
 .btn.btn-ghost:hover {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--canvas);
 }
+}
+
 
 .btn.btn-ghost:active {
   background: var(--color-signal-pink);
@@ -773,11 +823,16 @@ button.btn {
     border-color var(--motion) linear;
 }
 
+@media (hover: hover) {
+
+
 .chip:hover,
 .tag:hover {
   background: var(--ink);
   color: var(--canvas);
 }
+}
+
 
 .chip svg,
 .tag svg {
@@ -845,12 +900,17 @@ select {
   min-height: 96px;
 }
 
+@media (hover: hover) {
+
+
 .input:hover,
 .textarea:hover,
 .select:hover {
   background: var(--canvas);
   border-color: var(--ink);
 }
+}
+
 
 .input:focus,
 .textarea:focus,
@@ -964,9 +1024,14 @@ select {
   transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
+@media (hover: hover) {
+
+
 .bottom-nav a:hover {
   text-decoration: none;
 }
+}
+
 
 .bottom-nav .bn-icon {
   width: 40px;
@@ -1244,10 +1309,15 @@ input[type="file"]::file-selector-button {
   transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
+@media (hover: hover) {
+
+
 input[type="file"]::file-selector-button:hover {
   background: var(--canvas);
   color: var(--ink);
 }
+}
+
 
 /* ==========================================================================
    Manual page — 侧栏导航
@@ -1284,12 +1354,17 @@ input[type="file"]::file-selector-button:hover {
   transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
+@media (hover: hover) {
+
+
 .manual .manual-nav a:hover,
 .manual .manual-nav a.is-active {
   background: var(--ink);
   color: var(--canvas);
   border-bottom-color: transparent;
 }
+}
+
 
 @media (max-width: 860px) {
   .manual .manual-nav { top: auto; }

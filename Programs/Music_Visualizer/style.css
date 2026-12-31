@@ -2073,3 +2073,72 @@
     grid-template-columns: auto minmax(0, 1fr);
   }
 }
+
+
+/* ==========================================================================
+   移动端：触控目标与播放控件
+   ========================================================================== */
+@media (max-width: 720px) {
+  /* 取色器：私有样式把高度压到 22px，窄屏放大到 44px 便于点选 */
+  .ring-color input[type="color"] {
+    height: 44px;
+    min-height: 44px;
+    padding: 2px;
+    border: 2px solid var(--rule);
+  }
+
+  /* 传输条按钮：加大到 44px，避免误触 */
+  .transport .icon-btn,
+  .transport-play {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .transport .btn-sm,
+  .transport .btn {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+
+  /* 进度条加高命中区 */
+  .transport .seek {
+    height: 44px;
+    min-height: 44px;
+    order: 10;
+    flex-basis: 100%;
+  }
+
+  .transport {
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    gap: 10px;
+  }
+
+  /* 控件行换行，读数不再挤在标签旁 */
+  .control-row,
+  .control-head {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .cue-input-row,
+  .export-row,
+  .center-row {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  /* 输入控件 */
+  .cue-input,
+  .field input,
+  .field select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .check-inline {
+    min-height: 44px;
+    padding: 8px 0;
+  }
+}

@@ -778,3 +778,60 @@
 .ratio-btn.active em {
   color: var(--color-black);
 }
+
+
+/* ==========================================================================
+   移动端：触控目标与版式
+   ========================================================================== */
+@media (max-width: 720px) {
+  /* 滑块加高命中区 */
+  .slider {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .range-row {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  /* 比例/徽标选择按钮 */
+  .ratio-btn,
+  .badge-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 14px;
+  }
+
+  .ratio-picker,
+  .badge-buttons {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* 表单两列改单列 */
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .form-group-full {
+    grid-column: 1;
+  }
+
+  /* 模板卡：加大点击区 */
+  .template-option,
+  .template-card {
+    min-height: 44px;
+  }
+
+  /* 画布预览不再超出屏幕 */
+  .canvas-frame canvas {
+    max-width: 100%;
+  }
+
+  .download-row {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+}

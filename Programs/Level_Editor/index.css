@@ -200,6 +200,11 @@ c-sel:active {
 	touch-action: none !important;
 }
 
+/* 工具激活（选区/矩形/直线）时，画布锁定触摸手势，避免页面滚动抢走拖拽 */
+#canvas.tool-drag {
+	touch-action: none !important;
+}
+
 #selmenu {
    width: 100%;
    height: 20%;

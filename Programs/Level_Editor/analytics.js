@@ -307,9 +307,14 @@ document.addEventListener(
   document.addEventListener(
     "touchmove",
     (e) => {
-      (touchHasMoved = !0), "C-TILE" == e.target.tagName && mobiledragdraw(e);
+      touchHasMoved = !0;
+      /* 工具模式（选区/矩形/直线）由 EditorTools 的 Pointer Events 处理，这里不碰 */
+      if (window.EditorTools && EditorTools.isToolActive()) return;
+      /* 未进入落笔状态时放行，保证页面可以正常滚动 */
+      if (!allowdraw) return;
+      "C-TILE" == e.target.tagName && mobiledragdraw(e);
     },
-    !1
+    { passive: false }
   ),
   document.addEventListener(
     "touchend",
@@ -318,13 +323,21 @@ document.addEventListener(
     },
     !1
   ),
-  document.addEventListener("touchmove", function (e) {
-    1 !== e.scale && e.preventDefault();
-  });
+  document.addEventListener(
+    "touchmove",
+    function (e) {
+      /* 仅拦截双指缩放。
+         注意：e.scale 只在 touchstart/touchend 可靠，touchmove 中常为 undefined，
+         因此必须以 touches.length 判断多指，不能用 scale 比较。
+         单指滑动必须放行，否则移动端整个页面无法滚动。 */
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    },
+    { passive: false }
+  );
 var isGeoStartBrush = !1,
   isGeoEndBrush = !1;
 function mobiledragdraw(e) {
-  e.preventDefault(), preventNaNval();
+  preventNaNval();
   try {
     var t = document.elementsFromPoint(
       e.touches[0].clientX,
@@ -337,7 +350,10 @@ function mobiledragdraw(e) {
       );
     if (allowdraw && "C-TILE" == t.tagName && !iscolorpicking) {
        
+      /* 工具模式下交给 EditorTools 处理（选区/矩形/直线），不落笔也不拦截滚动 */
       if (window.EditorTools && EditorTools.isToolActive()) return;
+      /* 不在此处 preventDefault：画布的 touch-action 已由 .notouchaction 随落笔状态控制，
+         避免重复拦截导致页面在画布区域完全无法滚动 */
       if (isGeoStartBrush) {
         applyGeoBrush(t, t.className, "start");
         return;
@@ -2146,5 +2162,5 @@ document.addEventListener("keydown", (e) => {
    
   (function () {
     var s = document.createElement("script");
-    (s.src = "editor-tools.js"), document.head.appendChild(s);
+    (s.src = "editor-tools.js?v=20261231u"), document.head.appendChild(s);
   })();

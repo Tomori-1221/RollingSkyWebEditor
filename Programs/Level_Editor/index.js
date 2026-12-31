@@ -8,7 +8,7 @@ function LOGIN() {
     return Math.floor(Math.random() * (e - A)) + A;
   }
   function e(e, b, s = 0, u = 99) {
-    (document.body.style.overflow = "hidden auto"),
+    (document.body.style.overflow = "auto"),
       (document.body.scrollTop = 0),
       (document.documentElement.scrollTop = 0),
       window.scrollTo(0, 0),
@@ -27,7 +27,7 @@ function LOGIN() {
             101 > num && (i.innerHTML = num + "%"),
             120 == num && (t.style.opacity = 0))
           : (clearInterval(r),
-            (document.body.style.overflow = "hidden auto"),
+            (document.body.style.overflow = "auto"),
             (t.style.display = "none"));
       }, l + d);
     }
@@ -40,7 +40,7 @@ function LOGIN() {
   }
   function o() {
     console.log("Successful Login"),
-      sqdldev.runjs("analytics.js"),
+      sqdldev.runjs("analytics.js?v=20261231u"),
       (document.getElementById("doc").style.opacity = 1),
       e("0", !1, s + 1);
   }

@@ -1083,3 +1083,97 @@ input[type="range"].scalar-range {
   padding: 4px 8px;
   border-bottom: 2px solid var(--rule);
 }
+
+
+/* ==========================================================================
+   移动端：触控目标与版式
+   ========================================================================== */
+@media (max-width: 720px) {
+  /* RGB 数字输入：窄屏换行排列，避免被压成十几像素宽 */
+  .rgb-inputs {
+    flex-wrap: wrap;
+  }
+
+  .rgb-input {
+    flex: 1 1 76px;
+  }
+
+  .rgb-input input {
+    width: 100%;
+    min-width: 56px;
+  }
+
+  /* 分段切换 / 页签：加大点击区 */
+  .segmented button,
+  .group-tabs button {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+
+  /* 搜索框与名称输入 */
+  .search-box input,
+  .name-input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  /* 预设列表：加大行高，横向滑动更顺畅 */
+  .preset-list {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+
+  .preset-list button,
+  .preset-item {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+
+  /* 色卡网格：两列 + 更大间距 */
+  .palette-board {
+    padding: 0 12px 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .palette-grid {
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .swatch-card {
+    padding: 12px;
+  }
+
+  /* 三栏改为单列流式布局 */
+  .cs-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .preset-pane,
+  .palette-pane,
+  .edit-pane {
+    height: auto;
+    max-height: none;
+  }
+
+  /* RGB 数值三格平分，避免挤压 */
+  .rgb-inputs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .rgb-input input {
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  /* 过滤行换行 */
+  .filter-row {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+}

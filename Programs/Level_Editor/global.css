@@ -34,8 +34,11 @@ a.danger {
 html {
 	background: var(--mainbackground);
 	color: var(--maintxt);
-	position: absolute;
+	/* 这里原本是 position:absolute，根元素脱离文档流后，
+	   移动端的滚轮与触摸滑动都无法带动视口滚动；改回 relative。 */
+	position: relative;
 	width: 100%;
+	min-height: 100%;
 	margin: 0;
 }
 :root {

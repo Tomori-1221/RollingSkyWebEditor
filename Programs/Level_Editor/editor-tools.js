@@ -223,6 +223,7 @@
       safe(host.geoendbrushoff);
     }
     syncTrayUI();
+    syncCanvasTouchAction();
   }
 
    
@@ -238,14 +239,8 @@
     if (!tool) return false;
     var t = e.target;
     if (!t || t.tagName !== "C-TILE") return false;
-    var type = e.type;
-    if (tool === "select") {
-      if (type === "mousedown") selectStart(t);
-      else if (type === "mousemove") selectMove(t);
-      return true;
-    }
-    if (type === "mousedown") shapeStart(t);
-    else if (type === "mousemove") shapeMove(t);
+    /* 工具交互已统一由 Pointer Events 处理（同时覆盖鼠标与触摸），
+       这里只拦截默认的落笔绘制 */
     return true;
   }
 
@@ -436,6 +431,61 @@
   }
   window.addEventListener("scroll", selSyncSoon, { passive: true });
   window.addEventListener("resize", selSyncSoon);
+
+  /* ---------- Pointer Events：鼠标与触摸统一的手势 ---------- */
+  var toolPointerId = null;
+
+  function tileFromPoint(x, y) {
+    var el = document.elementFromPoint(x, y);
+    while (el && el !== document) {
+      if (el.tagName === "C-TILE") return el;
+      el = el.parentNode;
+    }
+    return null;
+  }
+
+  function onToolPointerDown(e) {
+    if (!tool) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    var t = e.target;
+    if (!t || t.tagName !== "C-TILE") return;
+    toolPointerId = e.pointerId;
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch (err) {}
+    e.preventDefault();
+    if (tool === "select") selectStart(t);
+    else shapeStart(t);
+  }
+
+  function onToolPointerMove(e) {
+    if (!tool || toolPointerId !== e.pointerId) return;
+    var t = tileFromPoint(e.clientX, e.clientY);
+    if (!t) return;
+    e.preventDefault();
+    if (tool === "select") selectMove(t);
+    else shapeMove(t);
+  }
+
+  function onToolPointerUp(e) {
+    if (toolPointerId !== e.pointerId) return;
+    toolPointerId = null;
+    try {
+      canvas.releasePointerCapture(e.pointerId);
+    } catch (err) {}
+    endStroke();
+  }
+
+  /* 工具激活时画布禁用触摸滚动，保证拖拽手势不被页面滚动抢走 */
+  function syncCanvasTouchAction() {
+    if (!canvas) return;
+    canvas.classList.toggle("tool-drag", !!tool);
+  }
+
+  document.addEventListener("pointerdown", onToolPointerDown, { passive: false });
+  document.addEventListener("pointermove", onToolPointerMove, { passive: false });
+  document.addEventListener("pointerup", onToolPointerUp);
+  document.addEventListener("pointercancel", onToolPointerUp);
 
   function readSel() {
     var w = sel.c1 - sel.c0 + 1,

@@ -86,10 +86,15 @@
     border-color var(--motion) linear;
 }
 
+@media (hover: hover) {
+
+
 .fab:hover {
   background: var(--canvas);
   color: var(--ink);
 }
+}
+
 
 .fab:active {
   background: var(--color-signal-pink);
@@ -124,10 +129,15 @@
     border-color var(--motion) linear;
 }
 
+@media (hover: hover) {
+
+
 .btn-tonal:hover {
   background: var(--ink);
   color: var(--canvas);
 }
+}
+
 
 .btn-tonal:active {
   background: var(--color-signal-pink);
@@ -168,10 +178,15 @@
   background: var(--card-bg);
   color: var(--card-ink);
   transition: background-color var(--motion) linear, color var(--motion) linear;
-}.quick-card:hover {
+}
+
+@media (hover: hover) {
+.quick-card:hover {
   background: var(--card-bg);
   color: var(--card-ink);
-}.quick-title {
+}
+}
+.quick-title {
   margin: 0 0 var(--spacing-16);
   font-size: var(--text-body);
   font-weight: var(--font-weight-black);
@@ -300,10 +315,15 @@
   text-decoration: none;
   overflow: hidden;
   transition: background-color var(--motion) linear, color var(--motion) linear;
-}.tool:hover {
+}
+
+@media (hover: hover) {
+.tool:hover {
   background: var(--card-bg);
   color: var(--card-ink);
-}.tool-head {
+}
+}
+.tool-head {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr) 40px;
   grid-template-areas:
@@ -407,10 +427,15 @@
   grid-row: span 2;
   --card-bg: var(--feature-bg);
   --card-ink: var(--feature-ink);
-}.tool--feature:hover {
+}
+
+@media (hover: hover) {
+.tool--feature:hover {
   --card-bg: var(--feature-bg);
   --card-ink: var(--feature-ink);
-}.tool--feature .tool-icon {
+}
+}
+.tool--feature .tool-icon {
   width: 64px;
   height: 64px;
 }
