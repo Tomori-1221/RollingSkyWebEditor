@@ -14,8 +14,7 @@
     padding: 7px;
     background: var(--flat-surface);
     border: 1px solid var(--flat-line-2);
-    border-radius: 20px;
-    box-shadow: 0 10px 24px -16px rgba(16, 20, 28, 0.55);
+    border-radius: 0;
 }
 
 .sl-row {
@@ -31,7 +30,7 @@
     place-items: center;
     padding: 0;
     border: 0;
-    border-radius: 12px;
+    border-radius: 0;
     background: transparent;
     color: var(--flat-ink-2);
     cursor: pointer;
@@ -45,11 +44,11 @@
 
 .sl-btn.on {
     background: var(--flat-accent-fill);
-    color: #fff;
+    color: var(--flat-ink);
 }
 
 .sl-btn:disabled {
-    opacity: 0.32;
+    opacity: 1;
     cursor: default;
 }
 
@@ -72,7 +71,7 @@
     height: 28px;
     padding: 0 10px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 0;
     background: transparent;
     color: var(--flat-ink);
     font: inherit;
@@ -88,7 +87,7 @@
 }
 
 .sl-act:disabled {
-    opacity: 0.35;
+    opacity: 1;
     cursor: default;
 }
 
@@ -178,12 +177,8 @@ body[data-palette="right"] .sl-selbar {
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: 0;
     background: transparent !important;
-    box-shadow: none !important;
-    -webkit-box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
     z-index: auto !important;
     transition: none !important;
 }
@@ -197,12 +192,11 @@ body[data-palette="right"] .sl-selbar {
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
-    border-radius: 12px !important;
+    border-radius: 0;
     outline: none !important;
     background: transparent !important;
     background-color: transparent !important;
     background-image: none !important;
-    box-shadow: none !important;
     color: var(--flat-ink-2) !important;
     opacity: 1 !important;
     overflow: visible !important;
@@ -218,7 +212,6 @@ body[data-palette="right"] .sl-selbar {
     color: var(--flat-ink) !important;
     opacity: 1 !important;
     transform: none !important;
-    box-shadow: none !important;
     filter: none !important;
 }
 
@@ -229,10 +222,9 @@ body[data-palette="right"] .sl-selbar {
 
 .sl-tray .brushcontainer c-sel.selected {
     background-color: var(--flat-accent-fill) !important;
-    color: #fff !important;
+    color: var(--flat-ink) !important;
     outline: 0 !important;
-    border-radius: 12px !important;
-    box-shadow: none !important;
+    border-radius: 0;
 }
 
 
@@ -320,9 +312,8 @@ body[data-palette="right"] .sl-selbar {
     display: none;
     box-sizing: border-box;
     border: 2px solid var(--flat-accent);
-    background: rgba(122, 162, 255, 0.16);
-    background: color-mix(in srgb, var(--flat-accent) 14%, transparent);
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35) inset;
+    /* 红色半透明填充 + 不透明实色边框（与小地图高亮同色） */
+    background: color-mix(in srgb, var(--flat-accent) 20%, transparent);
     pointer-events: none;
 }
 
@@ -332,9 +323,9 @@ body[data-palette="right"] .sl-selbar {
     bottom: 100%;
     margin-bottom: 4px;
     padding: 2px 7px;
-    border-radius: 6px;
+    border-radius: 0;
     background: var(--flat-accent-fill);
-    color: #fff;
+    color: var(--flat-ink);
     font: 600 11px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     white-space: nowrap;
 }
@@ -351,8 +342,7 @@ body[data-palette="right"] .sl-selbar {
     padding: 8px 8px 15px;
     background: var(--flat-surface);
     border: 1px solid var(--flat-line-2);
-    border-radius: 10px;
-    box-shadow: 0 10px 24px -16px rgba(16, 20, 28, 0.55);
+    border-radius: 0;
 }
 
 .sl-minimap.show {
@@ -411,15 +401,12 @@ body[data-palette="right"] .sl-selbar {
     width: 16px;
     height: 11px;
     box-sizing: border-box;
-    border-radius: 3px;
+    border-radius: 0;
     cursor: nwse-resize;
     touch-action: none;
     outline: none;
     opacity: 0.75;
-    background:
-        linear-gradient(135deg, transparent 0 22%, var(--flat-ink-3) 22% 34%, transparent 34% 46%,
-            var(--flat-ink-3) 46% 58%, transparent 58% 70%, var(--flat-ink-3) 70% 82%, transparent 82%)
-        no-repeat center / 10px 10px;
+    background: var(--flat-surface);
 }
 
 .sl-minimap.has-level .sl-minimap-resize {
@@ -432,7 +419,6 @@ body[data-palette="right"] .sl-selbar {
 
 .sl-minimap-resize:focus-visible {
     opacity: 1;
-    box-shadow: 0 0 0 2px var(--flat-accent);
 }
 
  
@@ -445,7 +431,7 @@ body[data-palette="right"] .sl-selbar {
 
 .sl-minimap canvas {
     display: block;
-    border-radius: 6px;
+    border-radius: 0;
 }
 
 .sl-minimap-jump input {
@@ -456,7 +442,7 @@ body[data-palette="right"] .sl-selbar {
     margin: 0;
     padding: 0 6px;
     border: 1px solid var(--flat-line-2);
-    border-radius: 6px;
+    border-radius: 0;
     background: var(--flat-bg);
     color: var(--flat-ink);
     font: 500 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -489,9 +475,9 @@ body[data-palette="right"] .sl-selbar {
     margin: 0;
     padding: 0 8px;
     border: 0;
-    border-radius: 6px;
+    border-radius: 0;
     background: var(--flat-accent-fill);
-    color: #fff;
+    color: var(--flat-ink);
     font: 600 12px/1 inherit;
     font-family: inherit;
     cursor: pointer;
@@ -515,7 +501,6 @@ body[data-palette="right"] .sl-selbar {
 }
 
 .sl-minimap-stack canvas + canvas:focus-visible {
-    box-shadow: 0 0 0 2px var(--flat-surface), 0 0 0 4px var(--flat-accent);
 }
 
 body[data-palette="left"] .sl-minimap {
@@ -594,7 +579,7 @@ body:has(#obstaclecount[style*="block"]) .sl-minimap {
 /* Keyboard focus for icon-only brush controls */
 .sl-tray .brushcontainer c-sel[tabindex]:focus-visible,
 .brushcontainer c-sel[tabindex]:focus-visible {
-    outline: 2px solid var(--flat-accent, #35589f) !important;
+    outline: 2px solid var(--flat-accent, var(--color-signal-pink)) !important;
     outline-offset: 2px !important;
-    border-radius: 6px;
+    border-radius: 0;
 }

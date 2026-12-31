@@ -1,80 +1,119 @@
+/* ==========================================================================
+   Tile 查询 — 极简扁平风页面私有样式
+   基础层（token / 面板 / 输入框 / 页脚）来自 Programs/flat.css
+   本文件只负责页面布局与查询结果区块。
+   ========================================================================== */
 
-
-
-
+/* ---------- 页面骨架 ---------- */
 .topbar-links a.is-current {
-  color: var(--ink);
-  background: var(--surface-alt);
+  background: var(--ink);
+  color: var(--canvas);
 }
 
- 
-.page { max-width: 920px; }
+.page {
+  max-width: var(--page-max-width);
+}
 
-.lookup-panel { margin-bottom: 24px; }
+/* ---------- 查询输入 ---------- */
+.lookup-panel {
+  margin-bottom: var(--spacing-24);
+}
 
-.lookup-field { display: block; }
+.lookup-field {
+  display: block;
+}
 
+/* 大写标签 12 / 700 / 0.12em */
 .field-label {
   display: block;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  margin-bottom: var(--spacing-8);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-label);
+  line-height: var(--leading-label);
   text-transform: uppercase;
-  color: var(--ink-3);
-  margin-bottom: 8px;
 }
 
 .lookup-input-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--element-gap);
   flex-wrap: wrap;
 }
 
+/* 大号输入框：保留大字号，改为直角 2px 描边 */
 .input-lg {
   width: 190px;
-  font-size: 26px;
-  font-weight: 600;
   padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: var(--text-heading);
+  font-weight: var(--font-weight-bold);
   letter-spacing: 0.02em;
 }
 
+.input-lg:hover {
+  border-color: var(--ink);
+  background: var(--canvas);
+}
+
+.input-lg:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+  border-color: var(--ink);
+}
+
+/* 直角描边标签 */
 .lookup-slug {
-  font-size: 13px;
-  color: var(--ink-2);
-  padding: 4px 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-alt);
+  padding: 4px var(--spacing-8);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-label);
+  line-height: var(--leading-label);
+  text-transform: uppercase;
 }
 
 .hint {
-  margin: 10px 0 0;
-  font-size: 12px;
-  color: var(--ink-3);
-  line-height: 1.6;
+  margin: var(--spacing-8) 0 0;
+  color: var(--ink);
+  font-size: var(--text-label);
+  line-height: 18px;
 }
 
- 
-.result-panel { margin-bottom: 24px; }
+/* ---------- 查询结果 ---------- */
+.result-panel {
+  margin-bottom: var(--spacing-24);
+}
 
 .result-body {
   display: flex;
   align-items: flex-start;
-  gap: 24px;
+  gap: var(--spacing-24);
   flex-wrap: wrap;
-  padding-bottom: 20px;
+  padding-bottom: var(--spacing-24);
 }
 
+/* 瓦片像素预览：保留 pixelated 与 zoom 缩放，改为 2px 直角描边
+   background-origin: border-box 让 64px 精灵单元格与 64px 外框精确对齐，
+   描边压在格子外沿，不会裁掉瓦片画面。 */
 .tile-preview {
-   
   width: 64px;
   height: 64px;
   zoom: 1.5;
   flex: 0 0 auto;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background-color: var(--surface-alt);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background-color: var(--canvas);
+  background-origin: border-box;
   image-rendering: pixelated;
   background-repeat: no-repeat;
 }
@@ -82,57 +121,68 @@
 .tile-info {
   flex: 1 1 320px;
   min-width: 240px;
-  font-size: 14px;
-  line-height: 1.9;
   color: var(--ink);
+  font-size: 14px;
+  line-height: 24px;
   word-break: break-word;
 }
 
 .tile-info c-lb {
   display: inline-block;
   min-width: 78px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  color: var(--ink);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-label);
+  line-height: var(--leading-label);
   text-transform: uppercase;
-  color: var(--ink-3);
 }
 
- 
+/* ---------- GeoBuffer 排版区 ---------- */
 .geo-wrap {
-  border-top: 1px solid var(--line);
-  padding: 18px 20px 20px;
-  background: var(--surface-alt);
+  padding: var(--spacing-24);
+  border-top: 2px solid var(--rule);
+  background: var(--canvas);
 }
 
 .geo-title {
-  margin: 0 0 8px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  margin: 0 0 var(--spacing-16);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-label);
+  line-height: var(--leading-label);
   text-transform: uppercase;
-  color: var(--ink-3);
 }
 
 .geo-debug {
   display: block;
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--ink-2);
+  padding: var(--spacing-16);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  line-height: 20px;
   white-space: pre-wrap;
   word-break: break-all;
   max-height: 260px;
   overflow: auto;
 }
 
-#resultState[data-state="empty"] { color: var(--ink-3); }
+/* 状态徽标：空状态只用黑/白变量 */
+#resultState[data-state="empty"] {
+  color: var(--ink);
+}
 
 @media (max-width: 640px) {
-  .result-body { gap: 14px; }
-  .input-lg { width: 100%; font-size: 24px; }
-  .lookup-input-row { gap: 8px; }
-  .lookup-slug { font-size: 12px; }
-  .tile-info { line-height: 1.8; }
-  .tile-info c-lb { min-width: 64px; font-size: 10.5px; }
-  .geo-wrap { padding: 14px 16px 16px; }
+  .result-body { gap: var(--spacing-16); }
+  .input-lg { width: 100%; font-size: var(--text-heading); }
+  .lookup-input-row { gap: var(--spacing-8); }
+  .lookup-slug { font-size: var(--text-label); }
+  .tile-info { line-height: 22px; }
+  .tile-info c-lb { min-width: 64px; font-size: var(--text-label); }
+  .geo-wrap { padding: var(--spacing-16); }
 }

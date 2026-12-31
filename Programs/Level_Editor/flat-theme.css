@@ -1,0 +1,568 @@
+/* ==========================================================================
+   Level Editor — 极简扁平风主题层（最后加载，覆盖基础与结构样式）
+   零阴影 / 零渐变 / 全直角 / 2px 纯色描边 / hover 反转 / 按下信号粉
+   ========================================================================== */
+
+:root {
+  --ed-ink: var(--flat-ink);
+  --ed-bg: var(--flat-bg);
+  --ed-surface: var(--flat-surface);
+  --ed-line: var(--flat-line);
+  --ed-pink: var(--signal-pink);
+  --ed-mint: var(--mint);
+  --ed-yellow: var(--highlight);
+  --ed-ochre: var(--ochre);
+}
+
+/* ---------- 通用文字 ---------- */
+html,
+body,
+#doc,
+#level,
+.startmenu-content,
+.exportmenu-content,
+.contents,
+.checkcontainer,
+.sl-tray,
+.sl-minimap {
+  font-family: var(--font-sans);
+  color: var(--ed-ink);
+}
+
+/* ---------- 起始菜单 / 导出菜单 ---------- */
+#startmenu,
+#exportmenu {
+  background: var(--ed-bg);
+  border: 2px solid var(--ed-ink);
+  border-radius: 0;
+}
+
+.startmenu-titlebar,
+.exportmenu-titlebar {
+  background: var(--ed-surface);
+  border-bottom: 2px solid var(--ed-ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.startmenu-title,
+.exportmenu-title {
+  font-weight: 900;
+  letter-spacing: var(--tracking-heading);
+  color: var(--ed-ink);
+}
+
+/* 窗口控制：保留三色语义，改为直角小方块 */
+.startmenu-control,
+.exportmenu-control {
+  border-radius: 0;
+  border: 2px solid var(--ed-ink);
+  width: 14px;
+  height: 14px;
+}
+
+.startmenu-control.close,
+.exportmenu-control.close {
+  background: var(--ed-pink);
+}
+
+.startmenu-control.minimize,
+.exportmenu-control.minimize {
+  background: var(--ed-yellow);
+}
+
+.startmenu-control.maximize,
+.exportmenu-control.maximize {
+  background: var(--ed-mint);
+}
+
+.startmenu-content,
+.exportmenu-content {
+  background: var(--ed-bg);
+}
+
+.startmenu-content h1,
+.exportmenu-content h1 {
+  font-weight: 900;
+  letter-spacing: var(--tracking-heading-lg);
+  color: var(--ed-ink);
+}
+
+.startmenu-content h10,
+.exportmenu-content h10 {
+  color: var(--ed-ink);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.startmenu-divider,
+.exportmenu-divider {
+  height: 2px;
+  background: var(--ed-line);
+  margin: var(--spacing-24) 0;
+}
+
+.startmenu-card,
+.exportmenu-card {
+  background: var(--ed-surface);
+  border: 2px solid var(--ed-ink);
+  border-radius: 0;
+  padding: var(--spacing-24);
+  box-shadow: none;
+}.startmenu-card:hover,
+.exportmenu-card:hover {
+  background: var(--ed-surface);
+  color: var(--ed-ink);
+  border-color: var(--ed-ink);
+}
+
+.startmenu-card:hover h2,
+.startmenu-card:hover p,
+.startmenu-card:hover span,
+.exportmenu-card:hover h2,
+.exportmenu-card:hover p,
+.exportmenu-card:hover span {
+  color: inherit;
+}
+.startmenu-card h2,
+.exportmenu-card h2 {
+  font-weight: 900;
+  letter-spacing: var(--tracking-heading);
+  color: inherit;
+}
+
+.startmenu-card p span,
+.exportmenu-card p span {
+  color: inherit;
+}
+
+/* ---------- 按钮 ---------- */
+.startmenu-button,
+.exportmenu-button,
+.contents button,
+.palpos,
+.sl-btn,
+.sl-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+  min-height: 36px;
+  padding: 8px var(--spacing-16);
+  border: 2px solid var(--ed-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ed-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--motion) linear, color var(--motion) linear,
+    border-color var(--motion) linear;
+}
+
+.startmenu-button:hover,
+.exportmenu-button:hover,
+.contents button:hover,
+.palpos:hover,
+.sl-btn:hover:not(:disabled),
+.sl-act:hover:not(:disabled) {
+  background: var(--ed-ink);
+  border-color: var(--ed-ink);
+  color: var(--ed-bg);
+  text-decoration: none;
+}
+
+.startmenu-button:active,
+.exportmenu-button:active,
+.contents button:active,
+.palpos:active,
+.sl-btn:active:not(:disabled),
+.sl-act:active:not(:disabled) {
+  background: var(--ed-pink);
+  border-color: var(--ed-pink);
+  color: #ffffff;
+}
+
+/* 主行动按钮：黑底白字 */
+.startmenu-button.primary,
+.exportmenu-button.primary {
+  background: var(--ed-ink);
+  border-color: var(--ed-ink);
+  color: var(--ed-bg);
+}
+
+.startmenu-button.primary:hover,
+.exportmenu-button.primary:hover {
+  background: var(--ed-bg);
+  border-color: var(--ed-ink);
+  color: var(--ed-ink);
+}
+
+.startmenu-button.primary:active,
+.exportmenu-button.primary:active {
+  background: var(--ed-pink);
+  border-color: var(--ed-pink);
+  color: #ffffff;
+}
+
+.startmenu-button:disabled,
+.exportmenu-button:disabled,
+.contents button:disabled,
+.sl-btn:disabled,
+.sl-act:disabled {
+  background: transparent;
+  border-color: var(--ed-line);
+  color: var(--ed-line);
+  cursor: not-allowed;
+}
+
+/* ---------- 表单 ---------- */
+.startmenu-input,
+.exportmenu-input,
+.contents input[type="text"],
+.contents input[type="number"],
+.contents select,
+.sl-selbox input,
+input[type="text"],
+input[type="number"],
+select {
+  border: 2px solid var(--ed-ink);
+  border-radius: 0;
+  background: var(--ed-bg);
+  color: var(--ed-ink);
+  font-family: var(--font-sans);
+  box-shadow: none;
+  padding: 8px 12px;
+}
+
+.startmenu-input:focus,
+.exportmenu-input:focus,
+.contents input:focus,
+.contents select:focus {
+  outline: 2px solid var(--ed-ink);
+  outline-offset: 0;
+  border-color: var(--ed-ink);
+}
+
+.startmenu-input::placeholder,
+.exportmenu-input::placeholder {
+  color: var(--ed-ink);
+  opacity: 1;
+}
+
+/* ---------- 顶部工具栏 ---------- */
+.header {
+  background: var(--ed-surface);
+  border-bottom: 2px solid var(--ed-line);
+}
+
+.header .contents,
+.headerbelow {
+  background: var(--ed-surface);
+}
+
+.menu > span {
+  color: var(--ed-ink);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  font-size: var(--text-label);
+}
+
+.menu:hover > span {
+  background: var(--ed-ink);
+  color: var(--ed-bg);
+}
+
+.contents {
+  background: var(--ed-surface);
+  border: 2px solid var(--ed-ink);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.contents button {
+  border: 2px solid var(--ed-ink);
+}
+
+c-keybind {
+  color: var(--ed-ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 复选框与开关 ---------- */
+.checkcontainer {
+  background: var(--ed-surface);
+  border: 2px solid var(--ed-line);
+  border-radius: 0;
+}
+
+.checksubcontainer label {
+  color: var(--ed-ink);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.checkcontainer input[type="checkbox"],
+.checksubcontainer input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 2px solid var(--ed-ink);
+  border-radius: 0;
+  background-color: var(--ed-bg);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px 14px;
+  cursor: pointer;
+  position: relative;
+}
+
+.checkcontainer input[type="checkbox"]::before,
+.checkcontainer input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  background: var(--ed-ink);
+}
+
+.checkcontainer input[type="checkbox"]:checked {
+  background-color: var(--ed-ink);
+}
+
+.checkcontainer input[type="checkbox"]:checked::before {
+  width: 6px;
+  height: 12px;
+  left: 5px;
+  top: 1px;
+  transform: rotate(45deg);
+  background: var(--ed-bg);
+}
+
+.checkcontainer input[type="checkbox"]:checked::after {
+  width: 6px;
+  height: 12px;
+  left: 11px;
+  top: 1px;
+  transform: rotate(-45deg);
+  background: var(--ed-bg);
+}
+
+/* ---------- 笔刷 / 调色板位置 ---------- */
+.brushcontainer {
+  background: var(--ed-surface);
+  border: 2px solid var(--ed-line);
+  border-radius: 0;
+}
+
+.brushcontainer c-sel {
+  border: 2px solid var(--ed-ink);
+  border-radius: 0;
+  background: var(--ed-bg);
+}
+
+.brushcontainer c-sel:hover {
+  background: var(--ed-ink);
+}
+
+.brushcontainer c-sel.selected {
+  border-color: var(--ed-pink);
+  background: var(--ed-pink);
+}
+
+.palfrom-label {
+  color: var(--ed-ink);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  font-size: var(--text-label);
+}
+
+.palpos[aria-pressed="true"] {
+  background: var(--ed-ink);
+  border-color: var(--ed-ink);
+  color: var(--ed-bg);
+}
+
+/* ---------- 主题切换按钮 ---------- */
+.toolbar-theme,
+.startmenu-theme {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--ed-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ed-ink);
+  cursor: pointer;
+  transition: background-color var(--motion) linear, color var(--motion) linear;
+}
+
+.toolbar-theme:hover,
+.startmenu-theme:hover {
+  background: var(--ed-ink);
+  color: var(--ed-bg);
+}
+
+/* ---------- 侧栏托盘 / 工具 ---------- */
+.sl-tray,
+.sl-minimap {
+  background: var(--ed-surface);
+  border: 2px solid var(--ed-ink);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 选区框：与小地图高亮同色 —— 红色半透明填充 + 不透明实色边框 */
+.sl-selbox {
+  background: color-mix(in srgb, var(--flat-accent) 20%, transparent);
+  border: 2px solid var(--flat-accent);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.sl-selbar {
+  border-bottom: 2px solid var(--ed-line);
+  border-radius: 0;
+}
+
+.sl-divider {
+  background: var(--ed-line);
+  height: 2px;
+}
+
+.sl-btn.on,
+.sl-selbox-label,
+.sl-minimap-title,
+.sl-minimap-head {
+  color: var(--ed-ink);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  font-size: var(--text-label);
+}
+
+.sl-minimap {
+  border: 2px solid var(--ed-ink);
+}
+
+.sl-minimap-info {
+  color: var(--ed-ink);
+}
+
+/* ---------- 瓦片选择菜单 ---------- */
+#selmenu,
+#customPallet {
+  background: var(--ed-surface);
+  border: 2px solid var(--ed-ink);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#selmenuContent .tileGroup .tileGroupTitle {
+  color: var(--ed-ink);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  font-size: var(--text-label);
+  border-bottom: 2px solid var(--ed-line);
+}
+
+#selmenuContent .tilesContainer {
+  background: var(--ed-surface);
+}
+
+/* ---------- 画布区 ---------- */
+#canvas,
+#canvasAlt {
+  background-color: var(--flat-canvas);
+}
+
+#displayOptions {
+  background: var(--ed-surface) !important;
+  border: 2px solid var(--ed-line);
+}
+
+/* ---------- 弹窗（popupManager 由 JS 注入样式，这里用 !important 压平） ---------- */
+#popupManager_popupBackground {
+  background: var(--ed-bg) !important;
+}
+
+#popupManager_popup {
+  border: 2px solid var(--ed-ink) !important;
+  border-radius: 0 !important;
+  background: var(--ed-surface) !important;
+  color: var(--ed-ink) !important;
+}
+
+#popupManager_popupMain {
+  color: var(--ed-ink) !important;
+}
+
+#popupManager_popupTitle,
+#popupManager_popupText {
+  color: var(--ed-ink) !important;
+}
+
+#popupManager_popupButtonContainer {
+  background: var(--ed-surface) !important;
+  border-top: 2px solid var(--ed-line) !important;
+}
+
+#popupManager_popupButtonContainer button {
+  margin-right: var(--spacing-8) !important;
+  background: transparent !important;
+  color: var(--ed-ink) !important;
+  border: 2px solid var(--ed-ink) !important;
+  border-radius: 0 !important;
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
+#popupManager_popupButtonContainer button:hover {
+  background: var(--ed-ink) !important;
+  color: var(--ed-bg) !important;
+}
+
+#popupManager_popupContent table {
+  border-color: var(--ed-ink) !important;
+  border-radius: 0 !important;
+}
+
+#popupManager_popupContent table th,
+#popupManager_popupContent table td {
+  border-color: var(--ed-line) !important;
+}
+
+#popupManager_popupContent textarea {
+  background: var(--ed-bg) !important;
+  color: var(--ed-ink) !important;
+  border: 2px solid var(--ed-ink) !important;
+  border-radius: 0 !important;
+}
+
+/* ---------- 载入动画 ---------- */
+#loader {
+  background: var(--ed-bg);
+  color: var(--ed-ink);
+}
+
+#splashcontainer {
+  color: var(--ed-ink);
+}
+
+/* ---------- 主按钮 hover：反色（覆盖基础层的 !important 基态） ---------- */
+#startmenu .startmenu-button.primary:hover,
+#exportmenu .exportmenu-button.primary:hover,
+.startmenu-button.primary:hover,
+.exportmenu-button.primary:hover {
+  background: var(--ed-bg) !important;
+  border-color: var(--ed-ink) !important;
+  color: var(--ed-ink) !important;
+}

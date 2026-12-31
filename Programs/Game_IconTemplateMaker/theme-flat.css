@@ -1,259 +1,272 @@
-
-
-
-
-
+/* ==========================================================================
+   Rolling Sky 图标模板编辑器 — 主题层（StyleKit: minimalist-flat）
+   基础层（token / 通用组件 / 断点）来自 Programs/flat.css
+   本文件只做本页外壳布局与主题覆盖：黑白两色、直角、无阴影、无渐变。
+   ========================================================================== */
 
 :root {
-    --app-paper: var(--bg);
-    --app-surface: var(--surface);
-    --app-wash: var(--surface-alt);
-    --app-ink: var(--ink);
-    --app-ink-2: var(--ink-2);
-    --app-ink-3: var(--ink-3);
-    --app-line: var(--line);
-    --app-line-2: var(--line-2);
-    --app-accent: var(--accent-fill, #3f6fe0);
-    --app-accent-hover: var(--accent-fill-hov, #3562c9);
-    --app-accent-ink: var(--accent);
-    --app-accent-weak: var(--accent-soft);
-}
-
- 
-body,
-button,
-input,
-select,
-textarea,
-h1,
-h2,
-h3,
-p,
-span,
-label {
-    font-family: "Allo", var(--ui-font) !important;
+  /* 兼容层：把本页用到的旧别名指向共享扁平色板 */
+  --app-paper: var(--canvas);
+  --app-surface: var(--canvas);
+  --app-wash: var(--canvas);
+  --app-ink: var(--ink);
+  --app-ink-2: var(--ink);
+  --app-ink-3: var(--ink);
+  --app-line: var(--rule);
+  --app-line-2: var(--rule);
+  --app-accent: var(--color-signal-pink);
+  --app-accent-hover: var(--color-signal-pink);
+  --app-accent-ink: var(--color-white);
+  --app-accent-weak: var(--color-yellow);
 }
 
 html,
 body {
-    font-family: "Allo", var(--ui-font);
-    height: auto !important;
-    min-height: 100%;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--ui-font);
+  height: auto;
+  min-height: 100%;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
 }
 
+/* ---------- 页面外壳 ---------- */
 .icon-page {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    padding: 20px 24px 20px;
-    box-sizing: border-box;
-    overflow: hidden;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px 20px;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .icon-page .page-nav,
 .icon-page .page-head {
-    flex: 0 0 auto;
+  flex: 0 0 auto;
 }
 
 .icon-page .app {
-    flex: 1 1 auto;
-    height: auto;
-    min-height: 0;
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
 }
 
 .icon-head {
-    align-items: flex-end;
+  align-items: flex-end;
 }
 
 .icon-page .page-head-side {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
 }
 
 .icon-head-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .icon-head-actions .btn {
-    height: 32px;
-    padding: 0 14px;
+  height: 32px;
+  padding: 0 14px;
 }
 
+/* Accent label —— 无描边、12 / 700 / 0.12em、大写 */
+.rule-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  background: var(--label-bg);
+  color: var(--label-ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* ---------- 编辑器外壳 —— Flat card ---------- */
 .app {
-    min-height: 520px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    overflow: hidden;
+  min-height: 520px;
+  background: var(--canvas);
+  color: var(--ink);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  overflow: hidden;
+}
+
+/* 卡片留白与共享基础层一致：卡片内边距 32px、负外边距出血 */
+.card {
+  margin: 0 -24px;
+  gap: 16px;
 }
 
 .layout {
-    grid-template-columns: minmax(0, 1fr) 380px;
-    height: 100%;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  height: 100%;
 }
 
 .preview-pane {
-    background: var(--surface-alt);
-    padding: 22px;
-    gap: 12px;
+  background: var(--canvas);
+  padding: 22px;
+  gap: 12px;
 }
 
+/* 画布容器 —— 直角 2px 描边，无阴影 */
 .stage-wrap {
-    background: #000;
-    box-shadow: 0 0 0 1px var(--line-2), 0 24px 48px -30px rgba(0, 0, 0, 0.6);
-    border-radius: 4px;
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--color-black);
 }
 
 .preview-hint {
-    color: var(--ink-3);
-    font-size: 11px;
+  color: var(--ink);
+  font-size: 12px;
 }
 
+/* ---------- 右侧面板 ---------- */
 .panel {
-    background: var(--surface);
-    border-left: 1px solid var(--line);
-}
-
-.card {
-    border-bottom: 1px solid var(--line);
-    padding: 16px 20px;
+  background: var(--canvas);
+  color: var(--ink);
+  border-left: 2px solid var(--rule);
+}.panel:hover {
+  background: var(--canvas);
+  color: var(--ink);
+}.card {
+  border-bottom: 1px solid var(--rule);
+  padding: 32px 24px;
 }
 
 .card h2 {
-    font-size: 11.5px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-2);
-    font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
 }
 
 .panel::-webkit-scrollbar-thumb {
-    background: var(--line-2);
-    border-radius: 99px;
+  background: var(--rule);
+  border-radius: 0;
 }
 
- 
+/* ---------- 表单控件 ---------- */
 .field input[type="text"],
 .field input[type="number"] {
-    background: var(--field, var(--surface));
-    border: 1px solid var(--line-2);
-    border-radius: 6px;
-    color: var(--ink);
+  background: var(--canvas);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  color: var(--ink);
 }
 
 .field input[type="text"]:focus,
 .field input[type="number"]:focus {
-    outline: none;
-    border-color: var(--accent);
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+  border-color: var(--ink);
 }
 
 .transform-block {
-    background: var(--wash);
-    border-color: var(--line);
+  background: var(--canvas);
+  border-color: var(--rule);
 }
 
 .link-btn {
-    color: var(--app-accent-ink);
+  color: var(--color-ochre);
 }
 
 .link-btn:hover {
-    background: var(--accent-soft, var(--wash));
-    color: var(--app-accent-ink);
+  background: var(--color-ochre);
+  color: var(--color-black);
 }
 
 input[type="range"] {
-    accent-color: var(--accent-fill, var(--accent));
+  accent-color: var(--color-signal-pink);
 }
 
 .hint,
 .check-desc {
-    color: var(--ink-3);
+  color: var(--ink);
 }
 
 tbody td,
 .ball-grid + * {
-    color: var(--ink);
+  color: var(--ink);
 }
 
+/* ---------- 断点 ---------- */
 @media (max-width: 560px) {
-    .ball-grid {
-        gap: 6px;
-    }
+  .ball-grid {
+    gap: 6px;
+  }
 
-    .ball-btn span {
-        font-size: 10.5px;
-        line-height: 1.25;
-    }
+  .ball-btn span {
+    font-size: 12px;
+    line-height: 1.25;
+  }
 
-    .card {
-        padding: 14px 16px;
-    }
+  .card {
+    padding: 14px 16px;
+  }
 }
 
 @media (max-width: 1100px) {
-    .icon-page {
-        height: auto;
-        overflow: visible;
-    }
+  .icon-page {
+    height: auto;
+    overflow: visible;
+  }
 
-    .app {
-        height: auto;
-        min-height: 0;
-    }
+  .app {
+    height: auto;
+    min-height: 0;
+  }
 
-    .layout {
-        grid-template-columns: minmax(0, 1fr);
-        height: auto;
-    }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
 
-    .panel {
-        border-left: 0;
-        border-top: 1px solid var(--line);
-        max-height: none;
-        overflow: visible;
-    }
+  .panel {
+    border-left: 0;
+    border-top: 2px solid var(--rule);
+    max-height: none;
+    overflow: visible;
+  }
 
-    .icon-page .page-head-side {
-        align-items: flex-start;
-    }
+  .icon-page .page-head-side {
+    align-items: flex-start;
+  }
 }
 
-
- 
 @media (max-width: 560px) {
-    .icon-page {
-        padding: 16px 14px 20px;
-    }
-    .icon-page .page-head {
-        margin-bottom: 16px;
-        padding-bottom: 16px;
-    }
-    .icon-head-actions {
-        width: 100%;
-        gap: 10px;
-    }
-    .icon-head-actions .btn {
-        height: 40px;
-        flex: 1 1 auto;
-    }
-    .preview-pane {
-        padding: 12px;
-    }
-    .panel {
-        padding: 4px 14px 40px;
-    }
-    .card {
-        margin: 0 -14px;
-        padding: 16px 14px 18px;
-    }
-    .brand-copy h1 {
-        font-size: 12px;
-    }
+  .icon-page {
+    padding: 16px 14px 20px;
+  }
+  .icon-page .page-head {
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+  }
+  .icon-head-actions {
+    width: 100%;
+    gap: 10px;
+  }
+  .icon-head-actions .btn {
+    height: 40px;
+    flex: 1 1 auto;
+  }
+  .preview-pane {
+    padding: 12px;
+  }
+  .panel {
+    padding: 4px 14px 40px;
+  }
+  .card {
+    margin: 0 -14px;
+    padding: 16px 14px 18px;
+  }
+  .brand-copy h1 {
+    font-size: 12px;
+  }
 }

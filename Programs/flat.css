@@ -1,194 +1,188 @@
 /* ==========================================================================
-   Rolling Sky WebEditor — Material Design 3 (Material You) design system
-   Google Android / Material 3 dark + light color schemes, Roboto type,
-   tonal surfaces, pill buttons, 8/12/16/28 shapes, state layers.
+   Rolling Sky WebEditor — 极简扁平风 (StyleKit: minimalist-flat)
+   共享基础层：黑白两色、零阴影、无渐变、直角统一、hover 反转、按下信号粉。
+   工具页面与首页共用本文件；页面私有样式只写布局与业务区块。
    ========================================================================== */
 
-/* ---------- Typefaces: Roboto + Roboto Mono (self-hosted, Latin) ---------- */
-@font-face {
-  font-family: "Roboto";
-  src: url("../Assets/font/Roboto-Variable.woff2") format("woff2");
-  font-weight: 300 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Roboto Mono";
-  src: url("../Assets/font/RobotoMono-Variable.woff2") format("woff2");
-  font-weight: 400 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* Legacy face still referenced by a couple of pages */
-@font-face {
-  font-family: "Allo";
-  src: url("../Assets/font/Allo-Bold.otf") format("opentype");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* ==========================================================================
-   Design tokens — Material 3 color roles (seed #0B57D0)
-   ========================================================================== */
-
+/* ---------- Tokens ---------- */
 :root {
   color-scheme: dark;
 
-  /* Primary */
-  --md-primary: #aac7ff;
-  --md-on-primary: #0a305f;
-  --md-primary-container: #284777;
-  --md-on-primary-container: #d7e3ff;
+  /* Colors（深色主题：柔和中性深色，非纯黑） */
+  --color-black: #0f1115;
+  --color-white: #eceef2;
+  --color-signal-pink: #ff3366;
+  --color-mint: #00d4aa;
+  --color-mint-ink: #00d4aa;   /* 薄荷青文字版：深色主题 */
+  --color-yellow: #ffcc00;
+  --color-ochre: #b45700;
 
-  /* Secondary */
-  --md-secondary: #bfc6dc;
-  --md-on-secondary: #293141;
-  --md-secondary-container: #3f4759;
-  --md-on-secondary-container: #dbe2f9;
+  /* Typography */
+  --font-sans: "Inter", "Helvetica Neue", Arial, system-ui, "PingFang SC",
+    "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --text-display: 64px;
+  --leading-display: 1.05;
+  --tracking-display: -0.03em;
+  --text-heading-lg: 40px;
+  --leading-heading-lg: 1.1;
+  --tracking-heading-lg: -0.02em;
+  --text-heading: 24px;
+  --leading-heading: 1.2;
+  --tracking-heading: -0.01em;
+  --text-body-lg: 18px;
+  --leading-body-lg: 1.6;
+  --text-body: 16px;
+  --leading-body: 1.6;
+  --text-label: 12px;
+  --leading-label: 1.4;
+  --tracking-label: 0.12em;
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+  --font-weight-black: 900;
 
-  /* Tertiary */
-  --md-tertiary: #dec0f1;
-  --md-on-tertiary: #43265a;
-  --md-tertiary-container: #5b3c73;
-  --md-on-tertiary-container: #f6d9ff;
+  /* Spacing */
+  --spacing-8: 8px;
+  --spacing-16: 16px;
+  --spacing-24: 24px;
+  --spacing-32: 32px;
+  --spacing-48: 48px;
+  --spacing-64: 64px;
+  --spacing-96: 96px;
+  --spacing-128: 128px;
+  --spacing-192: 192px;
 
-  /* Error */
-  --md-error: #ffb4ab;
-  --md-on-error: #690005;
-  --md-error-container: #93000a;
-  --md-on-error-container: #ffdad6;
+  /* Layout */
+  --page-max-width: 1280px;
+  --section-gap: 128px;
+  --card-padding: 32px;
+  --element-gap: 16px;
 
-  /* Surfaces */
-  --md-surface: #111318;
-  --md-on-surface: #e2e2e9;
-  --md-surface-variant: #44464f;
-  --md-on-surface-variant: #c4c6d0;
-  --md-surface-dim: #111318;
-  --md-surface-bright: #37393e;
-  --md-surface-container-lowest: #0c0e13;
-  --md-surface-container-low: #191c20;
-  --md-surface-container: #1d2024;
-  --md-surface-container-high: #282a2f;
-  --md-surface-container-highest: #33353a;
-  --md-outline: #8e9099;
-  --md-outline-variant: #44464f;
+  /* Border radius — 全直角 */
+  --radius-cards: 0;
+  --radius-buttons: 0;
+  --radius-inputs: 0;
+  --radius-buttons-pill: 999px;
 
-  /* Inverse */
-  --md-inverse-surface: #e2e2e9;
-  --md-inverse-on-surface: #2f3036;
-  --md-inverse-primary: #415f91;
-
-  /* Shapes */
-  --md-shape-xs: 4px;
-  --md-shape-sm: 8px;
-  --md-shape-md: 12px;
-  --md-shape-lg: 16px;
-  --md-shape-xl: 28px;
-
-  /* Elevation (levels 1–3) */
-  --md-elev-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
-  --md-elev-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
-  --md-elev-3: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.3);
+  /* Surfaces（默认深色主题 = 柔和中性深色；浅色主题 = 白画布） */
+  --canvas: #171a20;
+  --ink: #eceef2;
+  --rule: #454b55;
+  --card-bg: #1e222a;
+  --card-ink: #eceef2;
+  --card-hover-bg: #eceef2;
+  --card-hover-ink: #171a20;
+  --label-bg: #eceef2;
+  --label-ink: #171a20;
+  --feature-bg: #eceef2;
+  --feature-ink: #171a20;
+  --on-mint: #171a20;
+  --on-yellow: #171a20;
+  --on-signal: #171a20;
+  --focus: #eceef2;
 
   /* Motion */
+  --motion: 200ms;
   --md-ease: cubic-bezier(0.2, 0, 0, 1);
   --md-ease-emph: cubic-bezier(0.05, 0.7, 0.1, 1);
 
-  /* ---------- Legacy aliases (used by every page's own stylesheet) ---------- */
-  --bg: var(--md-surface);
-  --surface: var(--md-surface-container);
-  --surface-alt: var(--md-surface-container-high);
-  --field: var(--md-surface-container-highest);
-  --ink: var(--md-on-surface);
-  --ink-2: var(--md-on-surface-variant);
-  --ink-3: #9aa0ad;
-  --line: var(--md-outline-variant);
-  --line-2: #5b5e69;
-  --accent: var(--md-primary);
-  --accent-ink: var(--md-on-primary);
-  --accent-soft: var(--md-primary-container);
-  --accent-fill: #4472c4;
-  --accent-fill-hov: #3a64b0;
-  --danger: var(--md-error);
-  --ok: #7ddc9a;
-  --warn: #f0c26b;
-
-  --radius: 16px;
-  --radius-sm: 10px;
-  --w: 1180px;
-
-  --font: "Roboto", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  /* ---------- Legacy aliases（各工具页仍在使用） ---------- */
+  --bg: var(--canvas);
+  --surface: var(--canvas);
+  --surface-alt: var(--card-bg);
+  --field: var(--card-bg);
+  --ink-2: #d3d7de;
+  --ink-3: #b0b7c1;
+  --line: var(--rule);
+  --line-2: #545c68;
+  --accent: var(--color-signal-pink);
+  --accent-ink: var(--color-white);
+  --accent-soft: var(--color-yellow);
+  --accent-fill: var(--color-black);
+  --accent-fill-hov: var(--color-black);
+  --danger: var(--color-ochre);
+  --ok: var(--color-mint);
+  --warn: var(--color-yellow);
+  --radius: 0;
+  --radius-sm: 0;
+  --w: var(--page-max-width);
+  --font: var(--font-sans);
   --mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
     "Liberation Mono", monospace;
+
+  /* ---------- Material token 兼容层（映射到扁平色板） ---------- */
+  --md-primary: var(--color-signal-pink);
+  --md-on-primary: var(--color-white);
+  --md-primary-container: var(--color-yellow);
+  --md-on-primary-container: var(--color-black);
+  --md-secondary: var(--color-black);
+  --md-on-secondary: var(--color-white);
+  --md-secondary-container: var(--color-black);
+  --md-on-secondary-container: var(--color-white);
+  --md-tertiary: var(--color-black);
+  --md-on-tertiary: var(--color-white);
+  --md-tertiary-container: var(--color-mint);
+  --md-on-tertiary-container: var(--color-black);
+  --md-error: var(--color-ochre);
+  --md-on-error: var(--color-white);
+  --md-error-container: var(--color-ochre);
+  --md-on-error-container: var(--color-white);
+  --md-surface: var(--canvas);
+  --md-on-surface: var(--ink);
+  --md-surface-variant: var(--rule);
+  --md-on-surface-variant: var(--ink);
+  --md-surface-dim: var(--canvas);
+  --md-surface-bright: var(--canvas);
+  --md-surface-container-lowest: var(--canvas);
+  --md-surface-container-low: var(--canvas);
+  --md-surface-container: var(--canvas);
+  --md-surface-container-high: var(--canvas);
+  --md-surface-container-highest: var(--canvas);
+  --md-outline: var(--rule);
+  --md-outline-variant: var(--rule);
+  --md-inverse-surface: var(--color-black);
+  --md-inverse-on-surface: var(--color-white);
+  --md-inverse-primary: var(--color-signal-pink);
+  --md-shape-xs: 0;
+  --md-shape-sm: 0;
+  --md-shape-md: 0;
+  --md-shape-lg: 0;
+  --md-shape-xl: 0;
+  --md-elev-1: none;
+  --md-elev-2: none;
+  --md-elev-3: none;
 }
 
 html[data-theme="light"] {
   color-scheme: light;
 
-  --md-primary: #415f91;
-  --md-on-primary: #ffffff;
-  --md-primary-container: #d6e3ff;
-  --md-on-primary-container: #284777;
+  /* 浅色主题回到纯黑白结构 */
+  --color-black: #000000;
+  --color-white: #ffffff;
 
-  --md-secondary: #565f71;
-  --md-on-secondary: #ffffff;
-  --md-secondary-container: #dae2f9;
-  --md-on-secondary-container: #3e4759;
+  --canvas: #ffffff;
+  --ink: #000000;
+  --rule: #000000;
+  --card-bg: #ffffff;
+  --card-ink: #000000;
+  --card-hover-bg: #000000;
+  --card-hover-ink: #ffffff;
+  --label-bg: #000000;
+  --label-ink: #ffffff;
+  --feature-bg: #000000;
+  --feature-ink: #ffffff;
+  --on-mint: #000000;
+  --on-signal: #ffffff;
+  --focus: #000000;
+  --color-mint-ink: #00866d;   /* 浅色白底上改用深薄荷青保证可读 */
 
-  --md-tertiary: #705575;
-  --md-on-tertiary: #ffffff;
-  --md-tertiary-container: #fad8fd;
-  --md-on-tertiary-container: #573e5c;
-
-  --md-error: #ba1a1a;
-  --md-on-error: #ffffff;
-  --md-error-container: #ffdad6;
-  --md-on-error-container: #410002;
-
-  --md-surface: #f9f9ff;
-  --md-on-surface: #191c20;
-  --md-surface-variant: #e0e2ec;
-  --md-on-surface-variant: #44474e;
-  --md-surface-dim: #d9dae0;
-  --md-surface-bright: #f9f9ff;
-  --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #f3f3fa;
-  --md-surface-container: #ededf4;
-  --md-surface-container-high: #e7e8ee;
-  --md-surface-container-highest: #e1e2e8;
-  --md-outline: #74777f;
-  --md-outline-variant: #c4c6d0;
-
-  --md-inverse-surface: #2e3036;
-  --md-inverse-on-surface: #f0f0f7;
-  --md-inverse-primary: #aac7ff;
-
-  --md-elev-1: 0 1px 2px rgba(0, 0, 0, 0.12), 0 1px 3px 1px rgba(0, 0, 0, 0.06);
-  --md-elev-2: 0 1px 2px rgba(0, 0, 0, 0.12), 0 2px 6px 2px rgba(0, 0, 0, 0.06);
-  --md-elev-3: 0 4px 8px 3px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.12);
-
-  --ink-3: #62666f;
-  --line-2: #9a9da6;
-  --accent-fill: #0b57d0;
-  --accent-fill-hov: #0a4db8;
-  --ok: #146c2e;
-  --warn: #7a5900;
-}
-
-html[data-theme="dark"],
-html:has(body.dark-mode),
-body.dark-mode {
-  color-scheme: dark;
+  --ink-2: #000000;
+  --ink-3: #000000;
+  --line-2: #000000;
 }
 
 /* ==========================================================================
    Base
    ========================================================================== */
-
 *,
 *::before,
 *::after {
@@ -198,7 +192,7 @@ body.dark-mode {
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scrollbar-color: var(--md-outline-variant) transparent;
+  scrollbar-color: var(--rule) transparent;
   scroll-padding-top: 88px;
   scroll-behavior: smooth;
 }
@@ -206,13 +200,9 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--md-surface);
-  background-image:
-    radial-gradient(1100px 640px at 92% -12%, color-mix(in srgb, var(--md-primary) 13%, transparent), transparent 70%),
-    radial-gradient(880px 560px at -10% 14%, color-mix(in srgb, var(--md-tertiary) 10%, transparent), transparent 72%);
-  background-repeat: no-repeat;
-  color: var(--md-on-surface);
-  font-family: var(--font);
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 20px;
   overflow-wrap: break-word;
@@ -221,11 +211,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4, h5 {
+h1,
+h2,
+h3,
+h4,
+h5 {
   margin: 0;
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: 0;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: var(--tracking-heading);
 }
 
 p {
@@ -233,13 +227,13 @@ p {
 }
 
 a {
-  color: var(--md-primary);
+  color: inherit;
   text-decoration: none;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 a:hover {
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 img {
@@ -247,15 +241,14 @@ img {
 }
 
 ::selection {
-  background: var(--md-primary-container);
-  color: var(--md-on-primary-container);
+  background: var(--color-yellow);
+  color: var(--color-black);
 }
 
 :focus-visible {
-  outline: 3px solid var(--md-primary);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
-
 
 ::-webkit-scrollbar {
   width: 10px;
@@ -267,16 +260,8 @@ img {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--md-outline-variant);
-  border: 3px solid transparent;
-  background-clip: content-box;
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--md-outline);
-  border: 3px solid transparent;
-  background-clip: content-box;
+  background: var(--rule);
+  border: 0;
 }
 
 /* Material icon helper (SVG or icon-font glyphs) */
@@ -312,47 +297,41 @@ img {
 /* ==========================================================================
    Top app bar
    ========================================================================== */
-
 .topbar {
   position: sticky;
   top: 0;
   z-index: 60;
-  background: color-mix(in srgb, var(--md-surface-container) 92%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  backdrop-filter: blur(16px) saturate(1.3);
-  border-bottom: 1px solid color-mix(in srgb, var(--md-outline-variant) 70%, transparent);
+  background: var(--canvas);
+  border-bottom: 2px solid var(--rule);
 }
 
-/* Elevated on scroll (M3 top app bar behaviour) */
 .topbar.is-scrolled {
-  background: color-mix(in srgb, var(--md-surface-container) 98%, transparent);
-  border-bottom-color: transparent;
-  box-shadow: var(--md-elev-2);
+  background: var(--canvas);
+  border-bottom-color: var(--rule);
 }
 
 .topbar-in {
   max-width: var(--w);
   margin: 0 auto;
   height: 64px;
-  padding: 0 24px;
+  padding: 0 var(--spacing-24);
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--spacing-16);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--spacing-16);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
-  color: var(--md-on-surface);
+  color: var(--ink);
   font-size: 18px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
+  font-weight: 900;
+  letter-spacing: var(--tracking-heading);
 }
 
 .brand:hover {
@@ -365,12 +344,11 @@ img {
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  background: var(--md-primary-container);
-  color: var(--md-on-primary-container);
-  font-family: var(--font);
+  background: var(--ink);
+  color: var(--canvas);
+  font-family: var(--font-sans);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 900;
   letter-spacing: 0.02em;
   line-height: 1;
 }
@@ -379,11 +357,11 @@ img {
   flex: 1;
 }
 
-/* Top navigation: Material 3 navigation tabs (pill active indicator) */
+/* 顶部导航：文字项，hover 反转，当前项反色块 */
 .topbar-links {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 0;
 }
 
 .topbar-links a,
@@ -393,36 +371,37 @@ img {
   justify-content: center;
   white-space: nowrap;
   height: 40px;
-  padding: 0 16px;
+  padding: 0 var(--spacing-16);
   border: 0;
-  border-radius: 999px;
+  border-radius: 0;
   background: transparent;
-  color: var(--md-on-surface-variant);
+  color: var(--ink);
   font: inherit;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: 0.01em;
   cursor: pointer;
-  transition: background-color 0.2s var(--md-ease), color 0.2s var(--md-ease);
+  transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
 .topbar-links a:hover,
 .topbar-links button:hover {
-  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
-  color: var(--md-on-surface);
+  background: var(--ink);
+  color: var(--canvas);
   text-decoration: none;
 }
 
 .topbar-links a.is-current {
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
+  background: var(--ink);
+  color: var(--canvas);
 }
 
 .topbar .topbar-spacer { order: 1; }
 .topbar-links { order: 2; }
+
 .topbar .icon-btn {
   order: 3;
-  margin-left: 4px;
+  margin-left: var(--spacing-8);
   margin-right: 0;
 }
 
@@ -434,29 +413,28 @@ img {
 }
 
 /* ==========================================================================
-   Tool page navigation (Material 3 top app bar with text tabs)
+   Tool page navigation
    ========================================================================== */
-
 .page-nav {
   width: 100%;
   max-width: var(--w);
   margin: 0 auto;
   box-sizing: border-box;
-  padding: 12px 24px 0;
+  padding: var(--spacing-16) var(--spacing-24) 0;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-8);
   flex-wrap: wrap;
   font-size: 14px;
-  color: var(--md-on-surface-variant);
+  color: var(--ink);
 }
 
 .page > .page-nav,
 .manual > .page-nav {
   max-width: none;
-  margin: 0 0 8px;
-  padding: 8px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--md-outline-variant) 70%, transparent);
+  margin: 0 0 var(--spacing-8);
+  padding: var(--spacing-8) 0;
+  border-bottom: 2px solid var(--rule);
 }
 
 .page-nav-back {
@@ -464,17 +442,16 @@ img {
   align-items: center;
   gap: 6px;
   height: 40px;
-  padding: 0 16px 0 12px;
-  border-radius: 999px;
-  color: var(--md-on-surface-variant) !important;
+  padding: 0 var(--spacing-16) 0 12px;
+  color: var(--ink) !important;
   font-size: 14px;
-  font-weight: 500;
-  transition: background-color 0.2s var(--md-ease), color 0.2s var(--md-ease);
+  font-weight: 700;
+  transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
 .page-nav-back:hover {
-  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
-  color: var(--md-on-surface) !important;
+  background: var(--ink);
+  color: var(--canvas) !important;
   text-decoration: none;
 }
 
@@ -482,7 +459,7 @@ img {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 0;
   flex-wrap: wrap;
 }
 
@@ -491,55 +468,56 @@ img {
   align-items: center;
   height: 36px;
   padding: 0 14px;
-  border-radius: 999px;
-  color: var(--md-on-surface-variant);
+  color: var(--ink);
   font-size: 13.5px;
-  font-weight: 500;
-  transition: background-color 0.2s var(--md-ease), color 0.2s var(--md-ease);
+  font-weight: 700;
+  transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
 .page-nav-links a:hover {
-  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
-  color: var(--md-on-surface);
+  background: var(--ink);
+  color: var(--canvas);
   text-decoration: none;
 }
 
 .page-nav a.is-current {
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
-  font-weight: 500;
+  background: var(--ink);
+  color: var(--canvas);
 }
 
 .page-nav .icon-btn {
   flex: 0 0 auto;
-  margin-left: 4px;
+  margin-left: var(--spacing-8);
 }
 
 /* ==========================================================================
-   Icon button (40dp circular)
+   Icon button
    ========================================================================== */
-
 .icon-btn {
   width: 40px;
   height: 40px;
+  flex: none;
   display: inline-grid;
   place-items: center;
   padding: 0;
-  border: 0;
-  border-radius: 999px;
+  border: 2px solid var(--rule);
+  border-radius: 0;
   background: transparent;
-  color: var(--md-on-surface-variant);
+  color: var(--ink);
   cursor: pointer;
-  transition: background-color 0.2s var(--md-ease), color 0.2s var(--md-ease);
+  transition: background-color var(--motion) linear, color var(--motion) linear,
+    border-color var(--motion) linear;
 }
 
 .icon-btn:hover {
-  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
-  color: var(--md-on-surface);
+  background: var(--ink);
+  color: var(--canvas);
 }
 
 .icon-btn:active {
-  background: color-mix(in srgb, var(--md-on-surface) 12%, transparent);
+  background: var(--color-signal-pink);
+  border-color: var(--color-signal-pink);
+  color: var(--on-signal);
 }
 
 .icon-btn svg {
@@ -550,21 +528,20 @@ img {
 /* ==========================================================================
    Page scaffold
    ========================================================================== */
-
 .page {
   max-width: var(--w);
   margin: 0 auto;
-  padding: 32px 24px 72px;
+  padding: var(--spacing-32) var(--spacing-24) var(--spacing-96);
 }
 
 .page-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 32px;
+  column-gap: var(--spacing-32);
   align-items: end;
-  padding-bottom: 22px;
-  margin-bottom: 24px;
-  border-bottom: 1px solid color-mix(in srgb, var(--md-outline-variant) 62%, transparent);
+  padding-bottom: var(--spacing-24);
+  margin-bottom: var(--spacing-32);
+  border-bottom: 2px solid var(--rule);
 }
 
 .page-head > .eyebrow,
@@ -578,258 +555,246 @@ img {
   padding-bottom: 4px;
 }
 
+/* Accent label */
 .eyebrow {
-  font-family: var(--font);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  line-height: var(--leading-label);
   text-transform: uppercase;
-  color: var(--md-primary);
-  margin-bottom: 10px;
+  color: var(--ink);
+  margin-bottom: var(--spacing-16);
 }
 
 .page-title {
-  font-size: 30px;
-  line-height: 38px;
-  font-weight: 500;
-  letter-spacing: 0;
+  font-size: var(--text-heading-lg);
+  line-height: var(--leading-heading-lg);
+  font-weight: 900;
+  letter-spacing: var(--tracking-heading-lg);
 }
 
 .page-sub {
-  margin-top: 8px;
+  margin-top: var(--spacing-8);
   max-width: 68ch;
-  color: var(--md-on-surface-variant);
-  font-size: 15px;
-  line-height: 24px;
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .page-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--element-gap);
   flex-wrap: wrap;
 }
 
 /* ==========================================================================
-   Cards & panels
+   Cards & panels — Flat card：白底 2px 描边、直角、无阴影
    ========================================================================== */
-
 .panel {
-  border: 0;
-  border-radius: var(--md-shape-xl);
-  background: var(--md-surface-container-low);
-  box-shadow: none;
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--card-bg);
+  color: var(--card-ink);
   overflow: hidden;
-}
-
-.panel-head {
+  transition: background-color var(--motion) linear, color var(--motion) linear;
+}.panel:hover {
+  background: var(--card-bg);
+  color: var(--card-ink);
+}.panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 20px 24px 12px;
+  gap: var(--element-gap);
+  padding: var(--spacing-16) var(--spacing-24) 12px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .panel-title {
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 24px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  color: var(--md-on-surface);
+  font-weight: 900;
+  letter-spacing: var(--tracking-heading);
+  color: inherit;
 }
 
 .panel-body {
-  padding: 8px 24px 24px;
+  padding: var(--spacing-16) var(--spacing-24) var(--spacing-24);
 }
 
 .grid {
   display: grid;
-  gap: 16px;
+  gap: var(--element-gap);
 }
 
-/* Generic tonal card */
 .m3-card {
-  border-radius: var(--md-shape-xl);
-  background: var(--md-surface-container-high);
-  padding: 24px;
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--card-bg);
+  color: var(--card-ink);
+  padding: var(--card-padding);
 }
 
 .m3-card--filled {
-  background: var(--md-primary-container);
-  color: var(--md-on-primary-container);
+  background: var(--feature-bg);
+  color: var(--feature-ink);
+  border-color: var(--feature-bg);
 }
 
 /* ==========================================================================
-   Buttons — Material 3 pill buttons
-   Base `.btn` = outlined, `.btn-primary` = filled, `.btn-ghost` = text
+   Buttons — Filled / Outlined / Ghost
    ========================================================================== */
-
 .btn,
 button.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 24px;
-  border: 1px solid var(--md-outline);
-  border-radius: 999px;
+  gap: var(--spacing-8);
+  min-height: 48px;
+  height: auto;
+  padding: 16px var(--spacing-32);
+  border: 2px solid var(--ink);
+  border-radius: 0;
   background: transparent;
-  color: var(--md-primary);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  line-height: 20px;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.4;
   white-space: nowrap;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.2s var(--md-ease), border-color 0.2s var(--md-ease),
-    color 0.2s var(--md-ease), box-shadow 0.2s var(--md-ease);
+  transition: background-color var(--motion) linear, border-color var(--motion) linear,
+    color var(--motion) linear;
 }
 
 .btn:hover {
-  background: color-mix(in srgb, var(--md-primary) 8%, transparent);
-  border-color: var(--md-primary);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--canvas);
   text-decoration: none;
 }
 
 .btn:active {
-  background: color-mix(in srgb, var(--md-primary) 12%, transparent);
+  background: var(--color-signal-pink);
+  border-color: var(--color-signal-pink);
+  color: var(--on-signal);
 }
 
 .btn:disabled,
 .btn[disabled] {
-  border-color: color-mix(in srgb, var(--md-on-surface) 12%, transparent);
   background: transparent;
-  color: color-mix(in srgb, var(--md-on-surface) 38%, transparent);
+  border-color: var(--rule);
+  color: var(--rule);
   cursor: not-allowed;
 }
 
 .btn svg {
   width: 18px;
   height: 18px;
+  fill: currentColor;
 }
 
 .btn.btn-primary {
-  background: var(--md-primary);
-  border-color: var(--md-primary);
-  color: var(--md-on-primary);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--canvas);
 }
 
 .btn.btn-primary:hover {
-  background: color-mix(in srgb, var(--md-on-primary) 8%, var(--md-primary));
-  border-color: var(--md-primary);
+  background: var(--canvas);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 .btn.btn-primary:active {
-  background: color-mix(in srgb, var(--md-on-primary) 12%, var(--md-primary));
+  background: var(--color-signal-pink);
+  border-color: var(--color-signal-pink);
+  color: var(--on-signal);
 }
 
 .btn.btn-primary:disabled {
-  background: color-mix(in srgb, var(--md-on-surface) 12%, transparent);
-  border-color: transparent;
-  color: color-mix(in srgb, var(--md-on-surface) 38%, transparent);
+  background: transparent;
+  border-color: var(--rule);
+  color: var(--rule);
 }
 
 .btn.btn-ghost {
   background: transparent;
   border-color: transparent;
-  color: var(--md-primary);
+  color: var(--ink);
+  padding-left: var(--spacing-16);
+  padding-right: var(--spacing-16);
 }
 
 .btn.btn-ghost:hover {
-  background: color-mix(in srgb, var(--md-primary) 8%, transparent);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--canvas);
 }
 
 .btn.btn-ghost:active {
-  background: color-mix(in srgb, var(--md-primary) 12%, transparent);
+  background: var(--color-signal-pink);
+  border-color: var(--color-signal-pink);
+  color: var(--on-signal);
 }
 
 .btn-sm {
-  height: 32px;
-  padding: 0 16px;
-  font-size: 13px;
-  line-height: 18px;
-}
-
-/* Extended FAB — primary CTA of the home page */
-.fab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  height: 56px;
-  padding: 0 24px 0 20px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--md-primary-container);
-  color: var(--md-on-primary-container);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  text-decoration: none;
-  cursor: pointer;
-  box-shadow: var(--md-elev-1);
-  transition: box-shadow 0.2s var(--md-ease), background-color 0.2s var(--md-ease),
-    transform 0.2s var(--md-ease);
-}
-
-.fab:hover {
-  background: color-mix(in srgb, var(--md-on-primary-container) 8%, var(--md-primary-container));
-  box-shadow: var(--md-elev-2);
-  text-decoration: none;
-}
-
-.fab:active {
-  transform: scale(0.98);
-}
-
-.fab svg {
-  width: 22px;
-  height: 22px;
+  min-height: 36px;
+  height: auto;
+  padding: 8px var(--spacing-16);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 /* ==========================================================================
-   Chips — Material 3 assist / filter chips (8dp corners, 32dp high)
+   Chips / tags — Accent label 变体
    ========================================================================== */
-
 .chip,
 .tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--md-outline-variant);
-  border-radius: var(--md-shape-sm);
+  min-height: 28px;
+  height: auto;
+  padding: 4px var(--spacing-8);
+  border: 2px solid var(--ink);
+  border-radius: 0;
   background: transparent;
-  color: var(--md-on-surface-variant);
-  font-family: var(--font);
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  line-height: 16px;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  line-height: var(--leading-label);
   white-space: nowrap;
+  transition: background-color var(--motion) linear, color var(--motion) linear,
+    border-color var(--motion) linear;
+}
+
+.chip:hover,
+.tag:hover {
+  background: var(--ink);
+  color: var(--canvas);
 }
 
 .chip svg,
 .tag svg {
   width: 16px;
   height: 16px;
+  fill: currentColor;
 }
 
 .chip--tonal {
   border-color: transparent;
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
+  background: var(--label-bg);
+  color: var(--label-ink);
 }
 
 /* ==========================================================================
-   Form fields — Material 3 filled text fields
+   Form fields — 直角输入框，2px 描边，聚焦用描边而非阴影
    ========================================================================== */
-
 .field {
   display: flex;
   flex-direction: column;
@@ -838,10 +803,12 @@ button.btn {
 
 .field > label,
 .field-label {
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--md-on-surface-variant);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  line-height: var(--leading-label);
+  text-transform: uppercase;
+  color: var(--ink);
 }
 
 .input,
@@ -862,15 +829,15 @@ select {
 .select {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid transparent;
-  border-radius: var(--md-shape-md);
-  background: var(--md-surface-container-highest);
-  color: var(--md-on-surface);
-  font-size: 14px;
-  line-height: 20px;
-  box-shadow: inset 0 -1px 0 var(--md-outline);
-  transition: background-color 0.2s var(--md-ease), border-color 0.2s var(--md-ease),
-    box-shadow 0.2s var(--md-ease);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 24px;
+  box-shadow: none;
+  transition: background-color var(--motion) linear, border-color var(--motion) linear,
+    color var(--motion) linear;
 }
 
 .textarea {
@@ -881,28 +848,31 @@ select {
 .input:hover,
 .textarea:hover,
 .select:hover {
-  background: color-mix(in srgb, var(--md-on-surface) 6%, var(--md-surface-container-highest));
+  background: var(--canvas);
+  border-color: var(--ink);
 }
 
 .input:focus,
 .textarea:focus,
 .select:focus {
-  outline: none;
-  border-color: var(--md-primary);
-  box-shadow: inset 0 -2px 0 var(--md-primary), 0 0 0 1px var(--md-primary);
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+  border-color: var(--ink);
+  box-shadow: none;
 }
 
 .input:disabled,
 .textarea:disabled,
 .select:disabled {
-  color: color-mix(in srgb, var(--md-on-surface) 38%, transparent);
-  background: color-mix(in srgb, var(--md-on-surface) 4%, transparent);
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--md-on-surface) 12%, transparent);
+  color: var(--ink);
+  background: var(--canvas);
+  border-color: var(--rule);
+  cursor: not-allowed;
 }
 
 .hint {
-  color: var(--md-on-surface-variant);
-  font-size: 12.5px;
+  color: var(--ink);
+  font-size: var(--text-label);
   line-height: 18px;
 }
 
@@ -911,57 +881,58 @@ select {
 }
 
 /* ==========================================================================
-   Segmented button (used by several tools)
+   Segmented button
    ========================================================================== */
-
 .segmented {
   display: inline-flex;
-  border: 1px solid var(--md-outline);
-  border-radius: 999px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
   overflow: hidden;
 }
 
 /* ==========================================================================
-   Footer
+   Footer — 黑块反转区
    ========================================================================== */
-
 .site-footer {
-  max-width: var(--w);
-  margin: 0 auto;
-  padding: 20px 24px 40px;
+  width: 100%;
+  margin: 0;
+  padding: var(--spacing-48)
+    max(var(--spacing-24), calc((100% - var(--w)) / 2 + var(--spacing-24)));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--spacing-16);
   flex-wrap: wrap;
-  border-top: 1px solid color-mix(in srgb, var(--md-outline-variant) 70%, transparent);
-  color: var(--md-on-surface-variant);
-  font-size: 12.5px;
+  border-top: 2px solid var(--rule);
+  background: var(--color-black);
+  color: var(--color-white);
+  font-size: 13px;
+  font-weight: 400;
 }
 
 .site-footer a {
-  color: var(--md-primary);
+  color: var(--color-white);
 }
 
 .footer-brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--md-on-surface);
-  font-weight: 500;
+  color: var(--color-white);
+  font-weight: 700;
 }
 
 .site-footer .brand-mark {
   width: 28px;
   height: 28px;
-  border-radius: 9px;
+  background: var(--color-white);
+  color: var(--color-black);
   font-size: 11px;
 }
 
 /* ==========================================================================
-   Bottom navigation bar (Material 3) — phones
+   Bottom navigation — 手机端
    ========================================================================== */
-
 .bottom-nav {
   position: fixed;
   left: 0;
@@ -972,9 +943,9 @@ select {
   align-items: stretch;
   justify-content: space-around;
   height: 80px;
-  padding: 12px 8px calc(16px + env(safe-area-inset-bottom, 0px));
-  background: var(--md-surface-container);
-  border-top: 1px solid color-mix(in srgb, var(--md-outline-variant) 70%, transparent);
+  padding: var(--spacing-8);
+  background: var(--canvas);
+  border-top: 2px solid var(--rule);
 }
 
 .bottom-nav a {
@@ -982,16 +953,15 @@ select {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 4px;
-  padding-top: 4px;
-  border-radius: 16px;
-  color: var(--md-on-surface-variant);
-  font-size: 12px;
-  font-weight: 500;
+  color: var(--ink);
+  font-size: var(--text-label);
+  font-weight: 700;
   line-height: 16px;
   letter-spacing: 0.02em;
   text-decoration: none;
+  transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
 .bottom-nav a:hover {
@@ -999,12 +969,10 @@ select {
 }
 
 .bottom-nav .bn-icon {
-  width: 64px;
+  width: 40px;
   height: 32px;
   display: grid;
   place-items: center;
-  border-radius: 999px;
-  transition: background-color 0.2s var(--md-ease);
 }
 
 .bottom-nav a svg {
@@ -1014,19 +982,17 @@ select {
 }
 
 .bottom-nav a.is-current {
-  color: var(--md-on-surface);
-  font-weight: 600;
+  background: var(--ink);
+  color: var(--canvas);
 }
 
-.bottom-nav a.is-current .bn-icon {
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
+body.has-bottom-nav {
+  padding-bottom: 88px;
 }
 
 /* ==========================================================================
    Responsive
    ========================================================================== */
-
 @media (max-width: 1040px) {
   .topbar-links a,
   .topbar-links button {
@@ -1042,11 +1008,11 @@ select {
 
 @media (max-width: 720px) {
   .page {
-    padding: 20px 16px 56px;
+    padding: var(--spacing-24) var(--spacing-16) var(--spacing-64);
   }
 
   .page-nav {
-    padding: 8px 16px 0;
+    padding: var(--spacing-8) var(--spacing-16) 0;
     gap: 4px 8px;
     align-items: center;
   }
@@ -1067,7 +1033,7 @@ select {
     flex: 1 1 100%;
     margin-left: 0;
     margin-right: 0;
-    gap: 6px;
+    gap: 0;
     flex-wrap: nowrap;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -1082,7 +1048,6 @@ select {
   .page-nav-links a {
     flex: 0 0 auto;
     white-space: nowrap;
-    border-radius: 999px;
   }
 
   .page-nav .icon-btn {
@@ -1091,8 +1056,8 @@ select {
 
   .topbar-in {
     height: 64px;
-    padding: 0 16px;
-    gap: 8px;
+    padding: 0 var(--spacing-16);
+    gap: var(--spacing-8);
   }
 
   .topbar-links {
@@ -1100,8 +1065,8 @@ select {
   }
 
   .page-title {
-    font-size: 26px;
-    line-height: 33px;
+    font-size: 30px;
+    line-height: 36px;
   }
 
   .page-head {
@@ -1109,8 +1074,8 @@ select {
     row-gap: 14px;
     column-gap: 0;
     align-items: start;
-    padding-bottom: 16px;
-    margin-bottom: 20px;
+    padding-bottom: var(--spacing-16);
+    margin-bottom: var(--spacing-24);
   }
 
   .page-head > .page-actions {
@@ -1128,24 +1093,24 @@ select {
 
   .panel-head {
     flex-wrap: wrap;
-    padding: 16px 18px 10px;
+    padding: var(--spacing-16) 18px 10px;
   }
 
   .panel-body {
-    padding: 8px 18px 20px;
+    padding: 12px 18px var(--spacing-24);
   }
 
   .btn,
   button.btn {
-    min-height: 40px;
+    min-height: 44px;
     height: auto;
-    padding: 10px 20px;
+    padding: 12px 20px;
   }
 
   .btn-sm {
-    min-height: 32px;
-    height: 32px;
-    padding: 6px 14px;
+    min-height: 36px;
+    height: auto;
+    padding: 8px 14px;
   }
 
   .icon-btn {
@@ -1165,32 +1130,13 @@ select {
   }
 
   .site-footer {
-    padding: 16px 16px 32px;
+    padding: var(--spacing-32)
+      max(var(--spacing-16), calc((100% - var(--w)) / 2 + var(--spacing-16)));
   }
 
   .bottom-nav {
     display: flex;
-  }
-
-  body.has-bottom-nav {
-    padding-bottom: 88px;
-  }
-}
-
-@media (max-width: 420px) {
-  .brand {
-    font-size: 17px;
-  }
-}
-
-/* ==========================================================================
-   Mobile ergonomics (phones) — safe-area, touch targets
-   ========================================================================== */
-
-@media (max-width: 720px) {
-  /* 1) 底部导航为系统手势/安全区让路，并给内容留出同高的滚动余量 */
-  .bottom-nav {
-    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     padding-left: max(8px, env(safe-area-inset-left, 0px));
     padding-right: max(8px, env(safe-area-inset-right, 0px));
   }
@@ -1202,8 +1148,18 @@ select {
   body.has-bottom-nav .site-footer {
     padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
   }
+}
 
-  /* 2) 顶部横向菜单：把可点击的胶囊撑到 44px，不改变字号与文案 */
+@media (max-width: 420px) {
+  .brand {
+    font-size: 17px;
+  }
+}
+
+/* ==========================================================================
+   Mobile ergonomics — 安全区与触摸目标
+   ========================================================================== */
+@media (max-width: 720px) {
   .page-nav-links a,
   .page-nav-back,
   .page-nav .icon-btn {
@@ -1217,65 +1173,20 @@ select {
     padding-right: 14px;
   }
 
-  /* 横向菜单可滚动：仅在仍有内容可滚动时，右侧做渐变淡出提示 */
-  .page-nav-links {
-    scroll-padding-inline: 4px;
-  }
-
   .page-nav-links.is-scrollable {
     -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 36px), transparent 100%);
     mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 36px), transparent 100%);
   }
 
-  /* 滑到最右后右侧不再淡出，改为提示左侧还有内容 */
   .page-nav-links.is-scrollable.is-scroll-end {
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px);
     mask-image: linear-gradient(to right, transparent 0, #000 24px);
-  }
-
-  /* 3) 首屏 CTA：压缩纵向节奏，保证 390×844 首屏内完整可见且落在拇指区 */
-  .hero {
-    padding-top: 28px;
-  }
-
-  .hero-kicker {
-    margin-bottom: 14px;
-  }
-
-  .hero-lede {
-    margin-top: 14px;
-  }
-
-  .hero-actions {
-    gap: 10px;
-    margin-top: 20px;
-  }
-
-  .hero-actions .fab,
-  .hero-actions .btn-tonal {
-    height: 52px;
-    padding-left: 18px;
-    padding-right: 18px;
-    font-size: 14px;
-  }
-
-  .hero-meta {
-    margin-top: 16px;
-  }
-}
-
-@media (max-width: 360px) {
-  .hero-actions .fab,
-  .hero-actions .btn-tonal {
-    flex: 1 1 100%;
-    justify-content: center;
   }
 }
 
 /* ==========================================================================
    Typography enforcement
    ========================================================================== */
-
 body,
 button,
 input,
@@ -1283,7 +1194,7 @@ select,
 textarea,
 h1, h2, h3, h4, h5, h6,
 p, a, li, td, th, label, span, div {
-  font-family: var(--font);
+  font-family: var(--font-sans);
 }
 
 pre,
@@ -1298,14 +1209,13 @@ input.mono {
 }
 
 /* ==========================================================================
-   Native controls (Material 3 tinting)
+   Native controls
    ========================================================================== */
-
 input[type="checkbox"],
 input[type="radio"],
 input[type="range"],
 progress {
-  accent-color: var(--md-primary);
+  accent-color: var(--color-signal-pink);
 }
 
 input[type="range"] {
@@ -1314,7 +1224,7 @@ input[type="range"] {
 
 input[type="file"] {
   max-width: 100%;
-  color: var(--md-on-surface-variant);
+  color: var(--ink);
   font: inherit;
   font-size: 13px;
 }
@@ -1322,26 +1232,26 @@ input[type="file"] {
 input[type="file"]::file-selector-button {
   height: 36px;
   margin: 0 12px 0 0;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
+  padding: 0 var(--spacing-16);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--canvas);
   font: inherit;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.15s var(--md-ease);
+  transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
 input[type="file"]::file-selector-button:hover {
-  background: color-mix(in srgb, var(--md-on-secondary-container) 8%, var(--md-secondary-container));
+  background: var(--canvas);
+  color: var(--ink);
 }
 
 /* ==========================================================================
-   Manual page — Material 3 navigation drawer list
+   Manual page — 侧栏导航
    ========================================================================== */
-
 .manual .manual-nav {
   top: 88px;
   border-left: 0;
@@ -1349,14 +1259,15 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .manual .manual-nav p {
-  margin: 0 0 8px;
+  margin: 0 0 var(--spacing-8);
   padding: 0 14px;
-  font-family: var(--font);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: var(--leading-label);
   text-transform: uppercase;
-  color: var(--md-primary);
+  color: var(--ink);
 }
 
 .manual .manual-nav a {
@@ -1366,18 +1277,17 @@ input[type="file"]::file-selector-button:hover {
   margin-bottom: 2px;
   padding: 8px 14px;
   border-bottom: 0;
-  border-radius: 999px;
-  color: var(--md-on-surface-variant);
+  color: var(--ink);
   font-size: 13.5px;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 20px;
-  transition: background-color 0.2s var(--md-ease), color 0.2s var(--md-ease);
+  transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
 .manual .manual-nav a:hover,
 .manual .manual-nav a.is-active {
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
+  background: var(--ink);
+  color: var(--canvas);
   border-bottom-color: transparent;
 }
 
@@ -1388,7 +1298,6 @@ input[type="file"]::file-selector-button:hover {
 /* ==========================================================================
    Reduced motion
    ========================================================================== */
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

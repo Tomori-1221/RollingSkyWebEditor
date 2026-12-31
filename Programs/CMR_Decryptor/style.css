@@ -1,6 +1,8 @@
-
-
-
+/* ==========================================================================
+   CMR 查看器 — 极简扁平风页面私有样式
+   基础层（token / 按钮 / 页脚）来自 Programs/flat.css
+   纯色块 + 2px 描边 + 直角，无阴影、无渐变、无图案纹理。
+   ========================================================================== */
 
 body {
   min-height: 100vh;
@@ -8,14 +10,13 @@ body {
   flex-direction: column;
 }
 
- 
-
+/* ---------- 顶栏 ---------- */
 .app-bar {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  background: var(--canvas);
+  border-bottom: 2px solid var(--rule);
 }
 
 .app-bar-in {
@@ -34,10 +35,12 @@ body {
 
 .app-bar-title {
   padding-left: 14px;
-  border-left: 1px solid var(--line);
-  color: var(--ink-3);
-  font-size: 12px;
-  letter-spacing: 0.02em;
+  border-left: 2px solid var(--rule);
+  color: var(--ink);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .dark-mode-toggle {
@@ -46,16 +49,17 @@ body {
   display: inline-grid;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink-2);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
+  color: var(--ink);
   cursor: pointer;
+  transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
 .dark-mode-toggle:hover {
-  background: var(--surface-alt);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--canvas);
 }
 
 .dark-mode-icon {
@@ -75,8 +79,7 @@ html.dark-mode .icon-moon {
   display: block;
 }
 
- 
-
+/* ---------- 内容区 ---------- */
 .content {
   width: 100%;
   max-width: var(--w);
@@ -88,57 +91,61 @@ html.dark-mode .icon-moon {
 .page-header {
   padding-bottom: 22px;
   margin-bottom: 26px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 2px solid var(--rule);
 }
 
 .page-title {
-  font-size: 26px;
-  font-weight: 680;
+  font-size: var(--text-heading);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-heading);
 }
 
 .page-subtitle {
   margin-top: 8px;
-  color: var(--ink-2);
-  font-size: 13px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 22px;
 }
 
- 
-
+/* ---------- 分段控件 ---------- */
 .segmented-control {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   margin-bottom: 22px;
   padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
 }
 
 .segment {
   height: 30px;
   padding: 0 16px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   background: transparent;
-  color: var(--ink-2);
+  color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
   cursor: pointer;
-  transition: background-color 0.12s ease, color 0.12s ease;
+  transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
 .segment:hover:not(.active) {
-  background: var(--surface-alt);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--canvas);
 }
 
 .segment.active {
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
+  background: var(--color-yellow);
+  color: var(--color-black);
+  font-weight: var(--font-weight-bold);
 }
 
+/* JS 切换：.tab-panel / .tab-panel.active */
 .tab-panel {
   display: none;
 }
@@ -147,8 +154,7 @@ html.dark-mode .icon-moon {
   display: block;
 }
 
- 
-
+/* ---------- 拖拽上传区 ---------- */
 .drop-zone {
   display: flex;
   flex-direction: column;
@@ -157,18 +163,23 @@ html.dark-mode .icon-moon {
   gap: 10px;
   min-height: 240px;
   padding: 40px 24px;
-  border: 1px dashed var(--line-2);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--canvas);
+  color: var(--ink);
   text-align: center;
   cursor: pointer;
-  transition: border-color 0.12s ease, background-color 0.12s ease;
+  transition: background-color var(--motion) linear, color var(--motion) linear,
+    border-color var(--motion) linear;
+}.drop-zone:hover {
+  border-color: var(--ink);
+}.drop-zone:hover .drop-zone-icon {
+  border-color: currentColor;
 }
 
-.drop-zone:hover,
 .drop-zone.drag-over {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  background: var(--ink);
+  color: var(--canvas);
 }
 
 .drop-zone-icon {
@@ -176,47 +187,44 @@ html.dark-mode .icon-moon {
   height: 48px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  border: 2px solid currentColor;
+  border-radius: 0;
+  background: transparent;
 }
 
 .drop-zone-icon-image svg {
   width: 32px;
   height: 32px;
   display: block;
-  color: var(--ink);
-  opacity: 0.85;
-}
-
-.drop-zone:hover .drop-zone-icon-image {
-  border-color: var(--line-2);
+  color: currentColor;
 }
 
 .drop-zone-title {
-  font-size: 13.5px;
-  font-weight: 550;
-  color: var(--ink);
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+  line-height: 22px;
+  color: inherit;
 }
 
 .drop-zone-hint {
-  color: var(--ink-3);
-  font-size: 12px;
+  color: inherit;
+  font-size: var(--text-label);
+  line-height: 18px;
 }
 
 .hidden-input {
   display: none;
 }
 
- 
-
+/* ---------- 图像预览 ---------- */
 .image-preview,
 .image-container {
   display: none;
   margin-top: 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
+  color: var(--ink);
   overflow: hidden;
 }
 
@@ -228,22 +236,23 @@ html.dark-mode .icon-moon {
   gap: 16px;
   flex-wrap: wrap;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 2px solid var(--rule);
 }
 
 .preview-info {
   display: flex;
   align-items: center;
   gap: 14px;
-  color: var(--ink-2);
-  font-size: 12.5px;
+  color: var(--ink);
+  font-size: var(--text-label);
+  line-height: 18px;
 }
 
 .preview-info span + span {
   padding-left: 14px;
-  border-left: 1px solid var(--line);
+  border-left: 2px solid var(--rule);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: var(--text-label);
 }
 
 .preview-image-container {
@@ -252,23 +261,24 @@ html.dark-mode .icon-moon {
   padding: 24px;
   max-height: 420px;
   overflow: auto;
-  background: var(--surface-alt);
+  background: var(--canvas);
 }
 
 .preview-image {
   max-width: 100%;
   max-height: 370px;
-  border: 1px solid var(--line);
+  border: 2px solid var(--rule);
+  border-radius: 0;
 }
 
-
- 
+/* ---------- 批量转换 ---------- */
 .batch-panel {
   display: none;
   margin-top: 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
+  color: var(--ink);
   overflow: hidden;
 }
 
@@ -279,19 +289,20 @@ html.dark-mode .icon-moon {
   gap: 16px;
   flex-wrap: wrap;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 2px solid var(--rule);
 }
 
 .batch-summary {
-  color: var(--ink-2);
-  font-size: 12.5px;
+  color: var(--ink);
+  font-size: var(--text-label);
+  line-height: 18px;
 }
 
 .batch-summary strong {
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-bold);
 }
 
 .batch-actions {
@@ -304,7 +315,7 @@ html.dark-mode .icon-moon {
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 8px;
   padding: 12px 16px 16px;
-  background: var(--surface-alt);
+  background: var(--canvas);
 }
 
 .batch-item {
@@ -313,9 +324,9 @@ html.dark-mode .icon-moon {
   gap: 10px;
   min-width: 0;
   padding: 6px 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
 }
 
 .batch-thumb {
@@ -323,14 +334,9 @@ html.dark-mode .icon-moon {
   height: 36px;
   flex: none;
   object-fit: cover;
-  border-radius: 4px;
-  background: var(--surface-alt);
-  background-image: linear-gradient(45deg, var(--line) 25%, transparent 25%),
-    linear-gradient(-45deg, var(--line) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, var(--line) 75%),
-    linear-gradient(-45deg, transparent 75%, var(--line) 75%);
-  background-size: 8px 8px;
-  background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
 }
 
 .batch-name {
@@ -339,7 +345,8 @@ html.dark-mode .icon-moon {
   overflow: hidden;
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: var(--text-label);
+  line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -350,13 +357,14 @@ html.dark-mode .icon-moon {
   flex: none;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   background: transparent;
-  color: var(--ink-3);
+  color: var(--ink);
   font: inherit;
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
+  transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
 .batch-remove svg {
@@ -365,60 +373,68 @@ html.dark-mode .icon-moon {
 }
 
 .batch-remove:hover {
-  background: var(--surface-alt);
-  color: var(--danger);
+  background: var(--ink);
+  color: var(--canvas);
 }
 
- 
-
+/* ---------- 按钮 ---------- */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   height: 32px;
   padding: 0 14px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--canvas);
   color: var(--ink);
   font: inherit;
-  font-size: 12.5px;
-  font-weight: 500;
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-bold);
+  line-height: 18px;
   cursor: pointer;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
+  transition: background-color var(--motion) linear, color var(--motion) linear,
+    border-color var(--motion) linear;
 }
 
 .button:hover {
-  background: var(--surface-alt);
+  background: var(--ink);
+  color: var(--canvas);
 }
 
 .button:active {
-  background: var(--line);
+  background: var(--color-signal-pink);
+  border-color: var(--color-signal-pink);
+  color: var(--on-signal);
 }
 
+/* Filled button */
 .button-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--canvas);
 }
 
 .button-primary:hover {
-  background: var(--accent);
-  filter: brightness(0.92);
+  background: var(--canvas);
+  color: var(--ink);
 }
 
 .button-primary:disabled {
-  opacity: 0.5;
+  background: transparent;
+  border-color: var(--color-ochre);
+  color: var(--color-ochre);
   cursor: not-allowed;
-  filter: none;
 }
 
+/* Outlined button */
 .button-secondary {
-  background: var(--surface);
+  background: var(--canvas);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
- 
-
+/* ---------- 图像信息 ---------- */
 .image-metadata {
   display: flex;
   align-items: center;
@@ -433,42 +449,38 @@ html.dark-mode .icon-moon {
 }
 
 .metadata-label {
-  color: var(--ink-3);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  color: var(--ink);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
 .metadata-value {
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: var(--text-label);
   color: var(--ink);
 }
 
+/* ---------- 画布 ---------- */
 .canvas-container {
   display: grid;
   place-items: center;
   padding: 24px;
   max-height: 560px;
   overflow: auto;
-  background: var(--surface-alt);
-  background-image: linear-gradient(45deg, var(--line) 25%, transparent 25%),
-    linear-gradient(-45deg, var(--line) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, var(--line) 75%),
-    linear-gradient(-45deg, transparent 75%, var(--line) 75%);
-  background-size: 16px 16px;
-  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  background: var(--canvas);
 }
 
 .canvas {
   max-width: 100%;
   image-rendering: pixelated;
-  border: 1px solid var(--line-2);
-  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
 }
 
- 
-
+/* ---------- 状态：处理中 ---------- */
 .loading {
   display: none;
   align-items: center;
@@ -476,18 +488,19 @@ html.dark-mode .icon-moon {
   gap: 12px;
   padding: 20px;
   margin-top: 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink-2);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
+  color: var(--ink);
 }
 
 .loading-spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid var(--line-2);
-  border-top-color: var(--accent);
-  border-radius: 50%;
+  flex: none;
+  border: 2px solid var(--rule);
+  border-top-color: var(--color-signal-pink);
+  border-radius: 0;
   animation: cmr-spin 0.8s linear infinite;
 }
 
@@ -496,21 +509,25 @@ html.dark-mode .icon-moon {
 }
 
 .loading-text {
-  font-size: 12.5px;
+  font-size: var(--text-label);
+  line-height: 18px;
 }
 
+/* ---------- 状态：失败 ---------- */
 .error-banner {
   display: none;
   margin-top: 18px;
   padding: 12px 14px;
-  border: 1px solid var(--danger);
-  border-left-width: 3px;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--danger);
-  font-size: 12.5px;
+  border: 2px solid var(--color-ochre);
+  border-left-width: 4px;
+  border-radius: 0;
+  background: var(--color-ochre);
+  color: var(--color-white);
+  font-size: var(--text-label);
+  line-height: 18px;
 }
 
+/* ---------- 状态：成功 ---------- */
 .success-toast {
   position: fixed;
   left: 50%;
@@ -518,27 +535,31 @@ html.dark-mode .icon-moon {
   transform: translateX(-50%);
   z-index: 99;
   padding: 9px 16px;
-  border-radius: var(--radius-sm);
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 12.5px;
+  border: 2px solid var(--color-mint);
+  border-radius: 0;
+  background: var(--color-mint);
+  color: var(--on-mint);
+  font-size: var(--text-label);
+  line-height: 18px;
 }
 
- 
-
+/* ---------- 尺寸选择 ---------- */
 .dimension-selector {
   display: none;
   margin-top: 18px;
   padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
+  color: var(--ink);
 }
 
 .dimension-selector-title {
   margin-bottom: 12px;
-  color: var(--ink-2);
-  font-size: 12.5px;
+  color: var(--ink);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-bold);
+  line-height: 18px;
 }
 
 .dimension-options {
@@ -550,33 +571,37 @@ html.dark-mode .icon-moon {
 .dimension-option {
   height: 30px;
   padding: 0 12px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--text-label);
   cursor: pointer;
+  transition: background-color var(--motion) linear, color var(--motion) linear,
+    border-color var(--motion) linear;
 }
 
 .dimension-option:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--canvas);
 }
 
 .dimension-option:active {
-  background: var(--accent-soft);
+  background: var(--color-signal-pink);
+  border-color: var(--color-signal-pink);
+  color: var(--on-signal);
 }
 
+/* ---------- 响应式 ---------- */
 @media (max-width: 640px) {
   .app-bar-in { padding: 0 16px; }
   .content { padding: 24px 16px 56px; }
-  .page-title { font-size: 22px; }
+  .page-title { font-size: var(--text-heading); }
   .preview-toolbar, .image-toolbar { align-items: flex-start; }
 }
 
-
- 
 @media (max-width: 640px) {
   .segmented-control {
     display: flex;

@@ -9,19 +9,21 @@
 }
 
 html {
-	background-color: #1c1c1e !important;
-	background-image: 
-		linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-		linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+	background-color: var(--flat-surface) !important;
+	background-image:
+		linear-gradient(var(--flat-grid-soft) 1px, transparent 1px),
+		linear-gradient(90deg, var(--flat-grid-soft) 1px, transparent 1px),
+		linear-gradient(var(--flat-canvas), var(--flat-canvas));
 	background-size: 40px 40px;
 	background-attachment: fixed;
 }
 
 body {
-   background-color: #1c1c1e !important;
-   background-image: 
-		linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-		linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+   background-color: var(--flat-surface) !important;
+   background-image:
+		linear-gradient(var(--flat-grid-soft) 1px, transparent 1px),
+		linear-gradient(90deg, var(--flat-grid-soft) 1px, transparent 1px),
+		linear-gradient(var(--flat-canvas), var(--flat-canvas));
 	background-size: 40px 40px;
 	background-attachment: fixed;
    color: var(--maintxt);
@@ -61,11 +63,10 @@ c-sel {
    height: 64px;
    z-index: 8;
    outline: solid;
-   outline-color: #00ff0000;
+   outline-color: var(--flat-line);
    transition: all 0.2s ease;
-   border-radius: 8px;
+   border-radius: 0;
    overflow: hidden;
-   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 c-sel,
@@ -88,17 +89,15 @@ c-tile {
 c-sel.focused {
 	outline: solid;
 	outline-width: 3pt;
-	outline-color: #00ff00;
+	outline-color: var(--flat-line);
 	z-index: 512;
 	animation: tilefocus 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-	box-shadow: 0 4px 12px rgba(0, 255, 0, 0.3);
 }
 
 c-sel:hover {
    opacity: 0.9;
    transition: all 0.15s ease;
    transform: scale(1.08);
-   box-shadow: 0 4px 12px rgba(255, 255, 255, 0.15);
 }
 
 c-sel:active {
@@ -114,7 +113,7 @@ c-sel:active {
     left: 0;
     width: 100%;
     height: 100%;
-    background: #00000080;
+    background: var(--flat-surface);
 }
 
 #askrandom > .subcontainer > textarea {
@@ -215,9 +214,9 @@ c-sel:active {
    transform: translateX(-50%);
    overflow-y: scroll;
    bottom: 0;
-   background: #4d4d4d;
+   background: var(--flat-surface);
    border-top: solid;
-   border-color: #7d7d7d;
+   border-color: var(--flat-line);
    user-select: none;
    z-index: 64;
 }
@@ -288,9 +287,9 @@ c-sel:active {
     transform: translateX(-50%);
     overflow: hidden;
     bottom: 0;
-    background: #4d4d4d;
+    background: var(--flat-surface);
     border-bottom: solid;
-    border-color: #7d7d7d;
+    border-color: var(--flat-line);
     user-select: none;
     z-index: 64;
     height: max-content;
@@ -302,14 +301,8 @@ c-sel:active {
     width: 640px;
     height: auto;
     max-height: 80vh;
-    background: rgba(30, 30, 30, 0.75);
-    backdrop-filter: saturate(180%) blur(30px);
-    -webkit-backdrop-filter: saturate(180%) blur(30px);
-    border-radius: 12px;
-    box-shadow:
-        0 0 0 0.5px rgba(255, 255, 255, 0.12),
-        0 24px 80px 6px rgba(0, 0, 0, 0.55),
-        0 0px 40px 0px rgba(0, 0, 0, 0.35);
+    background: var(--flat-surface);
+    border-radius: 0;
     display: flex;
     flex-direction: column;
     position: fixed;
@@ -318,20 +311,14 @@ c-sel:active {
     transform: translate(-50%, -50%);
     z-index: 32767;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--flat-line);
 }
 
  
 .startmenu-titlebar {
     height: 52px;
-    background: linear-gradient(
-        to bottom,
-        rgba(55, 55, 55, 0.9) 0%,
-        rgba(45, 45, 45, 0.85) 100%
-    );
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: var(--flat-surface);
+    border-bottom: 1px solid var(--flat-line);
     display: flex;
     align-items: center;
     padding: 0 16px;
@@ -350,8 +337,8 @@ c-sel:active {
 .startmenu-control {
     width: 12px;
     height: 12px;
-    border-radius: 50%;
-    border: 0.5px solid rgba(0, 0, 0, 0.15);
+    border-radius: 0;
+    border: 0.5px solid var(--flat-line);
     cursor: pointer;
     transition: all 0.15s ease;
     position: relative;
@@ -362,15 +349,15 @@ c-sel:active {
 }
 
 .startmenu-control.close {
-    background: #ff5f57;
+    background: var(--color-signal-pink);
 }
 
 .startmenu-control.minimize {
-    background: #febc2e;
+    background: var(--color-yellow);
 }
 
 .startmenu-control.maximize {
-    background: #28c840;
+    background: var(--color-mint);
 }
 
  
@@ -381,7 +368,7 @@ c-sel:active {
     left: 50%;
     transform: translate(-50%, -50%);
     font-size: 11px;
-    color: rgba(0, 0, 0, 0.55);
+    color: var(--flat-ink);
     font-weight: bold;
     line-height: 1;
 }
@@ -393,7 +380,7 @@ c-sel:active {
     left: 50%;
     transform: translate(-50%, -50%);
     font-size: 11px;
-    color: rgba(0, 0, 0, 0.55);
+    color: var(--flat-ink);
     font-weight: bold;
     line-height: 1;
 }
@@ -405,7 +392,7 @@ c-sel:active {
     left: 50%;
     transform: translate(-50%, -50%);
     font-size: 10px;
-    color: rgba(0, 0, 0, 0.55);
+    color: var(--flat-ink);
     font-weight: bold;
     line-height: 1;
 }
@@ -416,7 +403,7 @@ c-sel:active {
     text-align: center;
     font-size: 13px;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.88);
+    color: var(--flat-ink);
     margin-right: 60px;
     letter-spacing: -0.01em;
     font-family: "Microsoft YaHei", "微软雅黑", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -425,7 +412,7 @@ c-sel:active {
  
 .startmenu-content {
     padding: 24px 28px;
-    background: rgba(25, 25, 25, 0.6);
+    background: var(--flat-surface);
     overflow-y: auto;
     max-height: calc(80vh - 52px);
 }
@@ -433,29 +420,22 @@ c-sel:active {
  
 .startmenu-divider {
     height: 1px;
-    background: linear-gradient(
-        to right,
-        transparent 0%,
-        rgba(255, 255, 255, 0.12) 50%,
-        transparent 100%
-    );
+    background: var(--flat-surface);
     margin: 20px 0;
 }
 
  
 .startmenu-card {
-    background: rgba(255, 255, 255, 0.04);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
+    background: var(--flat-surface);
+    border: 1px solid var(--flat-line);
+    border-radius: 0;
     padding: 18px 20px;
     transition: all 0.2s ease;
 }
 
 .startmenu-card:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.12);
+    background: var(--flat-surface);
+    border-color: var(--flat-line);
 }
 
 .startmenu-card h2 {
@@ -463,13 +443,13 @@ c-sel:active {
     margin-bottom: 10px;
     font-size: 15px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.92);
+    color: var(--flat-ink);
 }
 
 .startmenu-card p {
     margin: 8px 0;
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--flat-ink);
     line-height: 1.5;
 }
 
@@ -477,11 +457,11 @@ c-sel:active {
 .startmenu-input {
     width: 100%;
     box-sizing: border-box;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 6px;
+    background: var(--flat-surface);
+    border: 1px solid var(--flat-line);
+    border-radius: 0;
     padding: 7px 11px;
-    color: rgba(255, 255, 255, 0.92);
+    color: var(--flat-ink);
     font-size: 13px;
     font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
     outline: none;
@@ -490,13 +470,12 @@ c-sel:active {
 }
 
 .startmenu-input:focus {
-    border-color: #0a84ff;
-    background: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25);
+    border-color: var(--color-signal-pink);
+    background: var(--flat-surface);
 }
 
 .startmenu-input::placeholder {
-    color: rgba(255, 255, 255, 0.35);
+    color: var(--flat-ink);
 }
 
 .startmenu-input[type="file"] {
@@ -507,61 +486,36 @@ c-sel:active {
  
 .startmenu-button {
     display: inline-block;
-    background: linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0.1) 0%,
-        rgba(255, 255, 255, 0.05) 100%
-    );
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 6px;
+    background: var(--flat-surface);
+    border: 1px solid var(--flat-line);
+    border-radius: 0;
     padding: 6px 16px;
-    color: rgba(255, 255, 255, 0.92);
+    color: var(--flat-ink);
     font-size: 13px;
     font-weight: 500;
     font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
     cursor: pointer;
     transition: all 0.15s ease;
     margin-top: 4px;
-}
-
-.startmenu-button:hover {
-    background: linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0.16) 0%,
-        rgba(255, 255, 255, 0.08) 100%
-    );
-    border-color: rgba(255, 255, 255, 0.28);
-}
-
-.startmenu-button:active {
-    background: rgba(255, 255, 255, 0.06);
+}button:hover {
+  color: inherit;
+}.startmenu-button:active {
+    background: var(--flat-surface);
     transform: scale(0.98);
 }
 
 .startmenu-button.primary {
-    background: linear-gradient(
-        to bottom,
-        #0a84ff 0%,
-        #0066cc 100%
-    );
-    border: 1px solid rgba(10, 132, 255, 0.5);
-    color: #ffffff;
+    background: var(--flat-surface);
+    border: 1px solid var(--flat-line);
+    color: var(--flat-ink);
 }
 
 .startmenu-button.primary:hover {
-    background: linear-gradient(
-        to bottom,
-        #2994ff 0%,
-        #0a74e6 100%
-    );
+    background: var(--flat-surface);
 }
 
 .startmenu-button.primary:active {
-    background: linear-gradient(
-        to bottom,
-        #0066cc 0%,
-        #0052a3 100%
-    );
+    background: var(--flat-surface);
 }
 
  
@@ -574,12 +528,12 @@ c-sel:active {
 }
 
 .startmenu-content::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 4px;
+    background: var(--flat-surface);
+    border-radius: 0;
 }
 
 .startmenu-content::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: var(--flat-surface);
 }
 
  
@@ -592,7 +546,7 @@ c-sel:active {
     margin-top: 0;
     font-size: 20px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.95);
+    color: var(--flat-ink);
     text-align: center;
     letter-spacing: -0.01em;
 }
@@ -601,7 +555,7 @@ c-sel:active {
     display: block;
     text-align: center;
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--flat-ink);
     margin-top: -8px;
     margin-bottom: 8px;
     font-style: italic;
@@ -632,7 +586,7 @@ c-sel:active {
 }
 
 .menu a {
-    color: #FFFFFF;
+    color: var(--flat-ink);
     text-decoration: none;
     cursor: default;
 }
@@ -645,8 +599,8 @@ c-sel:active {
     background: var(--toolbarbg);
     transform: translate(-7pt, 8pt);
     z-index: 63;
-    border-bottom-left-radius: 4pt;
-    border-bottom-right-radius: 4pt;
+    border-radius: 0;
+    border-radius: 0;
     padding: 2pt;
 }
 
@@ -660,8 +614,8 @@ c-sel:active {
 }
 
 .contents button:hover {
-    background: #FFFFFF17 !important;
-    border-radius: 3pt;
+    background: var(--flat-surface) !important;
+    border-radius: 0;
     -webkit-transition: 0.15s;
     transition: 0.15s;
 }
@@ -680,11 +634,9 @@ c-keybind {
 .checkcontainer {
     user-select: none !important;
     bottom: 22%;
-    background: rgba(35, 35, 37, 0.85);
-    backdrop-filter: saturate(180%) blur(25px);
-    -webkit-backdrop-filter: saturate(180%) blur(25px);
-    color: white;
-    border-radius: 10px;
+    background: var(--flat-surface);
+    color: var(--flat-ink);
+    border-radius: 0;
     padding: 10px 14px;
     display: flex;
     flex-direction: row;
@@ -698,8 +650,7 @@ c-keybind {
     width: max-content;
     max-width: 80vw;
     overflow: visible;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--flat-line);
     gap: 12px;
 }
 
@@ -711,7 +662,7 @@ c-keybind {
     align-items: center;
     align-content: center;
     gap: 6px;
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--flat-ink);
 }
 
  
@@ -720,8 +671,8 @@ c-keybind {
     -webkit-appearance: none;
     width: 32px;
     height: 18px;
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 9px;
+    background: var(--flat-surface);
+    border-radius: 0;
     position: relative;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -733,16 +684,15 @@ c-keybind {
     position: absolute;
     width: 14px;
     height: 14px;
-    border-radius: 50%;
-    background: #ffffff;
+    border-radius: 0;
+    background: var(--flat-ink);
     top: 2px;
     left: 2px;
     transition: all 0.2s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 .checksubcontainer input[type="checkbox"]:checked {
-    background: #0a84ff;
+    background: var(--color-signal-pink);
 }
 
 .checksubcontainer input[type="checkbox"]:checked::before {
@@ -766,13 +716,10 @@ c-keybind {
     overflow-y: auto;
     overflow-x: hidden;
     bottom: 0;
-    background: rgba(35, 35, 37, 0.85);
-    backdrop-filter: saturate(180%) blur(25px);
-    -webkit-backdrop-filter: saturate(180%) blur(25px);
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--flat-surface);
+    border-top: 1px solid var(--flat-line);
     user-select: none;
     z-index: 64;
-    box-shadow: 0 -2px 15px rgba(0, 0, 0, 0.3);
     visibility: inherit;
      
     overscroll-behavior: contain;
@@ -818,7 +765,7 @@ c-keybind {
     font-size: 14px;
     margin-bottom: 8px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--flat-ink);
 }
 
 #selmenuContent .tileGroup .tilesContainer {
@@ -837,17 +784,15 @@ c-keybind {
 c-sel {
     width: 64px;
     height: 64px;
-    border-radius: 8px;
+    border-radius: 0;
     transition: all 0.15s ease;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
     overflow: hidden;
 }
 
 c-sel:hover {
     opacity: 0.9;
     transform: scale(1.08);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 c-sel:active {
@@ -855,7 +800,6 @@ c-sel:active {
 }
 
 c-sel.focused {
-    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.5), 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
  
@@ -863,14 +807,8 @@ c-sel.focused {
     width: 640px;
     height: auto;
     max-height: 80vh;
-    background: rgba(30, 30, 30, 0.75);
-    backdrop-filter: saturate(180%) blur(30px);
-    -webkit-backdrop-filter: saturate(180%) blur(30px);
-    border-radius: 12px;
-    box-shadow:
-        0 0 0 0.5px rgba(255, 255, 255, 0.12),
-        0 24px 80px 6px rgba(0, 0, 0, 0.55),
-        0 0px 40px 0px rgba(0, 0, 0, 0.35);
+    background: var(--flat-surface);
+    border-radius: 0;
     display: flex;
     flex-direction: column;
     position: fixed;
@@ -879,19 +817,13 @@ c-sel.focused {
     transform: translate(-50%, -50%);
     z-index: 32768;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--flat-line);
 }
 
 .exportmenu-titlebar {
     height: 52px;
-    background: linear-gradient(
-        to bottom,
-        rgba(55, 55, 55, 0.9) 0%,
-        rgba(45, 45, 45, 0.85) 100%
-    );
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: var(--flat-surface);
+    border-bottom: 1px solid var(--flat-line);
     display: flex;
     align-items: center;
     padding: 0 16px;
@@ -909,8 +841,8 @@ c-sel.focused {
 .exportmenu-control {
     width: 12px;
     height: 12px;
-    border-radius: 50%;
-    border: 0.5px solid rgba(0, 0, 0, 0.15);
+    border-radius: 0;
+    border: 0.5px solid var(--flat-line);
     cursor: pointer;
     transition: all 0.15s ease;
     position: relative;
@@ -921,15 +853,15 @@ c-sel.focused {
 }
 
 .exportmenu-control.close {
-    background: #ff5f57;
+    background: var(--color-signal-pink);
 }
 
 .exportmenu-control.minimize {
-    background: #febc2e;
+    background: var(--color-yellow);
 }
 
 .exportmenu-control.maximize {
-    background: #28c840;
+    background: var(--color-mint);
 }
 
 .exportmenu-controls:hover .exportmenu-control.close::before {
@@ -939,7 +871,7 @@ c-sel.focused {
     left: 50%;
     transform: translate(-50%, -50%);
     font-size: 11px;
-    color: rgba(0, 0, 0, 0.55);
+    color: var(--flat-ink);
     font-weight: bold;
     line-height: 1;
 }
@@ -951,7 +883,7 @@ c-sel.focused {
     left: 50%;
     transform: translate(-50%, -50%);
     font-size: 11px;
-    color: rgba(0, 0, 0, 0.55);
+    color: var(--flat-ink);
     font-weight: bold;
     line-height: 1;
 }
@@ -963,7 +895,7 @@ c-sel.focused {
     left: 50%;
     transform: translate(-50%, -50%);
     font-size: 10px;
-    color: rgba(0, 0, 0, 0.55);
+    color: var(--flat-ink);
     font-weight: bold;
     line-height: 1;
 }
@@ -973,7 +905,7 @@ c-sel.focused {
     text-align: center;
     font-size: 13px;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.88);
+    color: var(--flat-ink);
     margin-right: 60px;
     letter-spacing: -0.01em;
     font-family: "Microsoft YaHei", "微软雅黑", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -981,36 +913,29 @@ c-sel.focused {
 
 .exportmenu-content {
     padding: 24px 28px;
-    background: rgba(25, 25, 25, 0.6);
+    background: var(--flat-surface);
     overflow-y: auto;
     max-height: calc(80vh - 52px);
 }
 
 .exportmenu-divider {
     height: 1px;
-    background: linear-gradient(
-        to right,
-        transparent 0%,
-        rgba(255, 255, 255, 0.12) 50%,
-        transparent 100%
-    );
+    background: var(--flat-surface);
     margin: 20px 0;
 }
 
 .exportmenu-card {
-    background: rgba(255, 255, 255, 0.04);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
+    background: var(--flat-surface);
+    border: 1px solid var(--flat-line);
+    border-radius: 0;
     padding: 18px 20px;
     transition: all 0.2s ease;
     margin-bottom: 16px;
 }
 
 .exportmenu-card:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.12);
+    background: var(--flat-surface);
+    border-color: var(--flat-line);
 }
 
 .exportmenu-card h2 {
@@ -1018,24 +943,24 @@ c-sel.focused {
     margin-bottom: 10px;
     font-size: 15px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.92);
+    color: var(--flat-ink);
 }
 
 .exportmenu-card p {
     margin: 8px 0;
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--flat-ink);
     line-height: 1.5;
 }
 
 .exportmenu-input {
     width: 100%;
     box-sizing: border-box;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 6px;
+    background: var(--flat-surface);
+    border: 1px solid var(--flat-line);
+    border-radius: 0;
     padding: 7px 11px;
-    color: rgba(255, 255, 255, 0.92);
+    color: var(--flat-ink);
     font-size: 13px;
     font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
     outline: none;
@@ -1044,26 +969,21 @@ c-sel.focused {
 }
 
 .exportmenu-input:focus {
-    border-color: #0a84ff;
-    background: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25);
+    border-color: var(--color-signal-pink);
+    background: var(--flat-surface);
 }
 
 .exportmenu-input::placeholder {
-    color: rgba(255, 255, 255, 0.35);
+    color: var(--flat-ink);
 }
 
 .exportmenu-button {
     display: inline-block;
-    background: linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0.1) 0%,
-        rgba(255, 255, 255, 0.05) 100%
-    );
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 6px;
+    background: var(--flat-surface);
+    border: 1px solid var(--flat-line);
+    border-radius: 0;
     padding: 6px 16px;
-    color: rgba(255, 255, 255, 0.92);
+    color: var(--flat-ink);
     font-size: 13px;
     font-weight: 500;
     font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
@@ -1073,43 +993,27 @@ c-sel.focused {
 }
 
 .exportmenu-button:hover {
-    background: linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0.16) 0%,
-        rgba(255, 255, 255, 0.08) 100%
-    );
-    border-color: rgba(255, 255, 255, 0.28);
+    background: var(--flat-surface);
+    border-color: var(--flat-line);
 }
 
 .exportmenu-button:active {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--flat-surface);
     transform: scale(0.98);
 }
 
 .exportmenu-button.primary {
-    background: linear-gradient(
-        to bottom,
-        #0a84ff 0%,
-        #0066cc 100%
-    );
-    border: 1px solid rgba(10, 132, 255, 0.5);
-    color: #ffffff;
+    background: var(--flat-surface);
+    border: 1px solid var(--flat-line);
+    color: var(--flat-ink);
 }
 
 .exportmenu-button.primary:hover {
-    background: linear-gradient(
-        to bottom,
-        #2994ff 0%,
-        #0a74e6 100%
-    );
+    background: var(--flat-surface);
 }
 
 .exportmenu-button.primary:active {
-    background: linear-gradient(
-        to bottom,
-        #0066cc 0%,
-        #0052a3 100%
-    );
+    background: var(--flat-surface);
 }
 
 .exportmenu-content::-webkit-scrollbar {
@@ -1121,12 +1025,12 @@ c-sel.focused {
 }
 
 .exportmenu-content::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 4px;
+    background: var(--flat-surface);
+    border-radius: 0;
 }
 
 .exportmenu-content::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: var(--flat-surface);
 }
 
 #exportmenu hr {
@@ -1149,9 +1053,9 @@ c-sel.focused {
     margin-bottom: 32vh;
     margin-top: 50pt;
     user-select: none !important;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 8px;
+    background: var(--flat-surface);
+    border: 1px solid var(--flat-line);
+    border-radius: 0;
 }
 
  
@@ -1161,11 +1065,11 @@ c-tile {
     padding-bottom: 20%;
     outline: solid;
     outline-width: 1px;
-    outline-color: rgba(255, 255, 255, 0.08);
-    background-color: rgba(255, 255, 255, 0.03) !important;
+    outline-color: var(--flat-line);
+    background-color: var(--flat-surface) !important;
     position: relative;
      
-    transition: transform 0.1s ease, opacity 0.1s ease, box-shadow 0.1s ease;
+    transition: transform 0.1s ease, opacity 0.1s ease;
 }
 
  
@@ -1210,13 +1114,12 @@ c-tile.pop-out {
 }
 
 c-tile:hover {
-    background-color: rgba(255, 255, 255, 0.08) !important;
-    outline-color: rgba(255, 255, 255, 0.15);
+    background-color: var(--flat-surface) !important;
+    outline-color: var(--flat-line);
     
 
     transform: scale(1.02);
     z-index: 1;
-    box-shadow: none;
     transition: transform 0.1s ease;
 }
 
@@ -1234,7 +1137,6 @@ c-tile:active {
 #canvas.tilepainting c-tile:hover {
     transform: none;
     z-index: auto;
-    box-shadow: none;
     transition: none;
 }
 
@@ -1249,12 +1151,12 @@ c-tile:active {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 4px;
+    background: var(--flat-surface);
+    border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: var(--flat-surface);
 }
 
 h2 {
@@ -1303,7 +1205,7 @@ h2 {
 }
 
 .menu a {
-    color: #FFFFFF;
+    color: var(--flat-ink);
     text-decoration: none;
     cursor: default;
 }
@@ -1315,8 +1217,8 @@ h2 {
     background: var(--toolbarbg);
     transform: translate(-7pt, 8pt);
     z-index: 63;
-    border-bottom-left-radius: 4pt;
-    border-bottom-right-radius: 4pt;
+    border-radius: 0;
+    border-radius: 0;
     padding: 2pt;
 }
 
@@ -1330,8 +1232,8 @@ h2 {
 }
 
 .contents button:hover {
-	background: #FFFFFF17 !important;
-    border-radius: 3pt;
+	background: var(--flat-surface) !important;
+    border-radius: 0;
     -webkit-transition: 0.15s;
     transition: 0.15s;
 }
@@ -1343,7 +1245,7 @@ c-keybind {
 }
 
 .menu:hover > .contents {
-	display:block;
+	display: block;
 }
 
 .backcontainer {
@@ -1363,8 +1265,8 @@ c-keybind {
 	user-select: none !important;
     bottom: 22%;
     background: var(--toolbarbg);
-    color: white;
-    border-radius: 10pt;
+    color: var(--flat-ink);
+    border-radius: 0;
     padding: 12pt 12pt;
     display: flex;
     flex-direction: row;
@@ -1428,11 +1330,9 @@ c-keybind {
     background: var(--header);
     border: solid;
     border-width: 1px;
-    border-radius: 10pt;
+    border-radius: 0;
     border-color: var(--tilegrid);
     right: -6pt;
-    box-shadow: 0 0 32px 8px var(--header);
-    -webkit-box-shadow: 0 0 32px 8px var(--header);
     transition: 0.15s;
 }
 
@@ -1449,7 +1349,7 @@ c-sel.\30 {
     outline: none;
     z-index: 500;
     background-size: 63% !important;
-    background-color: #00000000 !important;
+    background-color: var(--flat-surface) !important;
      
     transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     animation: eraserFloat 3s ease-in-out infinite;
@@ -1464,8 +1364,8 @@ c-sel.\30::before {
     left: 50%;
     width: 0;
     height: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 100, 100, 0.3) 0%, transparent 70%);
+    border-radius: 0;
+    background: var(--flat-surface);
     transform: translate(-50%, -50%);
     transition: all 0.3s ease;
     z-index: -1;
@@ -1478,7 +1378,7 @@ c-sel.\30:hover::before {
 
 c-sel.\30:hover {
     transform: scale(1.12) rotate(-5deg);
-    filter: brightness(1.15) drop-shadow(0 4px 12px rgba(255, 100, 100, 0.4));
+    filter: brightness(1.15) drop-shadow(0 4px 12px var(--flat-surface));
 }
 
 c-sel.\30:active {
@@ -1619,7 +1519,7 @@ c-sel.georeplAlt::after {
     width: 24px;
     height: 24px;
     transform: translate(-50%, -50%);
-    background-color: #e8ebf0;
+    background-color: var(--flat-surface);
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
     -webkit-mask-position: center;
@@ -1650,7 +1550,7 @@ input[type="text"], input[type="number" i], textarea {
 	background-color: var(--inputbg);
 	border: var(--input-brd-sty);
 	border-color: var(--input-brd-col);
-    border-radius: 5pt;
+    border-radius: 0;
     padding: 2pt 5pt;
     margin: 10pt 0 -5pt 0;
 	outline: none;
@@ -1671,7 +1571,7 @@ button {
 	border: var(--button-brd-sty);
 	border-color: var(--button-brd-col);
     padding: 2pt 5pt;
-    border-radius: 5pt;
+    border-radius: 0;
 }
 
 .header button {
@@ -1680,7 +1580,7 @@ button {
     border: transparent;
     border-color: var(--button-brd-col);
     padding: 2pt 5pt;
-    border-radius: 5pt;
+    border-radius: 0;
     font-size: 12pt;
 }
 
@@ -1754,8 +1654,8 @@ button:hover {
     left: 0;
     right: 0;
     color: black;
-    border-bottom-left-radius: 5pt;
-    border-bottom-right-radius: 5pt;
+    border-radius: 0;
+    border-radius: 0;
     overflow: hidden;
 }
 .autocomplete-items div {
@@ -1766,13 +1666,12 @@ button:hover {
 }
 .autocomplete-items div:not(:last-child) {
     border-bottom: 1px solid var(--header);
-}
-.autocomplete-items div:hover {
-  color: var(--buttonbg-hov);
-}
-.autocomplete-active {
+}.autocomplete-items div:hover {
+  outline: 2px solid var(--flat-ink);
+  outline-offset: -2px;
+}.autocomplete-active {
   background-color: DodgerBlue !important;
-  color: #ffffff;
+  color: var(--flat-ink);
 }
 
 .lecontainer {
@@ -1792,7 +1691,7 @@ button:hover {
  
 
 #loader {
-	background: #000;
+	background: var(--flat-surface);
 	position: fixed;
 	left: 0;
 	right: 0;
@@ -1848,14 +1747,14 @@ button:hover {
 
 #splash a {
 	text-decoration: underline !important;
-    color: #84ff00 !important;
+    color: var(--mint-ink) !important;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 #splash b {
-    color: #b974ff !important;
+    color: var(--color-yellow) !important;
     overflow: hidden;
     text-overflow: ellipsis;
 	-webkit-transform: translateY(0);
@@ -1922,9 +1821,8 @@ button:hover {
 }
 
 #splash img {
-    border-radius: 10pt;
+    border-radius: 0;
     margin: 15pt 0;
-    box-shadow: #ffffff20 5pt 5pt;
     height: auto;
     max-width: 65vw;
 }
@@ -1932,7 +1830,7 @@ button:hover {
 #loadersvg {
 width: 30vh;
 height: 35vh;
-color: var(--flat-ink, #191c20);
+color: var(--flat-ink, var(--flat-ink));
 }
 
 #outer {
@@ -2007,13 +1905,12 @@ c-tile:nth-child(5n+1)::after {
     height: min-content;
     width: min-content;
     padding: 3px;
-    border-top-left-radius: 3pt;
-    border-bottom-left-radius: 3pt;
-    background: rgb(85,85,85);
-    background: -moz-linear-gradient(90deg, var(--mainbg) 0%, var(--mainbg) 54%, rgba(0,0,0,0) 54.01%, rgba(0,0,0,0) 100%);
-    background: -webkit-linear-gradient(90deg, var(--mainbg) 0%, var(--mainbg) 54%, rgba(0,0,0,0) 54.01%, rgba(0,0,0,0) 100%);
-    background: linear-gradient(90deg, var(--mainbg) 0%, var(--mainbg) 54%, rgba(0,0,0,0) 54.01%, rgba(0,0,0,0) 100%);
-    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="var(--mainbg)",endColorstr="#000000",GradientType=1);
+    border-radius: 0;
+    border-radius: 0;
+    background: var(--flat-surface);
+    background: var(--flat-surface);
+    background: var(--flat-surface);
+    background: var(--flat-surface);
 }
 
 c-tile:last-child::after {
@@ -2040,7 +1937,6 @@ c-tile:last-child::after {
 
 c-tile:nth-last-child(35n)::after {
 	color: var(--alttxt);
-	text-shadow: 0 0 7px var(--alltxt);
 }
 
 c-tile:nth-last-child(35n):not(.\31 81):not(.\31 82):not(.\31 83):not(.\31 84):not(.\31 85):not(.\31 86):not(.\31 87):not(.\31 88):not(.\35 89),
@@ -2091,7 +1987,7 @@ c-tile:nth-last-child(35n-4):not(.\31 81):not(.\31 82):not(.\31 83):not(.\31 84)
     width: 28px;
     height: 28px;
     transform: translate(-50%, -50%);
-    background-color: var(--maintxt, #e8ebf0);
+    background-color: var(--maintxt, var(--flat-surface));
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
     -webkit-mask-position: center;
@@ -2158,11 +2054,10 @@ c-tile:nth-last-child(35n-4):not(.\31 81):not(.\31 82):not(.\31 83):not(.\31 84)
     transform: scale(0.45);
     right: -10pt;
     border: solid;
-    border-color: white;
+    border-color: var(--flat-ink);
     border-width: 2pt;
     position: absolute;
     z-index: 60000;
-    box-shadow: 0 0 12px 0px #00000044;
 }
 
 c-selv {
@@ -2187,7 +2082,7 @@ c-selcont.hide {
     top: 0;
     left: 0;
     z-index: 255;
-    background: #00000060;
+    background: var(--flat-surface);
 }
 
 #displayOptions .options {
@@ -2206,7 +2101,7 @@ c-selcont.hide {
     position: absolute;
     background: var(--inputbg);
     padding: 15pt;
-    border-radius: 10pt;
+    border-radius: 0;
     max-height: 540px;
     min-height: max-content;
 }
@@ -2451,7 +2346,7 @@ c-tile.\34 61::after,c-tile.\34 62::after,c-tile.\34 63::after,c-tile.\34 64::af
     padding: initial;
     top: auto;
     left: auto;
-	border-radius: 0 !important;
+	border-radius: 0;
 }
 c-tile.\34 61::after{
     background: url(stencils/sidein/461.png);
@@ -2611,7 +2506,7 @@ c-tile.\32 55::after, c-tile.\33 31::after{
     top: auto;
     left: -23px;
     width: 4px;
-    background: #66d7ff;
+    background: var(--color-mint);
     height: 478px;
     bottom: 464px;
 }
@@ -2631,7 +2526,7 @@ c-tile.\33 31::after{
     top: auto;
     left: -23px;
     width: 4px;
-    background: #66d7ff;
+    background: var(--color-mint);
     height: 399px;
     bottom: 336px;
 }
@@ -2667,12 +2562,12 @@ c-tile.\32 55::before, c-tile.\33 31::before{
     padding: initial;
     top: auto;
     left: 9px;
-    background: #66d7ff;
+    background: var(--color-mint);
     height: 32px;
     width: 32px;
     bottom: 496px;
     position: relative;
-    border-radius: 100px;
+    border-radius: 0;
 }
 
 c-tile.\33 31::before{
@@ -2688,12 +2583,12 @@ c-tile.\33 31::before{
     padding: initial;
     top: auto;
     left: 9px;
-    background: #66d7ff;
+    background: var(--color-mint);
     height: 32px;
     width: 32px;
     bottom: 367px;
     position: relative;
-    border-radius: 100px;
+    border-radius: 0;
 }
 
 c-tile.\33 68::after{
@@ -2711,7 +2606,7 @@ c-tile.\33 68::after{
     top: auto;
     left: -23px;
     width: 4px;
-    background: #66d7ff;
+    background: var(--color-mint);
     height: 606px;
     bottom: 593px;
 }
@@ -2729,12 +2624,12 @@ c-tile.\33 68::before{
     padding: initial;
     top: auto;
     left: 9px;
-    background: #66d7ff;
+    background: var(--color-mint);
     height: 32px;
     width: 32px;
     bottom: 624px;
     position: relative;
-    border-radius: 100px;
+    border-radius: 0;
 }
 
 c-tile.\33 69::after{
@@ -2752,7 +2647,7 @@ c-tile.\33 69::after{
     top: auto;
     left: -23px;
     width: 4px;
-    background: #66d7ff;
+    background: var(--color-mint);
     height: 336px;
     bottom: -64px;
 }
@@ -2770,12 +2665,12 @@ c-tile.\33 69::before{
     padding: initial;
     top: auto;
     left: 9px;
-    background: #66d7ff;
+    background: var(--color-mint);
     height: 32px;
     width: 32px;
     bottom: -400px;
     position: relative;
-    border-radius: 100px;
+    border-radius: 0;
 }
 
 c-tile.\35 50::after{
@@ -2793,7 +2688,7 @@ c-tile.\35 50::after{
     top: auto;
     left: -23px;
     width: 4px;
-    background: #56b77d;
+    background: var(--color-mint);
     height: 2142px;
     bottom: 2128px;
 }
@@ -2811,10 +2706,10 @@ c-tile.\35 50::before{
     padding: initial;
     top: auto;
     left: 9px;
-    background: #56b77d;
+    background: var(--color-mint);
     height: 32px;
     width: 32px;
     bottom: 2160px;
     position: relative;
-    border-radius: 100px;
+    border-radius: 0;
 }

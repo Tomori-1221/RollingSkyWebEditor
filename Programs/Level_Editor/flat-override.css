@@ -28,8 +28,6 @@ body {
 
 
 * {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
     scroll-behavior: auto !important;
 }
 
@@ -87,27 +85,21 @@ body {
     border: 1px solid var(--flat-line-2);
     border-radius: 0;
     padding: 4px;
-    box-shadow: none !important;
     min-width: 210px;
 }
 
 .contents button {
     background: transparent !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: 0;
     color: var(--flat-ink) !important;
     padding: 7px 10px;
     font-size: 13px;
-    box-shadow: none !important;
     text-align: left;
-}
-
-.contents button:hover {
-    background: var(--flat-surface-alt) !important;
-    color: var(--flat-ink) !important;
-}
-
-c-keybind {
+}.contents button:hover {
+  background: var(--flat-ink) !important;
+  color: var(--flat-bg) !important;
+}c-keybind {
     color: var(--flat-ink-3);
     opacity: 1;
     font-size: 11px;
@@ -118,11 +110,8 @@ c-keybind {
     background: var(--flat-surface) !important;
     color: var(--flat-ink) !important;
     border: 1px solid var(--flat-line-2);
-    border-radius: 0 !important;
+    border-radius: 0;
     padding: 8px 12px !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
 }
 
 .checksubcontainer label,
@@ -132,14 +121,12 @@ c-keybind {
     width: 30px !important;
     height: 16px !important;
     background: var(--flat-line-2) !important;
-    border-radius: 8px !important;
-    box-shadow: none !important;
+    border-radius: 0;
 }
 
 .checksubcontainer input[type="checkbox"]::before {
     width: 12px !important;
     height: 12px !important;
-    box-shadow: none !important;
     background: var(--flat-surface) !important;
 }
 
@@ -171,10 +158,7 @@ c-keybind {
     transform: translateX(-50%) !important;
     background: var(--flat-surface) !important;
     border: 1px solid var(--flat-line-2) !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    border-radius: 0;
     max-height: calc(100vh - 96px) !important;
     width: 660px !important;
 }
@@ -186,8 +170,6 @@ c-keybind {
     border-bottom: 1px solid var(--flat-line) !important;
     height: 44px !important;
     padding: 0 28px !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
 }
 
 .startmenu-controls { display: none !important; }
@@ -239,15 +221,9 @@ c-keybind {
 .startmenu-card {
     background: transparent !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: 0;
     padding: 0 !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-}
-
-.startmenu-card:hover { background: transparent !important; }
-
-.startmenu-card h2 {
+}.startmenu-card h2 {
     font-size: 14px !important;
     font-weight: 600 !important;
     color: var(--flat-ink) !important;
@@ -264,11 +240,10 @@ c-keybind {
 .startmenu-input {
     background: var(--flat-surface) !important;
     border: 1px solid var(--flat-line-2) !important;
-    border-radius: 0 !important;
+    border-radius: 0;
     color: var(--flat-ink) !important;
     padding: 7px 10px !important;
     font-size: 13px !important;
-    box-shadow: none !important;
     max-width: 320px;
 }
 
@@ -283,20 +258,19 @@ c-keybind {
 .startmenu-button,
 .exportmenu-button {
     background: var(--flat-surface-alt) !important;
-    border: 1px solid var(--flat-line-2) !important;
-    border-radius: 0 !important;
+    border: 2px solid var(--flat-ink) !important;
+    border-radius: 0;
     color: var(--flat-ink) !important;
-    padding: 7px 14px !important;
-    font-size: 13px !important;
-    font-weight: 500 !important;
-    box-shadow: none !important;
+    padding: 8px 16px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
     transform: none !important;
 }
 
 .startmenu-button:hover,
 .exportmenu-button:hover {
-    background: var(--flat-line) !important;
-    color: var(--flat-ink) !important;
+    background: var(--flat-ink) !important;
+    color: var(--flat-bg) !important;
 }
 
 .startmenu-button:active,
@@ -304,19 +278,10 @@ c-keybind {
 
 .startmenu-button.primary,
 .exportmenu-button.primary {
-    background: var(--flat-accent-fill, #3f6fe0) !important;
-    border-color: var(--flat-accent-fill, #3f6fe0) !important;
-    color: #fff !important;
-}
-
-.startmenu-button.primary:hover,
-.exportmenu-button.primary:hover {
-    background: var(--flat-accent-fill-hov, #3562c9) !important;
-    border-color: var(--flat-accent-fill-hov, #3562c9) !important;
-    color: #fff !important;
-}
-
- 
+    background: var(--flat-ink) !important;
+    border-color: var(--flat-ink) !important;
+    color: var(--flat-bg) !important;
+} 
 #exportmenu {
     position: fixed !important;
     inset: 0 !important;
@@ -329,10 +294,7 @@ c-keybind {
     margin: 0 !important;
     transform: none !important;
     border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    border-radius: 0;
     background: var(--flat-bg) !important;
     overflow-y: auto !important;
     z-index: 32768 !important;
@@ -349,7 +311,6 @@ c-keybind {
     box-sizing: border-box !important;
     background: transparent !important;
     border: 0 !important;
-    box-shadow: none !important;
 }
 
  
@@ -413,8 +374,6 @@ c-keybind {
     padding: 0 24px !important;
     background: var(--flat-bg) !important;
     border-bottom: 1px solid var(--flat-line) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
     z-index: 3;
 }
 
@@ -444,7 +403,7 @@ c-keybind {
 .exportmenu-control.close {
     width: 26px !important;
     height: 26px !important;
-    border-radius: var(--radius-sm) !important;
+    border-radius: 0;
     border: 1px solid var(--flat-line-2) !important;
     background: transparent !important;
 }
@@ -505,10 +464,9 @@ c-keybind {
 .exportmenu-input {
     background: var(--flat-surface) !important;
     border: 1px solid var(--flat-line-2) !important;
-    border-radius: 0 !important;
+    border-radius: 0;
     color: var(--flat-ink) !important;
     font-size: 12px !important;
-    box-shadow: none !important;
 }
 
 .exportmenu-input:focus {
@@ -518,13 +476,12 @@ c-keybind {
 }
 
  
-#displayOptions { background: rgba(20, 23, 28, 0.32) !important; }
+#displayOptions { background: var(--flat-surface) !important; }
 
 #displayOptions .options {
     background: var(--flat-surface) !important;
     border: 1px solid var(--flat-line-2);
-    border-radius: 0 !important;
-    box-shadow: none !important;
+    border-radius: 0;
     padding: 20px 22px !important;
 }
 
@@ -534,8 +491,7 @@ c-keybind {
 #askrandom > .subcontainer {
     background: var(--flat-surface) !important;
     border: 1px solid var(--flat-line-2) !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
+    border-radius: 0;
     color: var(--flat-ink) !important;
 }
 
@@ -544,8 +500,7 @@ c-keybind {
     padding: 36px 40px !important;
     border: 0 !important;
     border: 1px solid var(--flat-line-2) !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
+    border-radius: 0;
     color: var(--flat-ink) !important;
 }
 
@@ -607,9 +562,7 @@ c-keybind {
 .brushes + .brushcontainer {
     background: var(--flat-surface) !important;
     border: 1px solid var(--flat-line-2) !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    -webkit-box-shadow: none !important;
+    border-radius: 0;
 }
 
 c-keybind {
@@ -644,7 +597,6 @@ c-tile:hover {
     transform: none !important;
     outline-color: var(--flat-ink-3) !important;
     background-color: var(--flat-surface-alt) !important;
-    box-shadow: none !important;
 }
 
 c-tile:active {
@@ -668,10 +620,11 @@ c-tile.pop-out {
     justify-items: stretch;
     background-color: var(--flat-canvas, var(--flat-surface)) !important;
     background-image:
-        linear-gradient(to right, var(--flat-grid) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--flat-grid) 1px, transparent 1px);
+        linear-gradient(var(--flat-grid) 2px, transparent 2px),
+        linear-gradient(90deg, var(--flat-grid) 2px, transparent 2px),
+        linear-gradient(var(--flat-canvas), var(--flat-canvas));
     background-size: 64px 64px;
-    background-position: 0 0;
+    background-position: calc(50% - 128px) 0;
      
     perspective: none !important;
     transform-style: flat !important;
@@ -710,8 +663,7 @@ c-tile.pop-out {
     padding: 64px 24px 88px !important;
     background: transparent !important;
     border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
+    border-radius: 0;
     overflow: visible !important;
     display: block !important;
     z-index: 2 !important;
@@ -773,19 +725,9 @@ c-tile.pop-out {
 #startmenu .startmenu-card {
     background: transparent !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: 0;
     padding: 0 !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    box-shadow: none !important;
-}
-
-#startmenu .startmenu-card:hover {
-    background: transparent !important;
-    border: 0 !important;
-}
-
-#startmenu .startmenu-card h2 {
+}#startmenu .startmenu-card h2 {
     font-size: 15px !important;
     font-weight: 650 !important;
     margin: 0 0 6px !important;
@@ -805,8 +747,8 @@ c-tile.pop-out {
     height: 38px !important;
     margin: 12px 0 0 !important;
     padding: 0 12px !important;
-    border: 1px solid var(--flat-line-2) !important;
-    border-radius: 3px !important;
+    border: 2px solid var(--flat-ink) !important;
+    border-radius: 0;
     background: var(--flat-surface) !important;
     color: var(--flat-ink) !important;
     font-size: 13px !important;
@@ -823,33 +765,17 @@ c-tile.pop-out {
     height: 36px !important;
     padding: 0 16px !important;
     margin-top: 14px !important;
-    border: 1px solid var(--flat-line-2) !important;
-    border-radius: 3px !important;
+    border: 2px solid var(--flat-ink) !important;
+    border-radius: 0;
     background: var(--flat-surface) !important;
     color: var(--flat-ink) !important;
     font-size: 13px !important;
     cursor: pointer;
-}
-
-#startmenu .startmenu-button:hover {
-    border-color: var(--flat-ink-3) !important;
-}
-
-#startmenu .startmenu-button.primary {
-    background: var(--flat-accent-fill, #3f6fe0) !important;
-    border-color: var(--flat-accent-fill, #3f6fe0) !important;
-    color: #fff !important;
-}
-
-#startmenu .startmenu-button.primary:hover {
-    filter: brightness(0.94);
-}
-
-
-
-
-
-#selmenu {
+}#startmenu .startmenu-button.primary {
+    background: var(--flat-ink) !important;
+    border-color: var(--flat-ink) !important;
+    color: var(--flat-bg) !important;
+}#selmenu {
     height: 256px !important;
     max-height: 256px !important;
     background: var(--flat-surface) !important;
@@ -883,10 +809,7 @@ c-tile.pop-out {
     background: var(--flat-surface) !important;
     border: 0 !important;
     border-top: 1px solid var(--flat-line) !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    border-radius: 0;
     z-index: 63 !important;
     overflow: visible !important;
 }
@@ -917,7 +840,7 @@ c-tile.pop-out {
     color: var(--flat-ink-2);
     background: transparent;
     border: 1px solid var(--flat-line-2);
-    border-radius: 3px;
+    border-radius: 0;
     cursor: pointer;
     transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
@@ -930,7 +853,7 @@ c-tile.pop-out {
 .palfrom .palpos.on {
     background: var(--flat-accent-soft);
     border-color: var(--flat-accent);
-    color: var(--flat-accent);
+    color: var(--flat-on-yellow);
     font-weight: 600;
 }
 
@@ -951,7 +874,7 @@ c-tile.pop-out {
 .checkcontainer input[type="checkbox"] {
     width: 30px !important;
     height: 16px !important;
-    border-radius: 8px !important;
+    border-radius: 0;
     background: var(--flat-line-2) !important;
     border: 0 !important;
 }
@@ -961,7 +884,7 @@ c-tile.pop-out {
     height: 12px !important;
     top: 2px !important;
     left: 2px !important;
-    background: #fff !important;
+    background: var(--flat-ink) !important;
 }
 
 .checkcontainer input[type="checkbox"]:checked {
@@ -977,8 +900,7 @@ c-tile.pop-out {
 .checkcontainer .brushcontainer {
     background: var(--flat-surface) !important;
     border: 1px solid var(--flat-line-2) !important;
-    border-radius: 4px !important;
-    box-shadow: 0 14px 28px -18px rgba(20, 23, 28, 0.45) !important;
+    border-radius: 0;
     flex-direction: row !important;
     padding: 8px !important;
     gap: 6px !important;
@@ -1000,7 +922,6 @@ c-tile.pop-out {
 .brushes + .brushcontainer c-sel.selected {
     outline: 2px solid var(--flat-accent) !important;
     outline-offset: -2px;
-    box-shadow: inset 0 0 0 99px var(--flat-accent-soft) !important;
 }
 
  
@@ -1027,8 +948,6 @@ c-tile.pop-out {
 #obstaclecount,
 .menu,
 .header {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
 }
 
 #canvas {
@@ -1177,9 +1096,7 @@ body[data-palette="left"] .checkcontainer {
     z-index: 220 !important;
     background: var(--flat-surface) !important;
     border: 1px solid var(--flat-line-2) !important;
-    border-radius: 4px !important;
-    box-shadow: 0 12px 24px -18px rgba(20, 23, 28, 0.5) !important;
-    -webkit-box-shadow: 0 12px 24px -18px rgba(20, 23, 28, 0.5) !important;
+    border-radius: 0;
     transition: none !important;
      
     right: 24px !important;
@@ -1190,8 +1107,7 @@ body[data-palette="left"] .checkcontainer {
 .checkcontainer .brushcontainer c-sel {
     width: 52px !important;
     height: 52px !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
+    border-radius: 0;
 }
 
 .checkcontainer .brushcontainer c-sel:hover {
@@ -1205,7 +1121,7 @@ body[data-palette="left"] .checkcontainer {
 
 .checkcontainer .brushcontainer c-sel.selected {
     outline: 0 !important;
-    border-radius: 13px !important;
+    border-radius: 0;
 }
 
  
@@ -1250,7 +1166,7 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
     align-items: center;
     justify-content: center;
     padding: 16px;
-    background: rgba(18, 21, 26, 0.42);
+    background: var(--flat-surface);
 }
 
 #asktile[style*="none"] { display: none !important; }
@@ -1264,8 +1180,7 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
     padding: 18px 18px 14px !important;
     background: var(--flat-surface) !important;
     border: 1px solid var(--flat-line-2) !important;
-    border-radius: 0 !important;
-    box-shadow: 0 18px 40px -28px rgba(20, 23, 28, 0.7) !important;
+    border-radius: 0;
     text-align: left;
 }
 
@@ -1303,11 +1218,10 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
     font-size: 14px !important;
     line-height: 34px !important;
     color: var(--flat-ink) !important;
-    background: var(--flat-canvas, #fff) !important;
+    background: var(--flat-canvas, var(--flat-ink)) !important;
     border: 1px solid var(--flat-line-2) !important;
-    border-radius: 0 !important;
+    border-radius: 0;
     outline: none !important;
-    box-shadow: none !important;
     -moz-appearance: textfield;
 }
 
@@ -1320,18 +1234,16 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
 
 #asktilein:focus {
     border-color: var(--flat-accent) !important;
-    box-shadow: inset 0 0 0 1px var(--flat-accent) !important;
 }
 
 #asktilein.invalid {
-    border-color: #c0392b !important;
-    box-shadow: inset 0 0 0 1px #c0392b !important;
+    border-color: var(--color-ochre) !important;
 }
 
 #asktile .asktile-error {
     margin: 8px 0 0 !important;
     font-size: 11px !important;
-    color: #c0392b !important;
+    color: var(--color-ochre) !important;
 }
 
 #asktile .asktile-actions {
@@ -1349,8 +1261,7 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
     color: var(--flat-ink-2) !important;
     background: transparent !important;
     border: 1px solid var(--flat-line-2) !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
+    border-radius: 0;
     cursor: pointer;
 }
 
@@ -1360,19 +1271,13 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
 }
 
 #asktile .asktile-actions .asktile-primary {
-    color: #fff !important;
-    background: var(--flat-accent-fill, #3f6fe0) !important;
-    border-color: var(--flat-accent-fill, #3f6fe0) !important;
-}
-
-#asktile .asktile-actions .asktile-primary:hover {
-    background: var(--flat-accent-fill-hov, #3562c9) !important;
-    color: #fff !important;
-}
-
-
-
-.brushcontainer c-sel,
+    color: var(--flat-ink) !important;
+    background: var(--flat-accent-fill, var(--color-signal-pink)) !important;
+    border-color: var(--flat-accent-fill, var(--color-signal-pink)) !important;
+}#asktile .asktile-actions .asktile-primary:hover {
+  background: var(--color-signal-pink) !important;
+  color: var(--color-white) !important;
+}.brushcontainer c-sel,
 .brushcontainer c-sel:hover,
 .brushcontainer c-sel.selected {
     filter: none !important;
@@ -1382,13 +1287,13 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
 
 
 .brushcontainer c-sel:not(.rnd) {
-    background-color: #3b424d !important;
+    background-color: var(--flat-surface) !important;
 }
 
  
 .brushcontainer c-sel.rnd {
     background-image: none !important;
-    background-color: #3b424d !important;
+    background-color: var(--flat-surface) !important;
     position: relative;
 }
 
@@ -1400,14 +1305,14 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
     width: 22px;
     height: 22px;
     transform: translate(-50%, -50%);
-    background-color: #e8ebf0;
+    background-color: var(--flat-surface);
     -webkit-mask: var(--mi-shuffle) center / contain no-repeat;
     mask: var(--mi-shuffle) center / contain no-repeat;
     pointer-events: none;
 }
 
 .brushcontainer c-sel.rnd.selected::after {
-    background-color: #fff;
+    background-color: var(--flat-ink);
 }
 
 
@@ -1427,7 +1332,7 @@ body:has(#displayOptions[style*="block"]) #tprev {
     inset: 0;
     z-index: 32767;  
     display: none;
-    background: rgba(18, 21, 26, 0.42);
+    background: var(--flat-surface);
 }
 
 body:has(#exportmenu[style*="block"]) #exportscrim {
@@ -1467,19 +1372,9 @@ body:has(#exportmenu[style*="block"]) #level {
 .checkcontainer .brushcontainer {
     padding: 7px !important;
     gap: 7px !important;
-    border-radius: 20px !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    background: rgba(46, 52, 62, 0.62) !important;
-    -webkit-backdrop-filter: blur(18px) saturate(190%) !important;
-    backdrop-filter: blur(18px) saturate(190%) !important;
-    box-shadow:
-        0 16px 36px -14px rgba(0, 0, 0, 0.55),
-        0 2px 6px rgba(0, 0, 0, 0.24),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
-    -webkit-box-shadow:
-        0 16px 36px -14px rgba(0, 0, 0, 0.55),
-        0 2px 6px rgba(0, 0, 0, 0.24),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    border-radius: 0;
+    border: 1px solid var(--flat-line) !important;
+    background: var(--flat-surface) !important;
 }
 
  
@@ -1487,16 +1382,13 @@ body:has(#exportmenu[style*="block"]) #level {
     width: 46px !important;
     height: 46px !important;
     flex: 0 0 46px !important;
-    border-radius: 13px !important;
-    background-color: rgba(66, 75, 90, 0.96) !important;
+    border-radius: 0;
+    background-color: var(--flat-surface) !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid var(--flat-line) !important;
     box-sizing: border-box !important;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        0 1px 2px rgba(0, 0, 0, 0.28) !important;
-    transition: background-color 0.15s ease, box-shadow 0.15s ease !important;
+    transition: background-color 0.15s ease !important;
     transform: none !important;
 }
 
@@ -1518,17 +1410,13 @@ body:has(#exportmenu[style*="block"]) #level {
 
 .checkcontainer .brushcontainer c-sel:hover {
     outline: none !important;
-    background-color: rgba(74, 84, 100, 0.98) !important;
+    background-color: var(--flat-surface) !important;
     transform: none !important;
 }
 
 .checkcontainer .brushcontainer c-sel.selected {
     outline: 0 !important;
     background-color: var(--flat-accent) !important;
-    box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.35),
-        0 6px 16px -4px rgba(24, 60, 150, 0.6),
-        inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
 }
 
  
@@ -1561,7 +1449,7 @@ body:has(#exportmenu[style*="block"]) #level {
     width: 24px !important;
     height: 24px !important;
     transform: translate(-50%, -50%) !important;
-    background-color: #e8ebf0 !important;
+    background-color: var(--flat-surface) !important;
     background-image: none !important;
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
@@ -1602,7 +1490,7 @@ body:has(#exportmenu[style*="block"]) #level {
     text-align: center !important;
     font: 600 7px/1 ui-monospace, SFMono-Regular, Menlo, monospace !important;
     letter-spacing: 0.08em !important;
-    color: #e6eaf0 !important;
+    color: var(--flat-ink) !important;
     pointer-events: none !important;
 }
 
@@ -1614,7 +1502,7 @@ body:has(#exportmenu[style*="block"]) #level {
  
 .checkcontainer .brushcontainer c-sel {
     margin: 0 !important;           
-    border-radius: 13px !important;
+    border-radius: 0;
     gap: 0 !important;
 }
 
@@ -1631,12 +1519,12 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
 
  
 .checkcontainer .brushcontainer c-sel.selected {
-    border-radius: 13px !important;
-    background-color: var(--flat-accent-fill, #3f6fe0) !important;
+    border-radius: 0;
+    background-color: var(--flat-accent-fill, var(--color-signal-pink)) !important;
 }
 
 .checkcontainer .brushcontainer c-sel.selected::after {
-    background-color: #fff !important;
+    background-color: var(--flat-ink) !important;
 }
 
 
@@ -1663,7 +1551,7 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
 #obstaclecount button {
     background: var(--flat-surface-alt) !important;
     border: 1px solid var(--flat-line-2) !important;
-    border-radius: 6px !important;
+    border-radius: 0;
     color: var(--flat-ink) !important;
     padding: 4px 12px !important;
     font: inherit !important;
@@ -1673,14 +1561,14 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
 
 #obstaclecount .exitobjcount:hover,
 #obstaclecount button:hover {
-    background: var(--flat-line) !important;
+    background: var(--flat-ink) !important;
+    color: var(--flat-bg) !important;
 }
 
  
 #exportmenu,
 #asktile .asktile-card {
     border: 1px solid var(--flat-line-2) !important;
-    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7) !important;
 }
 
 
@@ -1694,7 +1582,7 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
     place-items: center;
     padding: 0;
     border: 1px solid var(--flat-line-2);
-    border-radius: var(--flat-radius-sm, 6px);
+    border-radius: 0;
     background: var(--flat-surface-alt);
     color: var(--flat-ink-2);
     cursor: pointer;
@@ -1732,24 +1620,17 @@ body[data-palette="right"] .checkcontainer .brushcontainer {
 
  
 html[data-theme="light"] .checkcontainer .brushcontainer {
-    background: rgba(242, 239, 233, 0.94) !important;
+    background: var(--flat-surface) !important;
     border-color: var(--flat-line-2) !important;
-    box-shadow: 0 14px 28px -18px rgba(40, 36, 28, 0.28),
-                0 2px 6px rgba(40, 36, 28, 0.08) !important;
 }
 
 html[data-theme="light"] .checkcontainer .brushcontainer c-sel {
-    background-color: rgba(41, 47, 57, 0.9) !important;
-    border-color: rgba(255, 255, 255, 0.16) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2),
-                0 2px 6px rgba(16, 20, 28, 0.18) !important;
+    background-color: var(--flat-surface) !important;
+    border-color: var(--flat-line) !important;
 }
 
 html[data-theme="light"] .checkcontainer .brushcontainer c-sel.selected {
     background-color: var(--flat-accent-fill) !important;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85),
-                0 6px 16px -4px rgba(36, 88, 214, 0.45),
-                inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
 }
 
 
@@ -1840,7 +1721,7 @@ pre {
 }
 
 #exportmenu .geo-status.is-error {
-    color: #e07a72;
+    color: var(--color-ochre);
 }
 
  
@@ -1854,7 +1735,6 @@ pre {
     border: 1px solid var(--flat-line-2);
     color: var(--flat-ink);
     font-size: 12.5px;
-    box-shadow: 0 10px 28px -14px rgba(16, 20, 28, 0.5);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.18s ease, transform 0.18s ease;

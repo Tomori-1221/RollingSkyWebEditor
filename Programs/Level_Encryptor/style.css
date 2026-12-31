@@ -1,13 +1,18 @@
- 
+/* ==========================================================================
+   Rolling Sky 关卡加密器 — 极简扁平风页面私有样式
+   基础层（token / 面板 / 按钮 / 表单 / 标签）来自 Programs/flat.css
+   本文件只写布局与业务区块：双栏输入输出、通知条、页脚。
+   ========================================================================== */
 
 .encryptor-page {
   max-width: 980px;
 }
 
+/* ---------- 双栏输入 / 输出 ---------- */
 .io-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px;
+  gap: var(--element-gap);
 }
 
 .io-panel .panel-body {
@@ -20,7 +25,7 @@
   min-height: 240px;
   resize: vertical;
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.7;
 }
 
@@ -31,6 +36,7 @@
   flex-wrap: wrap;
 }
 
+/* ---------- 页脚 ---------- */
 .encryptor-footer {
   display: flex;
   align-items: center;
@@ -39,26 +45,27 @@
   flex-wrap: wrap;
   margin-top: 28px;
   padding-top: 18px;
-  border-top: 1px solid var(--line);
+  border-top: 2px solid var(--rule);
 }
 
- 
+/* ---------- 主题切换（直角、2px 描边、hover 反色） ---------- */
 .theme-toggle {
   width: 32px;
   height: 32px;
   display: inline-grid;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink-2);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
+  color: var(--ink);
   cursor: pointer;
+  transition: background-color var(--motion) linear, color var(--motion) linear;
 }
 
 .theme-toggle:hover {
-  background: var(--surface-alt);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--canvas);
 }
 
 .theme-toggle svg {
@@ -70,15 +77,16 @@
   display: none;
 }
 
-body.dark-mode .theme-toggle .icon-sun {
+/* 深色 = 未设置 data-theme；浅色 = html[data-theme="light"] */
+html:not([data-theme="light"]) .theme-toggle .icon-sun {
   display: none;
 }
 
-body.dark-mode .theme-toggle .icon-moon {
+html:not([data-theme="light"]) .theme-toggle .icon-moon {
   display: block;
 }
 
- 
+/* ---------- 通知条：直角 + 2px 描边，无阴影 ---------- */
 .notification {
   position: fixed;
   top: 20px;
@@ -89,18 +97,18 @@ body.dark-mode .theme-toggle .icon-moon {
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 500;
-  opacity: 0;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  font-size: 14px;
+  font-weight: 700;
+  visibility: hidden;
+  transition: transform var(--motion) linear, visibility var(--motion) linear;
 }
 
 .notification.show {
-  opacity: 1;
+  visibility: visible;
   transform: translate(-50%, 0);
 }
 
@@ -123,13 +131,14 @@ body.dark-mode .theme-toggle .icon-moon {
   flex-shrink: 0;
 }
 
+/* ---------- 响应式 ---------- */
 @media (max-width: 820px) {
   .io-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .io-panel .textarea {
     min-height: 180px;
-    font-size: 16px;  
+    font-size: 16px;
   }
 }
 
@@ -142,13 +151,9 @@ body.dark-mode .theme-toggle .icon-moon {
   }
 }
 
- 
+/* ---------- 错误提示 ---------- */
 .io-actions .hint.is-error {
   color: var(--danger);
-}
-
-html[data-theme="dark"] .io-actions .hint.is-error {
-  color: #ff8d85;
 }
 
 #downloadLink[style*="display: none"] {

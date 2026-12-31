@@ -140,7 +140,13 @@
     const lin = rgb.map((x) => { const c2 = (clamp(x, 0, 255) / 255); return c2 <= 0.03928 ? c2 / 12.92 : Math.pow((c2 + 0.055) / 1.055, 2.4); });
     return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
   }
-  function contrastColor(rgb) { return luminance(rgb) > 0.42 ? '#101318' : '#ffffff'; }
+  function contrastColor(rgb) {
+    /* 在深字与白字之间取对比度更高者 */
+    var l = luminance(rgb);
+    var onDark = (l + 0.05) / 0.0563;
+    var onLight = 1.05 / (l + 0.05);
+    return onDark >= onLight ? '#101318' : '#ffffff';
+  }
 
   function hexToRgb(hex) {
     const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());

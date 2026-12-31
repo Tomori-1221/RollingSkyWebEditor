@@ -1,9 +1,14 @@
- 
+/* ==========================================================================
+   Rolling Sky 主题生成器 — 极简扁平风页面私有样式
+   基础层（token / 面板 / 按钮 / 表单）来自 Programs/flat.css
+   本文件只写布局与业务区块：双栏布局、场景列表、代码输出区。
+   ========================================================================== */
 
+/* ---------- 双栏布局 ---------- */
 .theme-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 20px;
+  gap: var(--element-gap);
   align-items: start;
 }
 
@@ -15,8 +20,8 @@
   content: "尚未添加场景 — 点击右上角「+ 添加场景」开始。";
   display: block;
   padding: 26px 2px;
-  color: var(--ink-3);
-  font-size: 12.5px;
+  color: var(--ink);
+  font-size: 12px;
 }
 
 #add-new,
@@ -24,7 +29,7 @@
   white-space: nowrap;
 }
 
- 
+/* ---------- 场景列表 ---------- */
 #list {
   list-style: none;
   margin: 0;
@@ -40,23 +45,24 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px 12px;
   padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
 }
 
+/* 拖拽态：改用描边与底色，不使用半透明 */
 #list > li.dragging {
-  opacity: 0.5;
-  border-color: var(--accent);
+  border-color: var(--color-signal-pink);
+  background: var(--color-mint);
 }
 
 #list > li > h2 {
   grid-column: 1 / -1;
   margin: 0 !important;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-  font-weight: 650;
+  border-bottom: 2px solid var(--rule);
+  font-size: 14px;
+  font-weight: 700;
   color: var(--ink);
   min-height: 20px;
 }
@@ -64,18 +70,18 @@
 #list > li > input {
   width: 100%;
   padding: 7px 9px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
   color: var(--ink);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 #list > li > input:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+  border-color: var(--ink);
 }
 
 #list > li > form.options {
@@ -85,9 +91,9 @@
   gap: 4px 12px;
   margin: 2px 0 0;
   padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-alt);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
 }
 
 #list > li > form.options label {
@@ -95,7 +101,7 @@
   align-items: center;
   gap: 7px;
   font-size: 12px;
-  color: var(--ink-2);
+  color: var(--ink);
   cursor: pointer;
   line-height: 1.5;
 }
@@ -106,61 +112,67 @@
   height: 14px;
   flex: 0 0 auto;
   margin: 0;
-  border: 1px solid var(--line-2);
-  border-radius: 2px;
-  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
   display: grid;
   place-items: center;
   cursor: pointer;
 }
 
 #list > li > form.options input[type="checkbox"]:checked {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--color-mint);
+  border-color: var(--color-mint-ink);
 }
 
 #list > li > form.options input[type="checkbox"]:checked::after {
   content: "";
   width: 7px;
   height: 4px;
-  border-left: 1.6px solid var(--accent-ink);
-  border-bottom: 1.6px solid var(--accent-ink);
+  border-left: 2px solid var(--on-mint);
+  border-bottom: 2px solid var(--on-mint);
   transform: rotate(-45deg) translate(0.5px, -0.5px);
 }
 
+/* ---------- 行内按钮：直角 2px 描边，hover 反色 ---------- */
 #list > li > button.up,
 #list > li > button.down,
 #list > li > button.danger {
   height: 28px;
   padding: 0 10px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink-2);
+  border: 2px solid var(--rule);
+  border-radius: 0;
+  background: var(--canvas);
+  color: var(--ink);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+  transition: background-color var(--motion) linear, color var(--motion) linear,
+    border-color var(--motion) linear;
 }
 
 #list > li > button.up:hover,
 #list > li > button.down:hover {
-  background: var(--surface-alt);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--canvas);
 }
 
 #list > li > button.danger {
   justify-self: end;
-  border-color: var(--line);
+  border-color: var(--danger);
   color: var(--danger);
 }
 
 #list > li > button.danger:hover {
-  background: var(--surface-alt);
+  background: var(--danger);
   border-color: var(--danger);
+  color: var(--color-white);
 }
 
+/* 禁用态：改用描边与文字色，不使用半透明 */
 #list > li > button:disabled {
-  opacity: 0.35;
+  border-color: var(--rule);
+  color: var(--rule);
   cursor: not-allowed;
 }
 
@@ -169,7 +181,14 @@
   text-decoration: none;
 }
 
- 
+/* 复制成功：一次性强反馈（信号粉 + 白字） */
+.copy-button.copied {
+  background: var(--color-signal-pink);
+  border-color: var(--color-signal-pink);
+  color: var(--on-signal);
+}
+
+/* ---------- 代码输出区 ---------- */
 .theme-side {
   position: sticky;
   top: 72px;
@@ -187,28 +206,39 @@
   letter-spacing: 0.04em;
 }
 
- 
-.code-body .tok-kw { color: #8fb0ff; }
-.code-body .tok-type { color: #6fd3c2; }
-.code-body .tok-num { color: #e6bd7c; }
-.code-body .tok-str { color: #9ad8a3; }
-.code-body .tok-com { color: #7d8797; font-style: italic; }
-.code-body .tok-punc { color: #a2acba; }
+/* 语法着色：仅用薄荷青 / 亮黄 / 赭 / 前景色，无灰色 */
+.code-body {
+  --tok-kw: var(--color-mint);
+  --tok-type: var(--color-ochre);
+  --tok-num: var(--color-yellow);
+  --tok-str: var(--color-mint);
+  --tok-com: var(--color-ochre);
+  --tok-punc: var(--ink);
+}
 
- 
-html[data-theme="light"] .code-body .tok-kw { color: #2d4f9e; }
-html[data-theme="light"] .code-body .tok-type { color: #0f6b62; }
-html[data-theme="light"] .code-body .tok-num { color: #8a5200; }
-html[data-theme="light"] .code-body .tok-str { color: #2c6a3e; }
-html[data-theme="light"] .code-body .tok-com { color: #6b6e74; }
-html[data-theme="light"] .code-body .tok-punc { color: #55595f; }
+.code-body .tok-kw { color: var(--tok-kw); }
+.code-body .tok-type { color: var(--tok-type); }
+.code-body .tok-num { color: var(--tok-num); }
+.code-body .tok-str { color: var(--tok-str); }
+.code-body .tok-com { color: var(--tok-com); font-style: italic; }
+.code-body .tok-punc { color: var(--tok-punc); }
+
+html[data-theme="light"] .code-body {
+  --tok-kw: var(--color-black);
+  --tok-type: var(--color-ochre);
+  --tok-num: var(--color-black);
+  --tok-str: var(--color-ochre);
+  --tok-com: var(--color-ochre);
+  --tok-punc: var(--color-black);
+}
 
 .code-body {
   padding: 16px 18px;
   min-height: 320px;
   max-height: calc(100vh - 280px);
   overflow: auto;
-  background: var(--surface-alt);
+  border-top: 2px solid var(--rule);
+  background: var(--canvas);
   color: var(--ink);
   font-family: var(--mono);
   font-size: 12px;
@@ -217,6 +247,7 @@ html[data-theme="light"] .code-body .tok-punc { color: #55595f; }
   overflow-wrap: normal;
 }
 
+/* ---------- 响应式 ---------- */
 @media (max-width: 980px) {
   .theme-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -235,11 +266,9 @@ html[data-theme="light"] .code-body .tok-punc { color: #55595f; }
   }
 }
 
-
- 
 @media (max-width: 560px) {
   #list > li > input {
-    font-size: 16px;  
+    font-size: 16px;
     padding: 9px 10px;
   }
   #list > li {
@@ -254,7 +283,7 @@ html[data-theme="light"] .code-body .tok-punc { color: #55595f; }
     padding: 12px 14px;
     min-height: 240px;
     max-height: 360px;
-    font-size: 11.5px;
+    font-size: 12px;
     -webkit-overflow-scrolling: touch;
   }
   #add-new,
@@ -265,7 +294,7 @@ html[data-theme="light"] .code-body .tok-punc { color: #55595f; }
     flex-wrap: nowrap;
   }
   .terminal-title {
-    font-size: 10.5px;
+    font-size: 12px;
     letter-spacing: 0.02em;
     min-width: 0;
   }

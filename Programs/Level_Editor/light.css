@@ -1,68 +1,96 @@
- 
+/* ==========================================================================
+   Level Editor — 极简扁平风配色令牌
+   黑白两色建立层级；信号粉=按下/选中，薄荷青=数据，亮黄=高亮，赭=警示。
+   默认（无 data-theme）= 黑画布；html[data-theme="light"] = 白画布。
+   ========================================================================== */
+
 :root {
-    color-scheme: light;
+    color-scheme: dark;
+
     --tileset02: url(tileset_custom/tileset02.png);
     --tileset03: url(tileset_custom/tileset03.png);
     --tileset04: url(tileset_custom/tileset04.png);
 
-    --mainbg: #e8e4dc;
-    --maintxt: #282b30;
-    --alttxt: #35589f;
-    --tilebg: #f2efe9;
-    --tilegrid: #d3cdc2;
-    --tileblank: #e5e1d8;
-    --header: #f2efe9;
-    --toolbarbg: #f2efe9;
-    --hropacity: 10%;
+    /* 深色主题：柔和中性深色（非纯黑） */
+    --mainbg: #171a20;
+    --maintxt: #eceef2;
+    --alttxt: #b0b7c1;
+    --tilebg: #1e222a;
+    --tilegrid: #4d5560;
+    --tileblank: #14161b;
+    --header: #1b1f26;
+    --toolbarbg: #1e222a;
+    --hropacity: 100%;
 
-    --inputbg: #f8f6f1;
+    --inputbg: #1e222a;
     --input-brd-sty: solid;
-    --input-brd-col: #b9b2a5;
+    --input-brd-col: #454b55;
     --button-brd-sty: solid;
-    --button-brd-col: #b9b2a5;
-    --buttonbg-def: #e5e1d8;
-    --buttonbg-hov: #d9d4c9;
+    --button-brd-col: #545c68;
+    --buttonbg-def: #1e222a;
+    --buttonbg-hov: #eceef2;
 
-     
-    --flat-bg: #23272e;
-    --flat-surface: #2a2f37;
-    --flat-surface-alt: #313843;
-    --flat-canvas: #2d333b;
-    --flat-grid: #3d4551;
-    --flat-ink: #e7ebf1;
-    --flat-ink-2: #a7b0be;
-    --flat-ink-3: #97a1b0;
-    --flat-line: #3a414c;
-    --flat-line-2: #4b5462;
-    --flat-accent: #7aa2ff;
-    --flat-accent-fill: #3f6fe0;
-    --flat-accent-fill-hov: #3562c9;
-    --flat-accent-soft: #2c3a58;
-    --flat-radius: 4px;
+    --flat-bg: #171a20;
+    --flat-surface: #1e222a;
+    --flat-surface-alt: #262b34;
+    --flat-canvas: #171a20;
+    --flat-grid: #4d5560;
+    --flat-grid-soft: #2b303a;
+    --flat-ink: #eceef2;
+    --flat-ink-2: #b9c0c9;
+    --flat-ink-3: #8f97a3;
+    --flat-line: #545c68;
+    --flat-line-2: #454b55;
+    --flat-accent: #ff3366;
+    --flat-accent-fill: #ff3366;
+    --flat-accent-fill-hov: #ff3366;
+    --flat-accent-soft: #ffcc00;
+    --flat-on-yellow: #14171c;
+    --flat-radius: 0;
+
+    --signal-pink: #ff3366;
+    --mint: #00d4aa;
+    --mint-ink: #00d4aa;   /* 薄荷青文字版 */
+    --highlight: #ffcc00;
+    --ochre: #b45700;
 }
-
-
-
 
 html[data-theme="light"] {
     color-scheme: light;
 
-     
-    --flat-bg: #e8e4dc;
-    --flat-surface: #f2efe9;
-    --flat-surface-alt: #e5e1d8;
-    --flat-canvas: #edeae3;
-    --flat-grid: #cbc5b9;
+    --mainbg: #ffffff;
+    --maintxt: #000000;
+    --alttxt: #000000;
+    --tilebg: #ffffff;
+    --tilegrid: #000000;
+    --tileblank: #ffffff;
+    --header: #ffffff;
+    --toolbarbg: #ffffff;
 
-    --flat-ink: #282b30;
-    --flat-ink-2: #54585f;
-    --flat-ink-3: #6b6e74;
+    --inputbg: #ffffff;
+    --input-brd-col: #000000;
+    --button-brd-col: #000000;
+    --buttonbg-def: #ffffff;
+    --buttonbg-hov: #000000;
 
-    --flat-line: #d3cdc2;
-    --flat-line-2: #b9b2a5;
+    --flat-bg: #ffffff;
+    --flat-surface: #ffffff;
+    --flat-surface-alt: #ffffff;
+    --flat-canvas: #ffffff;
+    --flat-grid: #dcdcdc;
+    --flat-grid-soft: #ebebeb;
 
-    --flat-accent: #35589f;
-    --flat-accent-fill: #35589f;
-    --flat-accent-fill-hov: #2b4885;
-    --flat-accent-soft: #d9e1ef;
+    --flat-ink: #000000;
+    --flat-ink-2: #000000;
+    --flat-ink-3: #000000;
+
+    --flat-line: #000000;
+    --flat-line-2: #000000;
+
+    --flat-accent: #ff3366;
+    --flat-accent-fill: #ff3366;
+    --flat-accent-fill-hov: #ff3366;
+    --flat-accent-soft: #ffcc00;
+    --flat-on-yellow: #14171c;
+    --mint-ink: #00866d;   /* 浅色白底上用深薄荷青 */
 }
